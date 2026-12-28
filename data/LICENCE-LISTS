@@ -1,0 +1,46 @@
+The lists of names (data/lists.bin.gz) and where they come from
+===============================================================
+
+The program is under the MIT licence (file LICENSE). The packed lists have an origin of their own:
+
+1. The names of resources, arguments, blocks and attributes, their kinds and their marks (needed, old, only to be read) come from
+   the AWS provider: https://github.com/hashicorp/terraform-provider-aws
+   Copyright IBM Corp. 2014, 2026. Mozilla Public License, version 2.0: https://mozilla.org/MPL/2.0/
+   The source of every version stands at that address, under the tag of the version (for example v6.75.0).
+   No descriptions, no documentation and no code of the provider are in the lists.
+
+2. They were read by the public project terraform-aws-schema: https://github.com/lonegunmanb/terraform-aws-schema
+   Its licence is printed below.
+
+3. Lists that this project reads itself come from OpenTofu's build of the same provider:
+   https://github.com/opentofu/terraform-provider-aws, under the same licence as in 1.
+
+lists/lists.py makes the lists, and anybody can run it. What to write instead of an old name (data/replacements.json) and the hints
+(data/hints.json) are sentences of this project; the address of the source stands beside each one.
+
+This project is not made or approved by HashiCorp, IBM, OpenTofu, Microsoft or Amazon.
+
+---------------------------------------------------------------
+Licence of terraform-aws-schema
+
+MIT License
+
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE
