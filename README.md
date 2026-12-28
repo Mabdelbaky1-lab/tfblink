@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: Mabdelbaky1-lab/tfblink@v1
+      - uses: Mabdelbaky1-lab/tfblink@v0
         with:
           to: "6"          # leave it out to check only the version in use
 ```

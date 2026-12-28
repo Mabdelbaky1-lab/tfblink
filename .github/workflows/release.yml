@@ -1,5 +1,5 @@
 # A tag like v1.0.0 builds the programs for three systems and the page as one file, with checksums and a proof of origin, and prepares a DRAFT of the
-# release. A person reads the draft and publishes it. Then the tag v1 moves to it, because the action is used as "@v1".
+# release. A person reads the draft and publishes it. Then the short tag (v0 for v0.1.0, v1 for v1.0.0) moves to it, because the action is used as "@v0".
 #
 # As long as the project is private: only by hand, only Linux, no tag and no draft. The files are an artifact, every job is green, and the truth
 # is the line "RESULT ..." (see check-and-publish.yml). For the day of the first release: take the two # away under "on".
@@ -127,7 +127,7 @@ jobs:
         with: { name: result, path: out/result.txt, retention-days: 30 }
 
   major:
-    name: the tag v1 goes to the new release
+    name: the short tag, for example v0, goes to the new release
     if: github.event_name == 'release' && !github.event.release.prerelease
     runs-on: ubuntu-24.04
     timeout-minutes: 5
