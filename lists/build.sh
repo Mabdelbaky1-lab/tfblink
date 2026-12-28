@@ -13,8 +13,10 @@ python3 -I lists/lists.py whole "$out/store" "$out/public" $versions
 python3 -I lists/lists.py check "$out/store" lists/truths.txt
 for v in 4.67.0 5.100.0 6.75.0; do python3 -I lists/lists.py public "$out/public" $v "$out/$v.json.gz"; python3 -I lists/lists.py same "$out/store@$v" "$out/$v.json.gz"; done # read once more in the slow way
 wc -c "$out"/store/*
+python3 -I lists/facts.py "$out/store" data > "$out/facts.txt" || true; cat "$out/facts.txt" | sed 's/^RESULT/records:/' # contradictions are shown here and judged at the end
 cargo run -q --release --offline -p tfblink-pack -- "$out/lists.bin" --store "$out/store" --date "$date" --source "$ADDRESS"
 gzip -9nf "$out/lists.bin"; bytes=$(wc -c < "$out/lists.bin.gz"); n=$(wc -l < "$out/store/sources.txt")
 [ "$bytes" -le 1200000 ] || { echo "RESULT bad: the packed lists have $bytes bytes, the limit is 1200000"; exit 1; }
 [ "$n" -ge 190 ] || { echo "RESULT bad: only $n versions"; exit 1; }
+facts=$(tail -1 "$out/facts.txt" | sed 's/^RESULT //'); [[ "$facts" == ok* ]] || { echo "RESULT bad: $facts"; exit 1; }
 echo "RESULT ok $n versions, $bytes bytes packed"

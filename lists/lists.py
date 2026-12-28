@@ -427,9 +427,10 @@ def check(store, truths=None):
         version, path, want = l.split(None, 2)
         if version not in [s[0] for s in store.sources]: skipped += 1; continue
         if version not in seen: seen[version] = store.one(version)
+        if path.startswith("provider.") and "provider" not in seen[version].things: skipped += 1; continue  # the public project has no settings of the provider
         got = find(seen[version], path) or "-"; asked += 1
         if got != want.strip(): print("WRONG", version, path, "is", got, "should be", want.strip()); bad += 1
-    print("%d versions, %d bodies, %d truths asked, %d truths about versions that are not here, %d faults" % (len(store.sources), len(store.bodies), asked, skipped, bad))
+    print("%d versions, %d bodies, %d truths asked, %d truths about versions or settings that are not here, %d faults" % (len(store.sources), len(store.bodies), asked, skipped, bad))
     return bad
 
 
