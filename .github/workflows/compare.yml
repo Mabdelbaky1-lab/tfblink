@@ -1,6 +1,7 @@
 # The truth about our answers. It runs on GitHub's computers, because the official check (OpenTofu with the AWS provider) and the complete lists are only there.
 #   lists     makes the complete lists out of the public project and packs them; size, times, all proofs with them
 #   compare   21 places in public projects, the odd pieces and planted mistakes: our answer against "tofu validate"
+#   own       three versions read from the provider itself, the way of lists.yml, and compared with the public project; the settings of the provider come along
 #   upgrade   projects pinned to version 5: our answer before the update against "tofu validate" after it
 # Started by hand. Every job is always green. The true result is its last line, "RESULT ok" or "RESULT bad: ...", also in the summary and in the artifact.
 name: truth
@@ -65,7 +66,7 @@ jobs:
       - if: steps.prepare.outputs.ok == 'yes' && matrix.part == 'compare'
         run: |
           grep -E '^#|^$' -v proof/validate/modules.txt | grep -E -- "$ONLY" > "$RUNNER_TEMP/projects.txt" || true
-          TOFU="$RUNNER_TEMP/bin/tofu" proof/validate/step.sh compare 65 python3 -I proof/validate/compare.py target/release/tfblink target/release/tfblink-proof data/lists.bin.gz "$RUNNER_TEMP/work" "$TO" "$COUNT" 45 "$RUNNER_TEMP/projects.txt" proof/odd
+          TOFU="$RUNNER_TEMP/bin/tofu" proof/validate/step.sh compare 65 python3 -I proof/validate/compare.py target/release/tfblink target/release/tfblink-proof data/lists.bin.gz "$RUNNER_TEMP/work" "$TO" "$COUNT" 45 "$RUNNER_TEMP/projects.txt" $([ "$ONLY" != . ] || echo proof/odd)
       - if: steps.prepare.outputs.ok == 'yes' && matrix.part == 'upgrade'
         run: |
           mkdir -p out; grep -E '^#|^$' -v proof/validate/version5.txt | grep -E -- "$ONLY" > "$RUNNER_TEMP/projects.txt" || true
@@ -78,3 +79,15 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         continue-on-error: true
         with: { name: "result-${{ matrix.part }}", path: out, retention-days: 30 }
+  own:
+    if: contains(inputs.parts, 'own')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          curl -fsSL --retry 3 --max-time 180 -o tofu.zip "$TOFU_ADDRESS" && echo "$TOFU_SUM  tofu.zip" | sha256sum -c - && mkdir -p "$RUNNER_TEMP/bin" && unzip -q tofu.zip tofu -d "$RUNNER_TEMP/bin" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: proof/validate/step.sh own 20 lists/try-own.sh "$RUNNER_TEMP/own"
+      - if: always()
+        run: proof/validate/step.sh --end own

@@ -247,7 +247,9 @@ def awake(root, file, i):
     for a, b in siblings(had, i): t[a:b + 1] = [""] * (b + 1 - a)
     called = re.findall(r"\bmodule\.([\w-]+)", t[i])
     t[i] = re.sub(r"\b((?:data\.)?aws_\w+\.\w+)\[[^\]]*(?:\[[^\]]*\][^\]]*)*\]", r"\1[0]", t[i])
-    if called: t[i] = re.sub(r"\b(module\.[\w-]+)\[[^\]]*\]", r"\1", t[i])
+    if called:  # and an unknown condition keeps the errors of both sides for itself (hclsyntax/expression.go), so the outputs are asked for alone
+        t[i] = re.sub(r"\b(module\.[\w-]+)\[[^\]]*\]", r"\1", t[i]); m = re.match(r"(\s*[\w-]+\s*=\s*)", t[i])
+        if m and end_of(had, i) == i: t[i] = m[1] + "[" + ", ".join(re.findall(r"\bmodule\.[\w-]+\.\w+", t[i])) + "]"
     if t != had:
         with open(p, "w", encoding="utf-8") as f: f.write("\n".join(t))
     changed = t != had
