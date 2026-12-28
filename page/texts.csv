@@ -143,8 +143,8 @@ err.crash.h,The check stopped by itself,توقف الفحص فجأة,message
 err.crash.p,"That is our mistake, not yours. Your files are still only in this browser.",الخطأ منّا لا منك. ملفاتك ما زالت داخل هذا المتصفح فقط.,message
 err.back,Back to the example,عودة إلى المثال,button beside a message
 foot.lists,"The lists of names come from {link} (MIT), made from the AWS provider (MPL-2.0). The hints come from its upgrade guides.",قوائم الأسماء من {link} (رخصة MIT)، وهي مستخرجة من مزوّد AWS (رخصة MPL-2.0)، والتنبيهات من أدلة الترقية الخاصة به.,bottom
-foot.free,"Free, under the MIT licence.",مجاني، برخصة MIT.,bottom
-foot.not,"Not made or approved by HashiCorp, OpenTofu or Amazon.",هذه الأداة ليست من HashiCorp أو OpenTofu أو Amazon، ولا معتمدة منها.,bottom
+foot.free,"Free, under the MIT licence.",مجانية، برخصة MIT.,bottom
+foot.not,"Not made or approved by HashiCorp, OpenTofu or Amazon.",ليست من إنتاج HashiCorp أو OpenTofu أو Amazon، ولا معتمدة منها.,bottom
 foot.ai,AI tools helped in the process.,ساعدت أدوات الذكاء الاصطناعي في العمل.,bottom
 foot.log,This page counts no visitors and keeps nothing except your choice of language and light.,لا تَعُدّ هذه الصفحة زوّارها، ولا تحفظ إلا اختيارك للغة وللمظهر الفاتح أو الداكن.,bottom
 ans.names,"A list knows names, not meanings.",القائمة تعرف الأسماء لا المعاني.,"under the answer, always"
