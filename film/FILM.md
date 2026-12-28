@@ -6,7 +6,7 @@ Rule: every picture is the real page after a real drop and a real click, and the
 
 | Second | What is seen | Words (en / ar) |
 |---|---|---|
-| 0 | The page. A hand brings the folder `harbour-map` | Before you update: drop your project / قبل التحديث: أفلِت مجلد مشروعك |
+| 0 | The page. A hand brings the folder `harbour-map` | Before you update: drop your project / قبل التحديث: اسحب مجلد مشروعك إلى هنا |
 | 3 | Let go. The lines run across, three hang down. The clock shows the real time from letting go to the answer | A line that hangs down breaks / الخط المتدلّي سيتعطّل |
 | 7 | Down to the changes: your line, the new line | And what to write instead / ومعه ما تكتبه بدلًا منه |
 | 10 | A click on "Download the patch" | Take the patch / نزّل ملف التعديلات |
