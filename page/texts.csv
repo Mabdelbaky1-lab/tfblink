@@ -212,7 +212,7 @@ why.required,{name} is required in {type} since {version}.,صار {name} إلز�
 why.needed,{type} needs {name}. In our lists that is not new.,يحتاج {type} إلى {name}، وهذا ليس جديدًا في قوائمنا.,answer to a message
 why.many,{name} changed in more than one block of {type}: {list}. The picture below shows all of them.,تغيّر {name} في أكثر من كتلة داخل {type}: ‏{list}. تجدها كلها في الرسم أدناه.,answer to a message
 why.next.h,Check the whole folder,افحص المجلد كله,"heading beside the dark box, under the answer to a message"
-why.next.p,"A message shows one place, after the update. The folder shows every place, before it.",تُظهر الرسالة موضعًا واحدًا وبعد التحديث. أما فحص المجلد فيُظهر كل المواضع قبل التحديث.,"beside the dark box, under the answer to a message"
+why.next.p,"A message shows one place, after the update. The folder shows all that we can check, before it.",تُظهر الرسالة موضعًا واحدًا وبعد التحديث. أما فحص المجلد فيُظهر كل ما يمكن فحصه قبل التحديث.,"beside the dark box, under the answer to a message"
 hist.more,Show {n} more new names,اعرض بقية الأسماء الجديدة ({n}),button under the picture of one resource
 why.h,What happened to these names,ما حدث لهذه الأسماء,heading of the answer to a message about several names
 why.ask,Which resource is it?,ما المورد المقصود؟,heading when the message does not name the resource; buttons follow
