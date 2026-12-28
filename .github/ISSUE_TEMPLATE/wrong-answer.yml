@@ -1,0 +1,40 @@
+name: The answer is wrong
+description: It says "Breaks" and the line works, or it says nothing and the update breaks.
+title: "Wrong answer: "
+labels: [wrong-answer]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. A wrong answer is the worst fault this tool can have, so it comes first.
+
+        **Everybody can read this page. Please no real account numbers, names or addresses of your company.**
+  - type: textarea
+    id: code
+    attributes:
+      label: The smallest piece of code that shows it
+      description: Often one block is enough. Invented names are fine.
+      render: terraform
+    validations:
+      required: true
+  - type: textarea
+    id: ours
+    attributes:
+      label: What does tfblink say about it?
+      placeholder: "BREAKS  main.tf:3 ..."
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: official
+    attributes:
+      label: What does "terraform validate" or "tofu validate" say with the new version?
+      description: Leave it empty if you did not try it.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: From which version of the AWS provider to which one?
+      placeholder: 5.100.0 to 6.75.0
+    validations:
+      required: true
