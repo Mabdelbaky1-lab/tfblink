@@ -145,6 +145,8 @@ fn the_verdict_is_honest() {
     assert_eq!(v(&format!("{good}\n{part}"), r#"{"do":"check"}"#), ("fine".into(), 0.0));
     assert_eq!(v(&format!("{good}\n{part}"), r#"{"do":"check","strict":true}"#), ("fine".into(), 3.0));
     assert_eq!(v(part, r#"{"do":"check"}"#), ("nothing".into(), 2.0));
+    // Code without a single name to compare: "0 of 0 names" is no reason to call it fine.
+    assert_eq!(v("locals { a = 1 }", r#"{"do":"check"}"#), ("nothing".into(), 2.0));
     let mut empty = Session::default();
     assert!(empty.ask(r#"{"do":"check"}"#).contains("no_lists"));
     empty.set_lists(&lists()).unwrap();
