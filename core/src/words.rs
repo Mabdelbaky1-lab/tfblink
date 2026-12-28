@@ -64,6 +64,7 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("list_needs_index", "`{0}` is a list, so `.{1}` needs a number before it: `{0}[0].{1}`.", "`{0}` قائمة، لذا يلزم رقم قبل `.{1}`: `{0}[0].{1}`."),
     ("set_without_index", "`{0}` is a set. Its members have no numbers or names.", "`{0}` مجموعة، وعناصرها بلا أرقام ولا أسماء."),
     ("no_index_here", "`{0}` is a single object, not a list: remove the brackets after it.", "`{0}` كائن واحد وليس قائمة: احذف الأقواس التي بعده."),
+    ("dot_needed", "After `{0}` a name needs a dot, not brackets: write `{0}.{1}`.", "بعد `{0}` يُكتب الاسم بنقطة لا بين أقواس: اكتب `{0}.{1}`."),
     ("no_parts", "`{0}` is {1}, so nothing can follow it.", "`{0}` {1}، فلا يمكن أن يتبعه شيء."),
     ("needs_index_count", "`{0}` has `count`, so it needs a number: `{0}[0]` or `{0}[*]`.", "`{0}` يستخدم `count`، لذا يلزمه رقم: `{0}[0]` أو `{0}[*]`."),
     ("needs_index_each", "`{0}` has `for_each`, so it needs a key: `{0}[\"...\"]` or `{0}[each.key]`.", "`{0}` يستخدم `for_each`، لذا يلزمه مفتاح: `{0}[\"...\"]` أو `{0}[each.key]`."),

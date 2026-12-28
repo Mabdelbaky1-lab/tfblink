@@ -42,6 +42,15 @@ impl<'a> Check<'a> {
             },
             ("module", Some((n, at))) => match self.m.calls.get(n) {
                 Some((block, target)) => {
+                    // `module.m["a"]["n"]`: after the instance only a name with a dot may follow, as long as both keys are written out.
+                    if let (Some(StepKind::Index(a)), Some(Step { kind: StepKind::Index(b), span: at })) = (p.steps.get(1).map(|s| &s.kind), p.steps.get(2)) {
+                        if let (Kind::Text(_) | Kind::Number(_), Kind::Text(t)) = (&a.kind, &b.kind) {
+                            if is_name(t) {
+                                self.say(Level::Breaks, *at, "dot_needed", &[&format!("module.{n}[...]"), t]);
+                                return Ty::Any;
+                            }
+                        }
+                    }
                     let t = self.module_value(*block, target, &p.steps[1..]);
                     if matches!(t, Ty::Any) {
                         let (why, item) = not_here(n, target);
@@ -322,6 +331,14 @@ impl<'a> Check<'a> {
                 },
                 _ => None,
             };
+            if let (Ty::Shape(_), StepKind::Index(e), true, true) = (&ty, &s.kind, firm, direct) {
+                if let (Kind::Text(t), true) = (&e.kind, self.is_block(from_ref, &path)) {
+                    if is_name(t) {
+                        self.broken_step(s.span, "dot_needed", &[&shown, t], &at, from_ref);
+                        return Ty::Any;
+                    }
+                }
+            }
             let next = match (&ty, &s.kind, name) {
                 (Ty::Any, ..) => {
                     self.behind(&shown, s.span, &steps[i - 1..]);
@@ -462,6 +479,14 @@ impl<'a> Check<'a> {
             None => ty,
         }
     }
+    /// Is this place of a type a block, or the resource itself, and no attribute?
+    fn is_block(&self, from: Option<(Thing, &str)>, path: &str) -> bool {
+        let (Some((thing, name)), Against::Version(v, _)) = (from, self.against) else { return false };
+        match self.lists.known(thing, name, *v) {
+            Known::Shape(s) => path.is_empty() || matches!(find_path(self.lists, s, path), Some(Found::Block(_))),
+            _ => false,
+        }
+    }
     /// A wrong step after the value of a loop, or after a local value in a `dynamic` block: OpenTofu reads it only when the loop
     /// has members. With `count = 0` it stays asleep for ever, so it is no break.
     fn sleeps(&mut self, direct: bool) {
@@ -478,4 +503,8 @@ impl<'a> Check<'a> {
             self.say(Level::Breaks, span, code, args);
         }
     }
+}
+/// Can this stand after a dot?
+fn is_name(t: &str) -> bool {
+    t.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_') && t.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-'))
 }

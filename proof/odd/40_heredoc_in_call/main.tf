@@ -8,7 +8,7 @@ data "aws_iam_policy_document" "d" {
     }
   }
   source_policy_documents = [<<EOF
-{"a": "${jsonencode({ x = "}" })}"}
+{"Statement": ${jsonencode([{ Sid = "}" }])}}
 EOF
     , "{}",
   ]
