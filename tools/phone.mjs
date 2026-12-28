@@ -1,0 +1,17 @@
+// How long does somebody with a phone wait? The page for the web, packed as GitHub Pages sends it, over a slow line and with a slowed processor.
+//   node tools/phone.mjs      needs dist/, made by build.sh. Measures only, it is no part of check.sh. The first question is asked as soon as the field is there.
+import { start, sleep, here } from './chrome.mjs'; import { createServer } from 'node:http'; import { gzipSync } from 'node:zlib'; import fs from 'node:fs'
+const KIND = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', wasm: 'application/wasm', woff2: 'font/woff2', svg: 'image/svg+xml' }; let sent = 0
+const srv = createServer((q, r) => { const p = new URL(q.url, 'http://x').pathname.slice(1) || 'index.html', f = here + 'dist/site/' + p; if (!fs.existsSync(f)) { r.statusCode = 404; return r.end() } const kind = p.split('.').pop(), pack = /html|js|css|json|wasm|svg/.test(kind), b = pack ? gzipSync(fs.readFileSync(f)) : fs.readFileSync(f); sent += b.length; r.writeHead(200, { 'content-type': KIND[kind] || 'application/octet-stream', 'content-length': b.length, ...(pack ? { 'content-encoding': 'gzip' } : {}) }); r.end(b) }); await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/`
+const PIECE = 'resource "aws_eip" "nat" {\n  vpc = true\n}\n', LINES = [['slow 4G', 150, 1.6e6], ['4G', 60, 9e6], ['good line', 20, 5e7]]
+await start(async ({ js, cdp, open }) => {
+  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('DOMContentLoaded', () => { const at = Math.round(performance.now()); const e = document.querySelector('#link'); window.took = { page: at }; new MutationObserver(() => { if (!took.answer && document.querySelector('.result.mine')) requestAnimationFrame(() => took.answer = Math.round(performance.now())) }).observe(document.getElementById('app'), { childList: true, subtree: true }); setTimeout(() => Load.paste(${JSON.stringify(PIECE)}, tell)) })` })
+  for (const [name, latency, bits] of LINES) for (const slower of [4, 6]) {
+    await open('', 390, 844); await cdp('Network.clearBrowserCache'); await cdp('Network.emulateNetworkConditions', { offline: false, latency, downloadThroughput: bits / 8, uploadThroughput: bits / 16 }); await cdp('Emulation.setCPUThrottlingRate', { rate: slower }); sent = 0
+    await cdp('Page.navigate', { url }); let t; for (let i = 0; i < 600; i++) { await sleep(50); t = await js("location.protocol === 'http:' && window.took?.answer && took").catch(() => 0); if (t) break }
+    const paint = await js("Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime)"); await js("document.querySelector('.again').click()"); const again = await js(`(async () => { const a = performance.now(); Load.paste(${JSON.stringify(PIECE)}, tell); while (!document.querySelector('.result.mine')) await new Promise(r => setTimeout(r, 4)); return Math.round(performance.now() - a) })()`)
+    console.log(`${name}, processor ${slower} times slower: the page is there after ${(paint / 1000).toFixed(1)} s, the first answer after ${t ? (t.answer / 1000).toFixed(1) + ' s' : 'more than 30 s'}, the second question ${again} ms; ${sent} bytes`)
+    await cdp('Emulation.setCPUThrottlingRate', { rate: 1 }); await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
+  }
+})
+srv.close()
