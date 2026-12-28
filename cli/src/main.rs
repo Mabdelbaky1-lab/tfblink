@@ -199,9 +199,12 @@ fn run() -> Result<u8, Fault> {
     if !matches!(what, "history" | "versions") {
         let folders = if given.is_empty() { vec![PathBuf::from(".")] } else { given };
         // `$PWD/live` is written as `live`, so that a patch fits where it was made.
-        let here = std::env::current_dir().unwrap_or_default();
-        let folders: Vec<PathBuf> =
-            folders.iter().map(|f| f.strip_prefix(&here).map_or(f.clone(), |r| if r.as_os_str().is_empty() { ".".into() } else { r.into() })).collect();
+        let here = usual(&std::env::current_dir().unwrap_or_default());
+        let folders: Vec<PathBuf> = folders
+            .iter()
+            .map(|f| usual(f))
+            .map(|f| f.strip_prefix(&here).map_or(f.clone(), |r| if r.as_os_str().is_empty() { ".".into() } else { r.into() }))
+            .collect();
         for f in &folders {
             take(&mut s, f)?;
         }
@@ -537,9 +540,24 @@ fn save(p: &Path, text: &str) -> std::io::Result<()> {
     done
 }
 
+/// Windows has a second, longer way to write a whole address: `\\?\D:\live`. This gives the usual one.
+fn usual(p: &Path) -> PathBuf {
+    let t = p.to_string_lossy();
+    match t.strip_prefix(r"\\?\UNC\") {
+        Some(rest) => PathBuf::from(format!(r"\\{rest}")),
+        None => t.strip_prefix(r"\\?\").map_or(p.to_path_buf(), PathBuf::from),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn both_ways_to_write_a_windows_address() {
+        assert_eq!(usual(Path::new(r"\\?\D:\live")), PathBuf::from(r"D:\live"));
+        assert_eq!(usual(Path::new(r"\\?\UNC\box\live")), PathBuf::from(r"\\box\live"));
+        assert_eq!(usual(Path::new("live/a")), PathBuf::from("live/a"));
+    }
 
     #[test]
     fn long_sentences_are_folded_and_lose_nothing() {

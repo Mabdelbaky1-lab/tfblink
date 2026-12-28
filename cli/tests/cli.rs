@@ -79,7 +79,9 @@ fn the_patch_changes_files_only_when_asked() {
     assert_eq!(fs::read_dir(&d).unwrap().count(), 2, "no other file is left behind");
     // The diff is one that `patch` understands.
     fs::write(d.join("main.tf"), &code).unwrap();
-    let mut p = Command::new("patch").args(["-p1", "-s"]).current_dir(&d).stdin(Stdio::piped()).spawn().unwrap();
+    // On Windows it would change the line ends of the diff without `--binary`.
+    let args: &[&str] = if cfg!(windows) { &["-p1", "-s", "--binary"] } else { &["-p1", "-s"] };
+    let mut p = Command::new("patch").args(args).current_dir(&d).stdin(Stdio::piped()).spawn().unwrap();
     p.stdin.take().unwrap().write_all(diff.as_bytes()).unwrap();
     assert!(p.wait().unwrap().success());
     assert_eq!(fs::read_to_string(d.join("main.tf")).unwrap(), code.replace("vpc = true", "domain = \"vpc\""));
