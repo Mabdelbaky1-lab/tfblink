@@ -35,7 +35,7 @@ const chrome = run => start(async ({ on, js, cdp, log, net, down }) => {
       await cdp('Page.setInterceptFileChooserDialog', { enabled: true }); const asked = await new Promise(async done => { on('Page.fileChooserOpened', done); await click(s) })
       await cdp('DOM.setFileInputFiles', { backendNodeId: asked.backendNodeId, files: [file] }); await cdp('Page.setInterceptFileChooserDialog', { enabled: false })
     },
-    async download(s) { const old = new Set(fs.readdirSync(down)); await click(s); for (let i = 0; i < 200; i++) { const f = fs.readdirSync(down).find(f => !old.has(f) && !f.endsWith('.crdownload')); if (f) { await sleep(60); fs.copyFileSync(path.join(down, f), path.join(work, f)); return path.join(work, f) } await sleep(50) } throw new Error('no download') },
+    async download(s) { const old = new Set(fs.readdirSync(down)); await click(s); for (let i = 0; i < 200; i++) { const f = fs.readdirSync(down).find(f => !old.has(f) && !f.endsWith('.crdownload')); if (f) { await sleep(60); fs.renameSync(path.join(down, f), path.join(work, f)); return path.join(work, f) } await sleep(50) } throw new Error('no download') },
     async shot(file) { const { data } = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true }); fs.writeFileSync(file, Buffer.from(data, 'base64')) },
   })
 })

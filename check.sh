@@ -19,7 +19,7 @@ module() { # program and module say the same, and so does the JavaScript engine 
   "$JSC" tools/safari.js -- "${a[@]}" > "$T/jsc.txt" && "$NODE" tools/safari.js "${a[@]}" > "$T/node.txt" && cmp "$T/jsc.txt" "$T/node.txt" && echo "ok   Safari's engine and Node: the same $(wc -c < "$T/jsc.txt" | tr -d ' ') bytes for $(wc -l < "$T/jsc.txt" | tr -d ' ') questions"
 }
 page() { # a real Chrome without a window: opened by double click, and from an address
-  run "$NODE" tools/try.mjs "$@" && run "$NODE" tools/address.mjs
+  "$NODE" tools/paste.mjs && run "$NODE" tools/try.mjs "$@" && run "$NODE" tools/address.mjs && run "$NODE" tools/states.mjs
 }
 action() { # the action for GitHub, with small Git projects and a stand-in for GitHub
   "$NODE" action/try.mjs
