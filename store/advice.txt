@@ -1,0 +1,711 @@
+= 4.67.0
+= 5.0.0
+= 5.0.1
+= 5.1.0
+= 5.2.0
+= 5.3.0
+= 5.4.0
+= 5.5.0
+= 5.6.0
+= 5.6.1
+= 5.6.2
+= 5.7.0
+= 5.8.0
+= 5.9.0
+= 5.10.0
+= 5.11.0
+= 5.12.0
+= 5.13.0
+= 5.13.1
+= 5.14.0
+= 5.15.0
+= 5.16.0
+= 5.16.1
+= 5.16.2
+= 5.17.0
+= 5.18.0
+= 5.18.1
+= 5.19.0
+= 5.20.0
+= 5.20.1
+= 5.21.0
+= 5.22.0
+= 5.23.0
+= 5.23.1
+= 5.24.0
+= 5.25.0
+= 5.26.0
+= 5.27.0
+= 5.28.0
+= 5.29.0
+= 5.30.0
+= 5.31.0
+= 5.32.0
+= 5.32.1
+= 5.33.0
+= 5.34.0
+= 5.35.0
+= 5.36.0
+= 5.37.0
+= 5.38.0
+= 5.39.0
+= 5.39.1
+= 5.40.0
+= 5.41.0
+= 5.42.0
+= 5.43.0
+= 5.44.0
+= 5.45.0
+= 5.46.0
+= 5.47.0
+= 5.48.0
+= 5.49.0
+= 5.50.0
+= 5.51.0
+= 5.51.1
+= 5.52.0
+= 5.53.0
+= 5.54.0
+= 5.54.1
+= 5.55.0
+= 5.56.0
+= 5.56.1
+= 5.57.0
+= 5.58.0
+= 5.59.0
+= 5.60.0
+= 5.61.0
+= 5.62.0
+= 5.63.0
+= 5.63.1
+= 5.64.0
+= 5.65.0
+= 5.66.0
+= 5.67.0
+= 5.68.0
+= 5.69.0
+= 5.70.0
+= 5.71.0
+= 5.72.0
+= 5.72.1
+= 5.73.0
+= 5.74.0
+= 5.75.0
+= 5.75.1
+= 5.76.0
+= 5.77.0
+= 5.78.0
+= 5.79.0
+= 5.80.0
+= 5.81.0
+= 5.82.0
+= 5.82.1
+= 5.82.2
+= 5.83.0
+= 5.83.1
+= 5.84.0
+= 5.85.0
+= 5.86.0
+= 5.86.1
+= 5.87.0
+= 5.88.0
+= 5.89.0
+= 5.90.0
+= 5.90.1
+= 5.91.0
+= 5.92.0
+= 5.93.0
+= 5.94.0
+= 5.94.1
+= 5.95.0
+= 5.96.0
+= 5.97.0
+= 5.98.0
+= 5.99.0
+= 5.99.1
+= 5.100.0
+= 6.0.0
+= 6.2.0
+= 6.3.0
+= 6.4.0
+= 6.5.0
+= 6.6.0
+= 6.7.0
+= 6.8.0
+= 6.9.0
+= 6.10.0
+= 6.11.0
+= 6.12.0
+= 6.13.0
+= 6.14.0
+= 6.14.1
+= 6.15.0
+= 6.16.0
+= 6.17.0
+= 6.18.0
+= 6.19.0
+= 6.20.0
+= 6.21.0
+= 6.22.0
+= 6.22.1
+= 6.23.0
+= 6.24.0
+= 6.25.0
+= 6.26.0
+= 6.27.0
+= 6.28.0
+= 6.29.0
+= 6.30.0
+= 6.31.0
+= 6.32.0
+= 6.32.1
+= 6.33.0
+= 6.34.0
+= 6.35.0
++ data.aws_arcregionswitch_plan.region	"This attribute will be removed in a future version of the provider."
++ data.aws_arcregionswitch_route53_health_checks.region	"This attribute will be removed in a future version of the provider."
++ data.aws_cloudtrail_service_account	"This data source is deprecated. AWS recommends using a service principal name instead of an AWS account ID in any relevant IAM policy."
++ data.aws_cognito_user_pool.user_pool_tags	"Use the attribute \"tags\" instead"
++ data.aws_iam_policy_document.override_json	"override_json is deprecated. This argument is retained only for backward compatibility with previous versions of this data source."
++ data.aws_iam_policy_document.source_json	"source_json is deprecated. This argument is retained only for backward compatibility with previous versions of this data source."
++ data.aws_lambda_function.source_code_hash	"source_code_hash is deprecated. Use code_sha256 instead."
++ data.aws_lambda_layer_version.source_code_hash	"source_code_hash is deprecated. Use code_sha256 instead."
++ data.aws_networkmanager_core_network_policy_document.segment_actions.via.with_edge_override.use_edge	"use_edge is deprecated. Use use_edge_location instead."
++ data.aws_region.name	"name is deprecated. Use region instead."
++ data.aws_s3_bucket_object	"use the aws_s3_object data source instead"
++ data.aws_s3_bucket_object.bucket	"bucket is deprecated. Use the aws_s3_object data source instead."
++ data.aws_s3_bucket_objects	"use the aws_s3_objects data source instead"
++ data.aws_s3_bucket_objects.bucket	"bucket is deprecated. Use the aws_s3_objects data source instead."
++ data.aws_servicequotas_templates.region	"region is deprecated. Use aws_region instead."
++ data.aws_ssmincidents_replication_set.region	"region is deprecated. Use regions instead."
++ data.aws_vpc_endpoint_service.region	"region is deprecated. Use service_region instead."
++ data.aws_vpc_peering_connection.region	"region is deprecated. Use requester_region instead."
++ resource.aws_api_gateway_account.id	"This attribute will be removed in a future version of the provider."
++ resource.aws_api_gateway_domain_name_access_association.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_appconfig_environment.id	"This attribute will be removed in a future version of the provider."
++ resource.aws_arcregionswitch_plan.region	"This attribute will be removed in a future version of the provider."
++ resource.aws_auditmanager_account_registration.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_batch_job_queue.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_bcmdataexports_export.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_bedrock_custom_model.id	"Use 'job_arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_bedrock_model_invocation_logging_configuration.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_bedrock_provisioned_model_throughput.id	"Use 'provisioned_model_arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_cloudformation_stack_set_instance.region	"region is deprecated. Use stack_set_instance_region instead."
++ resource.aws_cloudfrontkeyvaluestore_key.id	"This attribute will be removed in a future version of the provider."
++ resource.aws_cloudwatch_event_rule.is_enabled	"is_enabled is deprecated. Use state instead."
++ resource.aws_codeconnections_connection.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_codeconnections_host.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_config_aggregate_authorization.region	"region is deprecated. Use authorized_aws_region instead."
++ resource.aws_devopsguru_event_sources_config.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_devopsguru_service_integration.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_dx_hosted_connection.region	"region is deprecated. Use connection_region instead."
++ resource.aws_dynamodb_table.global_secondary_index.hash_key	"hash_key is deprecated. Use key_schema instead."
++ resource.aws_dynamodb_table.global_secondary_index.range_key	"range_key is deprecated. Use key_schema instead."
++ resource.aws_elastictranscoder_pipeline	"This resource is deprecated. Use AWS Elemental MediaConvert instead."
++ resource.aws_elastictranscoder_preset	"This resource is deprecated. Use AWS Elemental MediaConvert instead."
++ resource.aws_evidently_feature	"This resource is deprecated. Use AWS AppConfig feature flags instead."
++ resource.aws_evidently_launch	"This resource is deprecated. Use AWS AppConfig feature flags instead."
++ resource.aws_evidently_project	"This resource is deprecated. Use AWS AppConfig feature flags instead."
++ resource.aws_evidently_segment	"This resource is deprecated. Use AWS AppConfig feature flags instead."
++ resource.aws_guardduty_detector.datasources	"datasources is deprecated. Use aws_guardduty_detector_feature resources instead."
++ resource.aws_guardduty_organization_configuration.datasources	"datasources is deprecated. Use \"aws_guardduty_organization_configuration_feature\" resources instead."
++ resource.aws_iam_role.inline_policy	"inline_policy is deprecated. Use the aws_iam_role_policy resource instead. If Terraform should exclusively manage all inline policy associations (the current behavior of this argument), use the aws_iam_role_policies_exclusive resource as well."
++ resource.aws_iam_role.managed_policy_arns	"managed_policy_arns is deprecated. Use the aws_iam_role_policy_attachment resource instead. If Terraform should exclusively manage all managed policy attachments (the current behavior of this argument), use the aws_iam_role_policy_attachments_exclusive resource as well."
++ resource.aws_instance.network_interface	"network_interface is deprecated. To specify the primary network interface, use primary_network_interface instead. To attach additional network interfaces, use the aws_network_interface_attachment resource."
++ resource.aws_invoicing_invoice_unit.region	"This attribute will be removed in a future version of the provider."
++ resource.aws_kendra_data_source.configuration.s3_configuration	"s3_configuration is deprecated. Use template_configuration instead."
++ resource.aws_kendra_data_source.configuration.web_crawler_configuration	"web_crawler_configuration is deprecated. Use template_configuration instead."
++ resource.aws_kinesis_analytics_application	"use aws_kinesisanalyticsv2_application resource instead"
++ resource.aws_media_store_container	"aws_media_store_container is deprecated. Use S3, AWS MediaPackage, or other storage solution instead."
++ resource.aws_media_store_container_policy	"aws_media_store_container_policy is deprecated. Use S3, AWS MediaPackage, or other storage solution instead."
++ resource.aws_organizations_account.status	"status is deprecated. Use state instead."
++ resource.aws_rds_integration.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_redshift_cluster.aqua_configuration_status	"aqua_configuration_status is deprecated. This parameter is no longer supported by the AWS API. It will be removed in the next major version of the provider."
++ resource.aws_redshift_logging.id	"Use 'cluster_identifier' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_rekognition_stream_processor.stream_processor_arn	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_resourceexplorer2_index.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_resourceexplorer2_view.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_route53_cidr_location.id	"This attribute will be removed in a future version of the provider."
++ resource.aws_s3_bucket.acceleration_status	"acceleration_status is deprecated. Use the aws_s3_bucket_accelerate_configuration resource instead."
++ resource.aws_s3_bucket.acl	"acl is deprecated. Use the aws_s3_bucket_acl resource instead."
++ resource.aws_s3_bucket.cors_rule	"cors_rule is deprecated. Use the aws_s3_bucket_cors_configuration resource instead."
++ resource.aws_s3_bucket.grant	"grant is deprecated. Use the aws_s3_bucket_acl resource instead."
++ resource.aws_s3_bucket.lifecycle_rule	"lifecycle_rule is deprecated. Use the aws_s3_bucket_lifecycle_configuration resource instead."
++ resource.aws_s3_bucket.logging	"logging is deprecated. Use the aws_s3_bucket_logging resource instead."
++ resource.aws_s3_bucket.object_lock_configuration	"object_lock_configuration is deprecated. Use the top-level parameter object_lock_enabled and the aws_s3_bucket_object_lock_configuration resource instead."
++ resource.aws_s3_bucket.object_lock_configuration.object_lock_enabled	"object_lock_enabled is deprecated. Use the top-level parameter object_lock_enabled instead."
++ resource.aws_s3_bucket.object_lock_configuration.rule	"rule is deprecated. Use the aws_s3_bucket_object_lock_configuration resource instead."
++ resource.aws_s3_bucket.policy	"policy is deprecated. Use the aws_s3_bucket_policy resource instead."
++ resource.aws_s3_bucket.replication_configuration	"replication_configuration is deprecated. Use the aws_s3_bucket_replication_configuration resource instead."
++ resource.aws_s3_bucket.request_payer	"request_payer is deprecated. Use the aws_s3_bucket_request_payment_configuration resource instead."
++ resource.aws_s3_bucket.server_side_encryption_configuration	"server_side_encryption_configuration is deprecated. Use the aws_s3_bucket_server_side_encryption_configuration resource instead."
++ resource.aws_s3_bucket.versioning	"versioning is deprecated. Use the aws_s3_bucket_versioning resource instead."
++ resource.aws_s3_bucket.website	"website is deprecated. Use the aws_s3_bucket_website_configuration resource instead."
++ resource.aws_s3_bucket.website_domain	"website_domain is deprecated. Use the aws_s3_bucket_website_configuration resource instead."
++ resource.aws_s3_bucket.website_endpoint	"website_endpoint is deprecated. Use the aws_s3_bucket_website_configuration resource instead."
++ resource.aws_s3_bucket_abac.expected_bucket_owner	"This attribute will be removed in a future verion of the provider."
++ resource.aws_s3_bucket_accelerate_configuration.expected_bucket_owner	"expected_bucket_owner is deprecated. It will be removed in a future verion of the provider."
++ resource.aws_s3_bucket_acl.access_control_policy.grant.grantee.display_name	"display_name is deprecated. This attribute is no longer returned by AWS and will be removed in a future major version."
++ resource.aws_s3_bucket_acl.access_control_policy.owner.display_name	"display_name is deprecated. This attribute is no longer returned by AWS and will be removed in a future major version."
++ resource.aws_s3_bucket_acl.expected_bucket_owner	"expected_bucket_owner is deprecated. It will be removed in a future verion of the provider."
++ resource.aws_s3_bucket_cors_configuration.expected_bucket_owner	"expected_bucket_owner is deprecated. It will be removed in a future verion of the provider."
++ resource.aws_s3_bucket_lifecycle_configuration.expected_bucket_owner	"This attribute will be removed in a future verion of the provider."
++ resource.aws_s3_bucket_lifecycle_configuration.id	"This attribute will be removed in a future version of the provider."
++ resource.aws_s3_bucket_lifecycle_configuration.rule.prefix	"Specify a prefix using 'filter' instead"
++ resource.aws_s3_bucket_logging.expected_bucket_owner	"expected_bucket_owner is deprecated. It will be removed in a future verion of the provider."
++ resource.aws_s3_bucket_logging.target_grant.grantee.display_name	"display_name is deprecated. This attribute is no longer returned by AWS and will be removed in a future major version."
++ resource.aws_s3_bucket_metadata_configuration.expected_bucket_owner	"This attribute will be removed in a future verion of the provider."
++ resource.aws_s3_bucket_object	"use the aws_s3_object resource instead"
++ resource.aws_s3_bucket_object.bucket	"bucket is deprecated. Use the aws_s3_object resource instead."
++ resource.aws_s3_bucket_object.key	"key is deprecated. Use the aws_s3_object resource instead."
++ resource.aws_s3_bucket_object_lock_configuration.expected_bucket_owner	"expected_bucket_owner is deprecated. It will be removed in a future verion of the provider."
++ resource.aws_s3_bucket_replication_configuration.rule.prefix	"prefix is deprecated. Use filter instead."
++ resource.aws_s3_bucket_request_payment_configuration.expected_bucket_owner	"expected_bucket_owner is deprecated. It will be removed in a future verion of the provider."
++ resource.aws_s3_bucket_server_side_encryption_configuration.expected_bucket_owner	"expected_bucket_owner is deprecated. It will be removed in a future verion of the provider."
++ resource.aws_s3_bucket_versioning.expected_bucket_owner	"expected_bucket_owner is deprecated. It will be removed in a future verion of the provider."
++ resource.aws_s3_bucket_website_configuration.expected_bucket_owner	"expected_bucket_owner is deprecated. It will be removed in a future verion of the provider."
++ resource.aws_s3_directory_bucket.id	"Use 'bucket' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_securitylake_subscriber_notification.endpoint_id	"Use subscriber_endpoint instead"
++ resource.aws_service_discovery_service.health_check_custom_config.failure_threshold	"failure_threshold is deprecated. The argument is no longer supported by AWS and the value is always set to 1. The attribute will be removed in a future major version."
++ resource.aws_servicequotas_template.region	"region is deprecated. Use aws_region instead."
++ resource.aws_shield_application_layer_automatic_response.id	"Use 'resource_arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_spot_instance_request.network_interface	"network_interface is deprecated. To specify the primary network interface, use primary_network_interface instead. To attach additional network interfaces, use the aws_network_interface_attachment resource."
++ resource.aws_ssmincidents_replication_set.region	"region is deprecated. Use regions instead."
++ resource.aws_ssoadmin_application.application_arn	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_ssoadmin_application.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_ssoadmin_application_assignment_configuration.id	"Use 'application_arn' instead. This attribute will be removed in a future version of the provider."
+= 6.35.1
+= 6.36.0
++ resource.aws_securitylake_data_lake.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
+= 6.37.0
++ data.aws_savingsplans_savings_plan.offering_id	"offering_id is deprecated. Use savings_plan_offering_id instead."
++ resource.aws_savingsplans_savings_plan.offering_id	"offering_id is deprecated. Use savings_plan_offering_id instead."
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path	"Use aws_managed_rules_atp_rule_set login_path"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field	"Use aws_managed_rules_atp_rule_set request_inspection password_field"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type	"Use aws_managed_rules_atp_rule_set request_inspection payload_type"
++ resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field	"Use aws_managed_rules_atp_rule_set request_inspection username_field"
+= 6.38.0
++ resource.aws_observabilityadmin_telemetry_enrichment.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
+= 6.39.0
++ data.aws_eks_access_entry.tags_all	"tags_all is deprecated."
+= 6.40.0
++ resource.aws_servicequotas_auto_management.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
+= 6.41.0
+= 6.42.0
++ resource.aws_cloudwatch_otel_enrichment.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
+= 6.43.0
++ resource.aws_arczonalshift_autoshift_observer_notification_status.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_ecs_express_gateway_service.current_deployment	"This attribute will be removed in a future verion of the provider."
+= 6.44.0
+= 6.45.0
++ resource.aws_observabilityadmin_telemetry_evaluation.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_observabilityadmin_telemetry_evaluation_for_organization.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
+= 6.46.0
++ resource.aws_pinpoint_app.campaign_hook	"campaign_hook is deprecated. Amazon Pinpoint engagement features are being discontinued on October 30, 2026. See the AWS End User Messaging migration guide for details."
++ resource.aws_pinpoint_app.limits	"limits is deprecated. Amazon Pinpoint engagement features are being discontinued on October 30, 2026. See the AWS End User Messaging migration guide for details."
++ resource.aws_pinpoint_app.quiet_time	"quiet_time is deprecated. Amazon Pinpoint engagement features are being discontinued on October 30, 2026. See the AWS End User Messaging migration guide for details."
++ resource.aws_pinpoint_email_channel	"Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES (aws_ses_* or aws_sesv2_* resources). See the AWS End User Messaging migration guide for details."
++ resource.aws_pinpoint_email_channel.application_id	"application_id is deprecated. Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.configuration_set	"configuration_set is deprecated. Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.enabled	"enabled is deprecated. Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.from_address	"from_address is deprecated. Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.identity	"identity is deprecated. Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.messages_per_second	"messages_per_second is deprecated. Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.orchestration_sending_role_arn	"orchestration_sending_role_arn is deprecated. Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.role_arn	"role_arn is deprecated. Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_template	"Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES (aws_ses_template or aws_sesv2_* resources). See the AWS End User Messaging migration guide for details."
++ resource.aws_pinpoint_email_template.email_template	"email_template is deprecated. Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_template.template_name	"template_name is deprecated. Amazon Pinpoint email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_event_stream	"Amazon Pinpoint event streams are being discontinued on October 30, 2026. After that date, this resource will no longer be available. For SMS/Voice event delivery, use aws_pinpointsmsvoicev2_event_destination with a configuration set."
++ resource.aws_pinpoint_event_stream.application_id	"application_id is deprecated. Amazon Pinpoint event streams are being discontinued on October 30, 2026."
++ resource.aws_pinpoint_event_stream.destination_stream_arn	"destination_stream_arn is deprecated. Amazon Pinpoint event streams are being discontinued on October 30, 2026."
++ resource.aws_pinpoint_event_stream.role_arn	"role_arn is deprecated. Amazon Pinpoint event streams are being discontinued on October 30, 2026."
++ resource.aws_xray_trace_segment_destination.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
+= 6.47.0
++ data.aws_arn.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ data.aws_default_tags.id	"This attribute will be removed in a future version of the provider."
++ data.aws_ip_ranges.id	"This attribute will be removed in a future version of the provider."
++ data.aws_partition.id	"Use 'partition' instead. This attribute will be removed in a future version of the provider."
++ data.aws_region.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
++ data.aws_regions.id	"This attribute will be removed in a future version of the provider."
++ data.aws_secretsmanager_secret_version.arn	"arn is deprecated. Use secret_arn instead."
++ data.aws_secretsmanager_secret_versions.arn	"arn is deprecated. Use secret_arn instead."
++ data.aws_secretsmanager_secret_versions.name	"name is deprecated. Use secret_name instead."
++ data.aws_service.id	"Use 'reverse_dns_name' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_pinpoint_app.campaign_hook	"campaign_hook is deprecated. AWS End User Messaging engagement features are being discontinued on October 30, 2026. See the AWS End User Messaging migration guide for details."
++ resource.aws_pinpoint_app.limits	"limits is deprecated. AWS End User Messaging engagement features are being discontinued on October 30, 2026. See the AWS End User Messaging migration guide for details."
++ resource.aws_pinpoint_app.quiet_time	"quiet_time is deprecated. AWS End User Messaging engagement features are being discontinued on October 30, 2026. See the AWS End User Messaging migration guide for details."
++ resource.aws_pinpoint_email_channel	"AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES (aws_ses_* or aws_sesv2_* resources). See the AWS End User Messaging migration guide for details."
++ resource.aws_pinpoint_email_channel.application_id	"application_id is deprecated. AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.configuration_set	"configuration_set is deprecated. AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.enabled	"enabled is deprecated. AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.from_address	"from_address is deprecated. AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.identity	"identity is deprecated. AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.messages_per_second	"messages_per_second is deprecated. AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.orchestration_sending_role_arn	"orchestration_sending_role_arn is deprecated. AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_channel.role_arn	"role_arn is deprecated. AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_template	"AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES (aws_ses_template or aws_sesv2_* resources). See the AWS End User Messaging migration guide for details."
++ resource.aws_pinpoint_email_template.email_template	"email_template is deprecated. AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_email_template.template_name	"template_name is deprecated. AWS End User Messaging email features are being discontinued on October 30, 2026. Migrate to Amazon SES."
++ resource.aws_pinpoint_event_stream	"AWS End User Messaging event streams are being discontinued on October 30, 2026. After that date, this resource will no longer be available. For SMS/Voice event delivery, use aws_pinpointsmsvoicev2_event_destination with a configuration set."
++ resource.aws_pinpoint_event_stream.application_id	"application_id is deprecated. AWS End User Messaging event streams are being discontinued on October 30, 2026."
++ resource.aws_pinpoint_event_stream.destination_stream_arn	"destination_stream_arn is deprecated. AWS End User Messaging event streams are being discontinued on October 30, 2026."
++ resource.aws_pinpoint_event_stream.role_arn	"role_arn is deprecated. AWS End User Messaging event streams are being discontinued on October 30, 2026."
++ resource.aws_secretsmanager_secret_version.arn	"arn is deprecated. Use secret_arn instead."
+= 6.48.0
++ resource.aws_kinesis_account_settings.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_osis_pipeline.id	"Use 'pipeline_name' instead. This attribute will be removed in a future version of the provider."
+= 6.49.0
+= 6.50.0
+= 6.51.0
++ resource.aws_dms_s3_endpoint.kms_key_arn	"kms_key_arn is deprecated. Use server_side_encryption_kms_key_id instead."
+= 6.52.0
+= 6.53.0
++ resource.aws_bedrockagentcore_registry	"This resource is deprecated and will continue to work until September 17, 2026."
++ resource.aws_securityhub_automation_rule.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_ssmcontacts_rotation.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
++ resource.aws_ssoadmin_trusted_token_issuer.id	"Use 'arn' instead. This attribute will be removed in a future version of the provider."
+= 6.54.0
+= 6.55.0
+= 6.56.0
+= 6.57.1
++ data.aws_vpc.ipv6_association_id	"ipv6_association_id is deprecated. Use ipv6_cidr_block_associations instead."
++ data.aws_vpc.ipv6_cidr_block	"ipv6_cidr_block is deprecated. Use ipv6_cidr_block_associations instead."
++ resource.aws_bedrockagentcore_memory_strategy.memory_execution_role_arn	"memory_execution_role_arn is deprecated. The attribute can be removed from configuration."
++ resource.aws_bedrockagentcore_memory_strategy.namespaces	"namespaces is deprecated. Use namespace_templates instead."
++ resource.aws_cloudwatch_log_storage_tier_policy.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
+= 6.58.0
++ resource.aws_bedrockagentcore_memory_strategy.memory_execution_role_arn	"memory_execution_role_arn is deprecated. Use memory_execution_role_arn on the aws_bedrockagentcore_memory resource instead."
+= 6.59.0
+= 6.60.0
+= 6.61.0
+= 6.62.0
+= 6.63.0
+= 6.64.0
++ resource.aws_bedrockagentcore_registry	"This resource is deprecated and will continue to work until September 17, 2026. Use the `aws_agentregistry_registry` resource for all new registries."
+= 6.65.0
+= 6.66.0
+= 6.67.0
+= 6.68.0
+= 6.69.0
+= 6.69.1
+= 6.70.0
+= 6.71.0
+= 6.72.0
++ resource.aws_ec2_capacity_manager.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
+= 6.73.0
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.and_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.not_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.and_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.not_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.and_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.not_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.login_path
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.password_field
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type
+- resource.aws_wafv2_web_acl_rule.statement.or_statement.statement.or_statement.statement.or_statement.statement.managed_rule_group_statement.managed_rule_group_configs.username_field
+= 6.74.0
++ resource.aws_pinpointsmsvoicev2_account_default_protect_configuration.id	"Use 'region' instead. This attribute will be removed in a future version of the provider."
+= 6.75.0
