@@ -42,7 +42,7 @@ pub struct Patch {
     pub files: Vec<Changed>,
     /// Places that were changed.
     pub done: Vec<Finding>,
-    /// Places that break or are old and have to be changed by a person.
+    /// Places that break, are old or were wrong before, and have to be changed by a person.
     pub left: Vec<Finding>,
     /// Safe changes that work only together with the update. They are in `done` when somebody asked for them, else here.
     pub later: Vec<Finding>,
@@ -131,7 +131,8 @@ impl Room<'_> {
             }
         }
         let today = today(&a.roots).unwrap_or_default();
-        let mut p = Patch { from: today.first().copied().filter(|_| today.len() == 1), now: now.len(), ..Patch::default() };
+        // What was wrong before the step is left for a person too, and said first.
+        let mut p = Patch { left: a.before.clone(), from: today.first().copied().filter(|_| today.len() == 1), now: now.len(), ..Patch::default() };
         let safe = wanted.clone();
         if with_update {
             // Now it is known which changes need the new version, so the rules can say it.

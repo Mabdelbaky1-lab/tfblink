@@ -206,3 +206,14 @@ fn the_same_break_in_many_folders() {
     assert!(out.contains("BREAKS  12 places: ") && files.iter().all(|f| out.contains(&format!("        {}:2:3\n", f.0))), "{out}");
     assert_eq!(run(&d, &["upgrade", "6", "--from", "5.100.0", "--all"]).1.matches("is not an argument of").count(), 12);
 }
+/// A folder given with its whole address, as scripts do it: the patch still begins inside of the project and fits.
+#[test]
+fn a_whole_address_gives_a_patch_that_fits() {
+    let d = folder("address", &[("live/main.tf", "resource \"aws_eip\" \"a\" {\n  vpc = true\n}\noutput \"o\" {\n  value = aws_eip.a.nothing\n}\n")]);
+    let d = fs::canonicalize(d).unwrap();
+    let (code, out, err) = run(&d, &["patch", "6", "--from", "5.100.0", d.join("live").to_str().unwrap()]);
+    assert!(out.starts_with("--- a/live/main.tf\n+++ b/live/main.tf\n"), "{out}");
+    // What was wrong before the step stays wrong, so it is named as well.
+    assert!(code == 1 && err.contains("1 place is left for you:\nbreaks  live/main.tf:5"), "{code} {err}");
+    assert!(run(&d, &["upgrade", "6", "--from", "5.100.0", d.to_str().unwrap()]).1.contains("live/main.tf:2:3"));
+}

@@ -198,6 +198,10 @@ fn run() -> Result<u8, Fault> {
     q.key("call").text(&call).close('}');
     if !matches!(what, "history" | "versions") {
         let folders = if given.is_empty() { vec![PathBuf::from(".")] } else { given };
+        // `$PWD/live` is written as `live`, so that a patch fits where it was made.
+        let here = std::env::current_dir().unwrap_or_default();
+        let folders: Vec<PathBuf> =
+            folders.iter().map(|f| f.strip_prefix(&here).map_or(f.clone(), |r| if r.as_os_str().is_empty() { ".".into() } else { r.into() })).collect();
         for f in &folders {
             take(&mut s, f)?;
         }

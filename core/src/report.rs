@@ -699,7 +699,9 @@ pub fn answer_markdown(room: &Room, a: &Answer) -> String {
     let mut o = format!("### {head}\n\n{step}. {}\n", checked_text(a, Lang::En));
     let unknown = a.unknown_names();
     if unknown > 0 {
-        o.push_str(&format!("\n{}\n", words::text("unknown_names", &[unknown.to_string()], Lang::En)));
+        // Never "nothing breaks" below a heading that says how many places break.
+        let code = if a.exit(false) == 1 { "unknown_also" } else { "unknown_names" };
+        o.push_str(&format!("\n{}\n", words::text(code, &[unknown.to_string()], Lang::En)));
     }
     // Names from the code could hold signs that Markdown understands; between backticks they do not.
     let safe = |t: &str| {

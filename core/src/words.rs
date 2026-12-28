@@ -222,6 +222,7 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("fine", "Nothing breaks in what was checked.", "لا شيء سيتعطّل فيما فُحص."),
     ("fine_all", "Nothing breaks in what was checked, and that was every name.", "لا شيء سيتعطّل فيما فُحص، وقد فُحصت كل الأسماء."),
     ("unknown_names", "Nothing breaks in what was checked, but some names stand in none of the lists: {0}. Look at them.", "لا شيء سيتعطّل فيما فُحص، لكن بعض الأسماء ليست في أي قائمة: {0}. راجعها."),
+    ("unknown_also", "Some names stand in none of the lists: {0}. Look at them.", "بعض الأسماء ليست في أي قائمة: {0}. راجعها."),
     ("nothing", "Nothing could be checked.", "تعذّر فحص أي شيء."),
     ("never", "No list shows this, so it is never checked: which values are allowed, which arguments exclude each other, what a new default does. `tofu validate` and `tofu plan` with the real provider show more of it.", "لا تُظهر أي قائمة ما يلي، لذا لا يُفحص أبدًا: القيم المسموح بها، والمُعطيات التي لا تجتمع معًا، وأثر القيم الافتراضية الجديدة. يُظهر `tofu validate` و`tofu plan` مع المزوّد الحقيقي أكثر من ذلك."),
 ];

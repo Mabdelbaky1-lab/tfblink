@@ -90,7 +90,7 @@ fn the_patch_writes_only_what_is_safe() {
     let j = step(r#"{"do":"patch","to":"3","with_update":true}"#);
     let new = j.get("files").unwrap().items()[0].text_at("text").to_string();
     assert_eq!(new, CODE.replace("  old_name  = data.aws_area.here.name", "  new_name  = data.aws_area.here.region").replace("~> 1.0", "~> 3.0"));
-    assert_eq!((j.number_at("changed"), j.get("left").unwrap().items().len()), (2.0, 2));
+    assert_eq!((j.number_at("changed"), j.get("left").unwrap().items().len()), (2.0, 3));
     let diff = j.text_at("diff");
     // The warning stands above the patch, where Git and `patch` skip it.
     assert!(diff.starts_with("# 2 of the 2 changes in this patch and the version rule work only together with version 3.0.0 of the AWS provider, not with 1.0.0.\n--- a/main.tf\n+++ b/main.tf\n@@ -1,9 +1,9 @@\n"), "{diff}");
@@ -397,4 +397,11 @@ fn hints_and_advice_that_fit() {
     assert!(gate("old_name = false").ends_with("gone in 2.5.0."), "{}", gate("old_name = false"));
     assert!(gate("old_name = true\n new_name = \"vpc\"").ends_with("`new_name`, the new name, stands there already: take this one out."));
     assert!(gate("lifecycle { ignore_changes = [old_name] }").ends_with("Read `new_name` instead. Its values are different: `true` -> `\"vpc\"`."));
+}
+/// A name that breaks and a name that nobody knows in the same report: it must not say "nothing breaks" as well.
+#[test]
+fn the_report_does_not_contradict_itself() {
+    let mut s = session(&[("main.tf", "resource \"aws_net\" \"n\" {\n  name = \"n\"\n  sise = 1\n  brand_new = 1\n}")]);
+    let t = ask(&mut s, r#"{"do":"check","form":"markdown"}"#).text_at("text").to_string();
+    assert!(t.starts_with("### 1 place breaks") && t.contains("Some names stand in none of the lists: 1.") && !t.contains("Nothing breaks"), "{t}");
 }

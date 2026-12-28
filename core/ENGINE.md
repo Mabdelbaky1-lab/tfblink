@@ -28,7 +28,10 @@ For people who change the code. How the numbers were found: **(M)** measured on 
     With `--with-update` the version rule is opened too: `~> 5.80` becomes `~> 6.0`, `>= 5.0, < 6.0` becomes `>= 5.0, < 7.0`; when the folder (or one that it calls) gets a name that only the new version has, the lower end goes up: `>= 6.0, < 7.0`. Every other form is left for a person. Lines around a change keep the columns of `fmt` when they had them before (`patch/write.rs`).
 13. **"Fine" only for what was checked.** Every answer says how many of how many names. 100 % is written only for all of them.
 
-Sources: OpenTofu, MPL-2.0, read on 28 December 2026 (commit 4a6a490e): `evaluate_valid.go`, `validate_traversal.go`, `blocktoattr`, `module_merge.go`, `parser_config_dir.go`, `parse_ref.go`, `functions.go`, `node_resource_validate.go`. No code was copied. The source of Terraform was not opened.
+14. **Loops:** `for_each` takes a map or a set of texts, never a list, and never stands beside `count` (`breaks`). `x[*].id` over something with `for_each`, `each.values` and `count.idx` are `look`: `tofu validate` lets the first one pass, and only `plan` stops.
+15. **"Did you mean"** looks for one or two wrong letters first, then for names that differ in whole words (`security_group_ids`, `vpc_security_group_ids`). Words in common are only a hint: they never turn `look` into `breaks`.
+
+Sources: OpenTofu, MPL-2.0, read on 28 December 2026 (commit 4a6a490e): `evaluate_valid.go`, `validate_traversal.go`, `blocktoattr`, `module_merge.go`, `parser_config_dir.go`, `parse_ref.go`, `functions.go`, `node_resource_validate.go`, `eval_for_each.go`. No code was copied. The source of Terraform was not opened.
 
 ## 2. What it reads
 
@@ -187,6 +190,8 @@ Released projects that many people use are taken as right, so every `breaks` the
 | the patch for three projects, then `tofu fmt` | nothing to change |
 | 50 public projects with the complete lists | 0 breaks; 114,700 of 129,295 names checked |
 | 701 files | `check` 0.19 s, `upgrade` from 5.100.0 0.34 s, `patch` 0.65 s, `range` 0.38 s |
+
+Added after this run: rules 14 and 15 of chapter 1. In 177 folders of public projects and odd pieces they change no answer (354 answers of the program before and after, the same places and sentences), so the numbers above stand; the official check has not judged these rules yet.
 
 The 84 projects were found by a text search for names that the upgrade guide calls gone, so this says little about rare names. In one of them six more places stood inside modules of others; they are visible only after `init`.
 
