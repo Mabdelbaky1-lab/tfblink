@@ -412,6 +412,10 @@ impl<'a> Check<'a> {
             &["type", "default"],
         );
         if let Some(t) = b.body.attr("type") {
+            // The form from before 2019 (OpenTofu, `named_values.go`). In JSON files every type stands in quotes.
+            if let (Kind::Text(w), false) = (&t.value.kind, b.body.json) {
+                self.say(Level::Breaks, t.value.span, "quoted_type", &[w]);
+            }
             self.type_words(&t.value);
             if let Some(d) = b.body.attr("default") {
                 let ty = type_of(&t.value);
