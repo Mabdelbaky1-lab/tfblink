@@ -8,8 +8,9 @@ const Paste = (() => {
     [/The argument "([\w-]+)" is required, but no definition was found/, 'required'], [/At least \d+ "([\w-]+)" blocks are required/, 'required'],
     [/The attribute "([\w.-]+)" is deprecated/, 'read'], [/Can't configure a value for "([\w.-]+)"/, 'argument'], [/Argument is deprecated/, 'old'], [/Deprecated (?:Resource|Data Source)/i, 'oldtype'],
   ]
+  const straight = t => t.replace(/[“”„]/g, '"')
   // Colours, the frame at the left side and the clock of a build log are no part of the text.
-  const clean = t => t.replace(/\x1b\[[0-9;]*m/g, '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n').map(l => l.replace(/^\s*\d{4}-\d\d-\d\dT[\d:.]+Z ?/, '').replace(/^\s*[│╷╵|] ?/, '')).join('\n')
+  const clean = t => straight(t).replace(/\x1b\[[0-9;]*m/g, '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n').map(l => l.replace(/^\s*\d{4}-\d\d-\d\dT[\d:.]+Z ?/, '').replace(/^\s*[│╷╵|] ?/, '')).join('\n')
   const isCode = t => /^[ \t]*(resource|data|module|locals|variable|output|provider|terraform)\b[^\n]*\{/m.test(t.replace(/^\s*\d+:.*$/gm, ''))
   const isMessage = t => SAYS.some(([r]) => r.test(t.replace(/\s+/g, ' '))) && !isCode(t)
 
@@ -53,7 +54,8 @@ const Paste = (() => {
   }
 
   // Marks around code that a chat or a page has put there.
-  const bare = t => t.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').replace(/[\u200b\u2060]/g, '').replace(/^\ufeff/, '').replace(/^\s*```[\w-]*\n([\s\S]*?)\n?```\s*$/, '$1')
+  // Round quotes are only made straight when the names of a block have them: inside a value they may be meant.
+  const bare = t => (/^[ \t]*(resource|data|ephemeral|module|variable|output|provider)[ \t]+[“”„]/m.test(t) ? straight(t) : t).replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').replace(/[\u200b\u2060]/g, '').replace(/^\ufeff/, '').replace(/^\s*```[\w-]*\n([\s\S]*?)\n?```\s*$/, '$1')
   function read(typed) {
     const t = typed.trim(), one = !/\s/.test(t); if (!t) return { kind: 'empty' }
     if (one && /^(resource\.|data\.|ephemeral\.)?aws_\w+(\.[\w-]+)*$/.test(t)) return { kind: 'name', name: t.match(/^(?:data\.|ephemeral\.)?(?:resource\.)?aws_\w+/)[0].replace('resource.', '') }

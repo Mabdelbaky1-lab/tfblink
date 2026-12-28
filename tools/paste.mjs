@@ -26,6 +26,11 @@ const cases = {
     assert.deepEqual(Paste.read(ARG + '\n' + ARG).errors, [want]) // twice the same is one
     assert.equal(Paste.piece([want], 'vpc').text, 'resource "aws_eip" "nat" {\n  vpc = true\n}\n'); assert.deepEqual([...Paste.piece([want], 'vpc').lines], [[2, 0]])
   },
+  'text out of a chat: round quotes, no-break spaces'() {
+    assert.equal(Paste.read('resource “aws_eip” “a” {\n\u00a0 vpc = true\n}').text, 'resource "aws_eip" "a" {\n  vpc = true\n}')
+    const own = 'resource "aws_x" "a" {\n  description = "the “old” one"\n}'; assert.equal(Paste.read(own).text, own) // quotes inside a value stay
+    assert.equal(Paste.read('An argument named “vpc” is not expected here.').errors[0].name, 'vpc')
+  },
   'one line without its block'() { assert.deepEqual(Paste.read('vpc = true').errors, [{ kind: 'argument', file: '', line: 0, code: 'vpc = true', in: '', type: '', label: 'x', name: 'vpc' }]) },
   'only the last sentence'() { const [e] = Paste.read('An argument named "vpc" is not expected here.').errors; assert.equal(e.name, 'vpc'); assert.equal(e.type, '') },
   'code that speaks about a message in a comment stays code'() { assert.equal(kind('# An argument named "vpc" is not expected here.\nresource "aws_eip" "a" {\n  vpc = true\n}'), 'code') },
