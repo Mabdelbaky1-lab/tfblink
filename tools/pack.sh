@@ -8,8 +8,13 @@ cd "$(dirname "$0")/.."; name=$(head -1 NAME); node=${NODE:-node}
 case "${1:-}" in
   try)
     exe="$2/$name"; [ -f "$exe" ] || exe="$exe.exe"
-    "$exe" --version; code=0; "$exe" upgrade 6.75.0 harbour-map > answer.txt || code=$?
-    tail -4 answer.txt; [ $code = 1 ] && grep -q 'network/nat.tf' answer.txt && rm answer.txt && echo "ok   the program runs here and finds the breaks of harbour-map" ;;
+    "$exe" --version; ways=(harbour-map ./harbour-map/ "$PWD/harbour-map")
+    if command -v cygpath > /dev/null; then ways=(harbour-map '.\harbour-map\' "$(cygpath -w "$PWD/harbour-map")"); fi
+    for way in "${ways[@]}"; do
+      code=0; answer=$("$exe" upgrade 6.75.0 "$way") || code=$?
+      [ $code = 1 ] && grep -q '^4 places break' <<< "$answer" && grep -q 'network/nat.tf' <<< "$answer" || { echo "$answer" | tail -40; echo "BAD  $way: code $code"; exit 1; }
+      echo "ok   $way: 4 places break, network/nat.tf is one of them"
+    done ;;
   pack)
     to="files/$name"; rm -rf "$to"; mkdir -p "$to"
     cp "$2/$name" "$to/" 2>/dev/null || cp "$2/$name.exe" "$to/"

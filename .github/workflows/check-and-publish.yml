@@ -7,6 +7,8 @@
 name: check-and-publish
 on:
   workflow_dispatch:
+    inputs:
+      part: { description: "linux: everything on Linux. systems: only the program, on Windows and macOS", type: choice, options: [linux, systems], default: linux }
 #  push: { branches: [main] }
 #  pull_request:
 #  schedule: [{ cron: "41 4 * * 1" }]   # Mondays: browsers and GitHub change too
@@ -22,6 +24,7 @@ env:
 jobs:
   build:
     name: words, engine, page in Chrome
+    if: inputs.part != 'systems'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     continue-on-error: ${{ github.event.repository.private }}
@@ -112,31 +115,42 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: result-action, path: out, retention-days: 7 }
 
-  # Machines with macOS and Windows cost many minutes in a private project, so they wait for the public one.
+  # Machines with macOS and Windows cost many minutes in a private project (a macOS minute counts ten times). So there they run only when somebody
+  # asks for the part "systems", and only the program and the action; the browsers there wait for the public project.
   systems:
     name: ${{ matrix.system }}
-    if: ${{ !github.event.repository.private }}
     needs: build
+    if: ${{ !cancelled() && (inputs.part == 'systems' || !github.event.repository.private && needs.build.result == 'success') }}
     strategy: { fail-fast: false, matrix: { include: [{ system: windows-2025, browser: msedge }, { system: macos-26, browser: webkit }] } }
     runs-on: ${{ matrix.system }}
-    timeout-minutes: 40
+    timeout-minutes: ${{ inputs.part == 'systems' && 10 || 40 }}
+    continue-on-error: ${{ github.event.repository.private }}
+    env: { S: "${{ matrix.system }}" }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 26 }
-      - run: tools/step.sh rust 8 bash -c 'rustup toolchain install "$RUST" --profile minimal && rustup default "$RUST"'
-      - run: tools/step.sh engine 15 cargo test --offline # with harbour-map: the same numbers, also with Windows line ends
-      - run: tools/step.sh program 10 cargo build --release --offline
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - run: tools/step.sh "rust-$S" 3 bash -c 'rustup toolchain install "$RUST" --profile minimal && rustup default "$RUST"'
+      - run: tools/step.sh "program-$S" 4 cargo build --release --offline -p "$(head -1 NAME)"
+      - run: tools/step.sh "paths-$S" 1 tools/pack.sh try target/release # harbour-map by three ways to write its path, on Windows with \
+      - run: tools/step.sh "engine-$S" 5 cargo test --offline # with harbour-map: the same numbers, also with Windows line ends
+      - run: PROGRAM="$PWD/target/release/$(head -1 NAME)$([ "$RUNNER_OS" = Windows ] && echo .exe)" tools/step.sh "action-$S" 3 node action/try.mjs
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "result-${{ matrix.system }}", path: out, retention-days: 7 }
+      - if: inputs.part != 'systems'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: dist, path: dist }
-      - run: rm dist/"$(head -1 NAME)"; cp target/release/"$(head -1 NAME)"* dist/
-      - run: tools/step.sh action 5 node action/try.mjs
-      - if: runner.os == 'macOS'
+      - if: inputs.part != 'systems'
+        run: rm dist/"$(head -1 NAME)"; cp target/release/"$(head -1 NAME)"* dist/
+      - if: runner.os == 'macOS' && inputs.part != 'systems'
         run: mkdir -p target/web && cp "$(find dist/site -name '*.wasm' | head -1)" target/web/engine.wasm && tools/step.sh safari 5 ./check.sh module
-      - run: tools/step.sh browser 12 bash -c 'cd tools/browsers && npm ci --ignore-scripts --no-audit --no-fund && { [ "${{ matrix.browser }}" = msedge ] || npx --no-install playwright install "${{ matrix.browser }}"; }'
-      - run: tools/step.sh page 6 node tools/browsers/try.mjs
+      - if: inputs.part != 'systems'
+        run: tools/step.sh browser 12 bash -c 'cd tools/browsers && npm ci --ignore-scripts --no-audit --no-fund && { [ "${{ matrix.browser }}" = msedge ] || npx --no-install playwright install "${{ matrix.browser }}"; }'
+      - if: inputs.part != 'systems'
+        run: tools/step.sh page 6 node tools/browsers/try.mjs
         env: { BROWSER: "${{ matrix.browser }}" }
 
   result:
@@ -154,8 +168,11 @@ jobs:
         continue-on-error: true
         with: { pattern: "result-*", path: out }
       - id: all
-        run: tools/step.sh --all words rust engine build module-page release-build browsers firefox webkit edge chromium action
-      - run: cat out/result.txt "$(find out -name ready.result | head -1)"
+        env: { PART: "${{ inputs.part }}" }
+        run: |
+          if [ "$PART" = systems ]; then w=windows-2025 m=macos-26; tools/step.sh --all {rust,program,paths,engine,action}-{$w,$m}; exit; fi
+          tools/step.sh --all words rust engine build module-page release-build browsers firefox webkit edge chromium action
+      - run: cat out/result.txt $(find out -name ready.result | head -1)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: result, path: out/result.txt, retention-days: 30 }
       - id: ready

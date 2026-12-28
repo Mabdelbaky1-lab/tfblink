@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { createServer } from 'node:http'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const here = fileURLToPath(new URL('..', import.meta.url)), work = path.join(here, 'target/work/action'), exe = process.platform === 'win32' ? '.exe' : ''
 const program = process.env.PROGRAM || path.join(here, 'dist/tfblink' + exe)
@@ -29,7 +29,7 @@ function project(old, change) {
   git(first, 'add', '-A')
   git(first, 'commit', '-qm', 'after')
   git(dir, 'clone', '-q', '--bare', first, bare)
-  git(dir, 'clone', '-q', '--depth', '1', '--branch', 'robot', 'file://' + bare, now)
+  git(dir, 'clone', '-q', '--depth', '1', '--branch', 'robot', pathToFileURL(bare).href, now)
   return now
 }
 /** Runs the action as GitHub does. */

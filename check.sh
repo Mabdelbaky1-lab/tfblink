@@ -10,7 +10,10 @@ words() { # nothing of one computer, and no trial part outside of its folder
   ! git grep -nIE '/(Users|home)/[a-z]|/private/(tmp|var)' -- . ':!check.sh' && ! git ls-files | grep -E '^(local\.sh|dist/|target/)' && tools/rename.sh --look
 }
 engine() { # formatter, linter, tests; the numbers of harbour-map are in cli/tests/harbour_map.rs
-  cargo fmt --all -- --check && run cargo clippy --offline --workspace --all-targets -- -D warnings && run cargo test --offline
+  cargo fmt --all -- --check && run cargo clippy --offline --workspace --all-targets -- -D warnings && run cargo test --offline || return 1
+  run cargo build --release --offline -p "$(head -1 NAME)" -p "$(head -1 NAME)"-proof || return 1
+  # the scripts that make the lists and that ask the official check, with small invented lists and a stand-in for OpenTofu
+  python3 -I lists/lists.py selftest | tail -1 && python3 -I proof/validate/selftest.py target/release/"$(head -1 NAME)" target/release/"$(head -1 NAME)"-proof data/lists.bin.gz | tail -1
 }
 module() { # program and module say the same, and so does the JavaScript engine of Safari (macOS only)
   "$NODE" web/try.mjs harbour-map || return 1
