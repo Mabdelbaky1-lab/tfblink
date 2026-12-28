@@ -1,0 +1,34 @@
+name: tfblink
+description: Shows in a pull request which lines of your Terraform or OpenTofu code break with another version of the AWS provider. No plug-in, no account, read permission only.
+author: Mohamed Abdelbaky
+branding: { icon: git-pull-request, color: green }
+inputs:
+  to:
+    description: 'The version you want to go to: "6", "6.20", "6.20.0" or "latest". Write it with quotation marks. Empty: only check the version in use.'
+    default: ""
+  folders:
+    description: The folders to check, one in each line. Without this, the whole project.
+    default: "."
+  strict:
+    description: 'Also stop the run when something could not be checked.'
+    default: "false"
+  comment:
+    description: 'Also write the report as a comment into the pull request, always the same comment. Needs "pull-requests: write" in your workflow.'
+    default: "false"
+  base:
+    description: The branch from which the version of today is read. In a pull request this is the branch that it goes into.
+    default: ${{ github.base_ref }}
+  program:
+    description: The path of a program that is there already, for computers that cannot reach the releases on GitHub.
+    default: ""
+  token:
+    description: Only for the comment, and to read the base branch of a private project when the checkout step did not leave its access.
+    default: ${{ github.token }}
+outputs:
+  breaks:
+    description: How many places break
+  report:
+    description: The path of the report, a Markdown file
+runs:
+  using: node24
+  main: action/main.mjs
