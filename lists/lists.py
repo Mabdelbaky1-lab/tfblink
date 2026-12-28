@@ -4,7 +4,8 @@
   lists.py plan STORE [JOBS]             versions that OpenTofu's registry has and STORE has not, as JSON for a build matrix
   lists.py official SCHEMA.json VERSION OUT    one version from "tofu providers schema -json"
   lists.py public GITFOLDER VERSION OUT        the same version from a clone of lonegunmanb/terraform-aws-schema
-  lists.py same A B                      do two files of one version say the same? prints each difference, ends with 1
+  lists.py whole STORE GITFOLDER [VERSION...]  all versions of the clone at once, into an empty store: each file is read only once (minutes, not hours)
+  lists.py same A B                      do two files of one version say the same? prints each difference, ends with 1. STORE@VERSION takes one out of a store
   lists.py add STORE ONE...              appends versions (sorted), only what changed; --second FOLDER: the lists of the second way
   lists.py second STORE FOLDER           looks again at versions that only one way knew
   lists.py check STORE [TRUTHS]          replays all versions, compares the checksums, asks the known truths
@@ -22,7 +23,7 @@ STORE is a folder of four text files; new versions are only appended:
   sources.txt   version, number of types, checksum, agree / one way
 Descriptions are left out: the lists hold names, flags and kinds of values, no texts of the documentation except advice.
 """
-import gzip, hashlib, io, json, os, re, subprocess, sys, tarfile, urllib.request
+import gzip, hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, urllib.request
 
 PROVIDER = "hashicorp/aws"
 REGISTRY = "https://registry.opentofu.org/v1/providers/%s/versions" % PROVIDER
@@ -149,6 +150,33 @@ def tarfile_text(raw, f):
     return raw[f.offset_data:f.offset_data + f.size].decode()
 
 
+def publics(store, folder, versions=()):
+    """The same as public() and add() for every version, but a file that did not change since the version before is not read again."""
+    if store.steps: raise ValueError("the store is not empty")
+    git = lambda *a, **k: subprocess.run(["git", "-C", folder] + list(a), stdout=subprocess.PIPE, check=True, **k).stdout
+    tags = [t[1:] for t in git("tag", "-l", "v*").decode().split() if re.fullmatch(r"v\d+\.\d+\.\d+", t)]
+    was = {}
+    for v in sorted((t for t in tags if (number(t) >= FIRST or t == BEFORE) and (not versions or t in versions)), key=number):
+        tree = {}
+        for l in git("ls-tree", "-r", "-z", "v" + v, "generated").decode().split("\0"):
+            m = re.fullmatch(r"\d+ blob (\w+)\tgenerated/(resource|data|ephemeral)/(\w+)\.go", l)
+            if m and not m[3].endswith("_test"): tree[(m[2], m[3].lower())] = m[1]
+        names, register = {}, git("show", "v%s:generated/register.go" % v).decode()
+        for part, kind in (("resources", "resource"), ("dataSources", "data"), ("ephemeralResources", "ephemeral")):
+            for name, fn in re.findall(r'\b%s\["(\w+)"\] = \w+\.(\w+)Schema\(\)' % part, register): names[(kind, fn.lower())] = name
+        if set(names) != set(tree): raise ValueError("%s: files and register do not agree: %s" % (v, sorted(set(names) ^ set(tree))[:5]))
+        now = {(k[0], names[k]): blob for k, blob in tree.items()}
+        fresh = sorted((k, b) for k, b in now.items() if was.get(k) != b)
+        raw, at, one = git("cat-file", "--batch", input="".join(b + "\n" for _, b in fresh).encode()), 0, One(v, "public")
+        for (kind, name), blob in fresh:
+            end = raw.index(b"\n", at); head = raw[at:end].split()
+            if head[0].decode() != blob or head[1] != b"blob": raise ValueError("git gave another file than " + blob)
+            one.put(kind, name, go_text(raw[end + 1:end + 1 + int(head[2])].decode())); at = end + 2 + int(head[2])
+        steps, bodies = store.add(one, kept=set(now) - {k for k, _ in fresh})
+        was = now
+        yield v, len(now), len(fresh), steps, bodies
+
+
 # ---------- comparing ----------
 def sums(bodies):
     """A checksum for each body that does not depend on the numbers."""
@@ -161,9 +189,8 @@ def sums(bodies):
     return s
 
 
-def whole(bodies, things, kinds=None):
-    s = sums(bodies)
-    return hashlib.sha256("\n".join("%s %s %s" % (k, n, s[b]) for k in sorted(things) if kinds is None or k in kinds for n, b in sorted(things[k].items())).encode()).hexdigest()[:24]
+def digest(s, things):
+    return hashlib.sha256("\n".join("%s %s %s" % (k, n, s[b]) for k in sorted(things) for n, b in sorted(things[k].items())).encode()).hexdigest()[:24]
 
 
 def differences(A, a, B, b, path, sa, sb, out):
@@ -257,7 +284,8 @@ class Store:
             if v == version: break
         return things, advice
 
-    def add(self, one, second=None):
+    def add(self, one, second=None, kept=()):
+        """kept: names (kind, name) that are the same as in the version before and therefore not in "one"."""
         if self.steps and number(one.version) <= number(self.steps[-1][0]): raise ValueError("%s is not newer than %s: build the store again from the oldest version" % (one.version, self.steps[-1][0]))
         if number(one.version) < FIRST and one.version != BEFORE: raise ValueError("too old")
         state = "one way"
@@ -291,16 +319,20 @@ class Store:
             return self.body(b)
 
         step = []
+        after = {}
         for kind in sorted(set(things) | set(one.things)):
             was, now = things.get(kind, {}), one.things.get(kind, {})
             for name in sorted(set(was) | set(now)):
-                if name not in now: step.append("- %s %s" % (kind, name))
+                if (kind, name) in kept: n = was[name]
+                elif name not in now: step.append("- %s %s" % (kind, name)); continue
                 else:
                     n = bring(now[name], was.get(name))
                     if was.get(name) != n: step.append("+ %s %s %d" % (kind, name, n))
+                after.setdefault(kind, {})[name] = n
+        for path in advice:
+            if tuple(path.split(".")[:2]) in kept: one.advice[path] = advice[path]
         words = ["- " + p for p in sorted(set(advice) - set(one.advice))] + ["+ %s\t%s" % (p, json.dumps(w, ensure_ascii=False)) for p, w in sorted(one.advice.items()) if advice.get(p) != w]
-        types = sum(len(x) for k, x in one.things.items())
-        row = [one.version, str(types), whole(one.bodies, one.things), state]
+        row = [one.version, str(sum(len(x) for x in after.values())), digest(self.sums, after), state]
         os.makedirs(self.folder, exist_ok=True)
         for file, l in (("bodies.txt", lines), ("versions.txt", ["= " + one.version] + step), ("advice.txt", ["= " + one.version] + words), ("sources.txt", ["\t".join(row)])):
             with open(os.path.join(self.folder, file), "a", encoding="utf-8", newline="\n") as f: f.write("".join(x + "\n" for x in l))
@@ -384,16 +416,18 @@ def find(one, path):
 
 def check(store, truths=None):
     bad = 0
-    for v, types, digest, state in store.sources:
+    for v, types, sum_, state in store.sources:
         o = store.one(v)
-        if whole(o.bodies, o.things) != digest: print("DAMAGED", v); bad += 1
+        if digest(store.sums, o.things) != sum_: print("DAMAGED", v); bad += 1
         if int(types) != sum(len(x) for x in o.things.values()): print("COUNT", v); bad += 1
     asked = skipped = 0
+    seen = {}
     for l in open(truths, encoding="utf-8") if truths else []:
         if not l.strip() or l[0] == "#": continue
         version, path, want = l.split(None, 2)
         if version not in [s[0] for s in store.sources]: skipped += 1; continue
-        got = find(store.one(version), path) or "-"; asked += 1
+        if version not in seen: seen[version] = store.one(version)
+        got = find(seen[version], path) or "-"; asked += 1
         if got != want.strip(): print("WRONG", version, path, "is", got, "should be", want.strip()); bad += 1
     print("%d versions, %d bodies, %d truths asked, %d truths about versions that are not here, %d faults" % (len(store.sources), len(store.bodies), asked, skipped, bad))
     return bad
@@ -443,6 +477,24 @@ def selftest():
             try: wrong()
             except ValueError: pass
             else: raise AssertionError("a fault was accepted")
+        # all versions at once must give the same store as one after the other
+        go = lambda n, x: "package x\nconst %s = `%s`\n\nfunc %sSchema() {}" % (n, json.dumps(x), n)
+        base = {"version": 0, "block": {"attributes": {"vpc": att(optional=True, deprecated=True)}, "block_types": {"deep": {"nesting_mode": "list", "block": {"attributes": {"x": att(optional=True)}}}}}}
+        more = json.loads(json.dumps(base)); more["block"]["block_types"]["deep"]["block"]["attributes"]["y"] = att(required=True)
+        git = lambda *a: subprocess.run(["git", "-C", d + "/g", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"] + list(a), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        os.makedirs(d + "/g"); git("init", "-q")
+        history_ = [("4.66.0", {"awsEip": base}), ("5.9.0", {"awsEip": base, "awsGone": base}), ("5.10.0", {"awsEip": more, "awsGone": base}), ("6.0.0", {"awsEip": more, "awsNew": base}), ("6.1.0", {"awsEip": base, "awsNew": base, "awsGone": more})]
+        for v, files in history_:
+            shutil.rmtree(d + "/g/generated", ignore_errors=True); os.makedirs(d + "/g/generated/resource"); os.makedirs(d + "/g/generated/data")
+            reg = 'dataSources["aws_ip"] = data.AwsIpSchema()\n'; open(d + "/g/generated/data/awsIp.go", "w").write(go("awsIp", base)); open(d + "/g/generated/data/awsIp_test.go", "w").write("x")
+            for n, x in files.items():
+                open(d + "/g/generated/resource/%s.go" % n, "w").write(go(n, x)); reg += 'resources["%s"] = resource.%sSchema()\n' % (re.sub("([A-Z])", r"_\1", n).lower(), n[0].upper() + n[1:])
+            open(d + "/g/generated/register.go", "w").write(reg); git("add", "-A"); git("commit", "-qm", v); git("tag", "v" + v)
+        one_by_one, at_once = Store(d + "/s1"), Store(d + "/s2")
+        for v, _ in history_[1:]: one_by_one.add(public(d + "/g", v))
+        assert [x[0] for x in publics(at_once, d + "/g")] == ["5.9.0", "5.10.0", "6.0.0", "6.1.0"]
+        for f in ("bodies.txt", "versions.txt", "advice.txt", "sources.txt"): assert open(d + "/s1/" + f).read() == open(d + "/s2/" + f).read(), f
+        assert check(Store(d + "/s2")) == 0
         t = open(d + "/s/bodies.txt").read(); open(d + "/s/bodies.txt", "w").write(t.replace('"region"', '"regien"')); assert check(Store(d + "/s")) == 1
         assert go_text('package x\nconst awsEip = `{"a":"` + "`" + `b"}`\n\nfunc AwsEipSchema() {}') == {"a": "`b"}
     print("selftest: all right")
@@ -452,8 +504,11 @@ def main(a):
     if a[:1] == ["plan"]: print(json.dumps(plan(a[1], int(a[2]) if len(a) > 2 else 20)))
     elif a[:1] == ["official"]: official(a[1], a[2]).save(a[3])
     elif a[:1] == ["public"]: public(a[1], a[2]).save(a[3])
+    elif a[:1] == ["whole"]:
+        for x in publics(Store(a[1]), a[2], a[3:]): print("%s: %d types, %d files changed, %d types changed, %d new bodies" % x, flush=True)
     elif a[:1] == ["same"]:
-        x, y = One.load(a[1]), One.load(a[2]); d = same(x, y)
+        load = lambda f: Store(f.split("@")[0]).one(f.split("@")[1]) if "@" in f else One.load(f)
+        x, y = load(a[1]), load(a[2]); d = same(x, y)
         for p in d[:200]: print("%s\t%s: %s\t%s: %s" % (p[0], x.way, p[1], y.way, p[2]))
         print("%s: %d types, %d differences" % (x.version, sum(len(t) for t in x.things.values()), len(d))); return 1 if d else 0
     elif a[:1] == ["add"]:

@@ -1,0 +1,52 @@
+# Public code whose own rule allows version 5 of the AWS provider and not version 6, for upgrade.py: OWNER/NAME COMMIT [FOLDER]
+# Nothing is wrong with this code today. It is only fetched on GitHub's computers and is no part of this project.
+# How it was chosen, on 28 December 2026, before any of the two checks had seen it: a text search on GitHub for names that the official guide
+# from 5 to 6 says are gone; collections of test cases left out; at most 6 projects for each name, one folder for each owner's project,
+# no copies of the same code, no project above 100 MB.
+maphangasinalo14-cmd/aws-cloud-security-environment c18508c1d6ca20616e25cacbebb9b0b3b838cd72 terraform/modules/security-account
+sourcefuse/terraform-aws-arc-ec2-autoscale-group 4bd93b7a96709d3c191290de0bff6bd23a5319ee
+TemplateMechanics/tf-pilot fef0338bd7aa8c311b57b009fc330c0dc40814b7 modules/providers/aws/misc/resources/aws_opsworks_stack
+Raphael-hub-sketch/github-raph d7011cd056e1200db47570103aeb93810a6aad80 redshift_cluster
+stackgenhq/discovery-modules 1b8ca2f808034de2ec8fc8ab6848ab8cf98edc56 aws/data_aws_redshift_service_account
+intel/terraform-intel-aws-vm 4a997db4233f7c8a7ae80257c80d89c1eb95338e
+dislu/terraform 67a6280eb041e47a359679632e4684ac1791a63f
+intel/workload-services-framework a3e3af1a6143bf565057f3de5fa24cf9e9419e84 script/terraform/template/terraform/aws/main
+ianjum99/kernel-tech-test 171dd0cad04cdc1433522378dd84381bf4feca23 infra
+mzazon/cloud-projects 7b63ce57f310642ed4a9f040787d51450600abb6 aws/redshift-workload-isolation/code/terraform
+iotda-ol/cross-account-cross-region-database-migration-using-aws-dms-to-redshift 0deaf87fa4bc7b8bf8dfbc9188a4cd20199b0267
+balasivapindra/dimensional-data-modeling 0c8c0de4bddcc6a3e4d64bf8db2f4585fc00735d infra/terraform
+thc1006/sdr-o-ran-platform fa798613c41fc106ee945d85289483c725d64d83 04-Deployment/infrastructure
+nandhakumar12/aws-ecommerce-k8s 95b3db7a82531d99026e561d01a5005d06861a74 terraform
+DadOpsMateoMaddox/HoneyNetProject 3a3273136282cca8eb6164ea9d5886cfb6a4cab8 cerberusmesh/infra/terraform
+johnbedeir/AWS-EKS-Cross-Platform a4e93d127950be41e7ba16bf50672c115024533e modules/eks-prod
+uc-cdis/gen3-terraform 181262c623c47a6f00d4aee7d84c2bd94c427587 tf_files/aws/batch
+Harijain/serverless-genomics-pipeline 427f06dca9e70b3fd55fbf3be8460542af55e82d Terraform
+dmenezesgabriel/tf-aws-modules d14e2bae7023f773d5a761081ef39c08d9f6ab7b modules/aws/batch
+huyvuong/backend-orchestration 00bf05b64ba1ec3ee1b5339f11842500bad82561 infrastructure/terraform_backup
+25mc3054-maker/Crop 22cabe44ab581abb283bb809e7138d725e6d2b1d infra/terraform
+shivajichaprana/oracle-dms-replication dc7c53dcb1a24044eda28dbac0b6475ffb34e974
+jhonatangs/olist-lakehouse 0e0d0a8ba52c8047afe0f77cd7c3f0f23871b632 terraform
+Muntasirornob/data-pipeline-aws 33ad42ae92ff786086a3f599d99558eec7e92f40
+dasroopesh-blip/verticalbroker-aws-platform 20cc0599e93cf2784872534226d4d411470881e5 terraform/modules/streaming
+dataengineerankur/sqlserver-to-snowflake-migration 85c0e3a3c716637f6ab5265cad6dfd1328386715 infra/terraform/aws
+w8mej/Mimir 669945b2d456399622c52adb0d8b8c80c3075c30 infra/aws
+shekharpatil777/terraform-aws-app 751a53f827dbe578c318901e5c7624b3d8241089 two_vpc
+pantelovich/cloud-secure-3tier 2522a05db7e2f7d951e9ad159592445cbb8323db
+eyrockscript/comprehensive-guide-aws 090c0265296c3ffa9c26adfae8942842f633fecb templates/terraform/vpc-multi-az
+laadioui/ia-soc-platform 1b42cf872447945a77c355da98a86aa967fbe1f5 infrastructure/terraform
+caylent-solutions/terraform-modules d639d3a29a1d6a819ae3b8253c722f8c44bef5e7 providers/aws/primitives/opensearch-domain
+snkres/iwrap ced0fcd131aa819d70a5bae60e6cdfda4bffbf38 terraform/modules/opensearch
+jeujai/Librarian 827122e61448cdcf47dd6115db22e96a346abdd3 archive/infrastructure-backups
+blitzy-public-samples/trace3-z175cd b9fae35f12e731162b62be3f3143671323f01d42 infrastructure/terraform/modules/opensearch
+BlockException/shopselfcheckout 60d55c828cd487a9e396df3459a10e560c731554 terraform
+stockhausenj/personal-aws 27ad968b81b80ad4bbfb37d78d102b9e95a62e55
+selvanayaki678/terraform-aws 6f35d622c3aa1180bf3b6b5238f4cdeac037b317 EKS/VPC
+PremnadhBora/cloudbinaryproject c2c08a93f1dfb3cf545ed4e672c594247d843956 infra
+caveaku/deploy-automation 1f9ef89a28caeb0c07428ae9e13dadd32e2a4a06
+kumarezzz/gravity 282b73b4d1aa9aece862f7ffbc1dd291f9bc8b66
+pizofreude/insightflow-retail-economic-pipeline d87970990c0208bedc9b238a212e358c6392280c terraform/dev/02_compute
+awskrug/aiengineering-demo 21f1e688386e1cf7c4ef2e3e1c5cc00d219a0f7a terraform
+Nelsonlin0321/ml-bst-movielens1m-recommender-serving 83976874fdc747f2f38d3a9db4c59f181ae7a51e infra
+Nelsonlin0321/chat-pdf-ai-assistant-fastapi 94dc3d106fc9bbcd07ae51637bd74bf3c8dfd252 Infra
+R-s0n/c-no-3v1l db7cab5025df875cef1adf2a77e5629605dccff4 terraform
+aceiro/kiro-microsservice-aws-handson f8ccbc85da1631c459b01d538d94cf397eba24f6 terraform

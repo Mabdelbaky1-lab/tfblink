@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Tries compare.py and upgrade.py without network and without tofu: stand_in.py answers, invented projects are the public ones.
+   selftest.py TFBLINK PROOF LISTS       Looks above all for a failure that hides: a lazy official check must never look like agreement."""
+import json, os, re, subprocess, sys, tempfile
+here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
+from official import end_of, pin
+tool, proof, lists = map(os.path.abspath, sys.argv[1:4])
+RULE = 'terraform {\n  required_providers {\n    aws = {\n      source  = "hashicorp/aws"\n      version = "~> %s"\n    }\n  }\n}\n'
+PROJECTS = {
+    "invented/calm": {"main.tf": RULE % "6.0" + 'resource "aws_eip" "a" {\n  domain = "vpc"\n}\nresource "aws_instance" "b" {\n  ami           = "x"\n  instance_type = "t3.micro"\n}\nmodule "net" {\n  source = "./net"\n}\n',
+                      "net/net.tf": 'resource "aws_eip" "n" {\n  domain = "vpc"\n}\n', "examples/old/main.tf": 'resource "aws_eip" "old" {\n  vpc = true\n}\n'},
+    "invented/five": {"main.tf": RULE % "5.0" + 'module "net" {\n  source = "./net"\n}\nresource "aws_api_gateway_deployment" "d" {\n  rest_api_id = "x"\n  stage_name  = "a"\n}\noutput "url" {\n  value = aws_api_gateway_deployment.d.invoke_url\n}\n',
+                      "net/net.tf": 'resource "aws_eip" "n" {\n  vpc = true\n}\n', "unused/x.tf": 'resource "aws_eip" "old" {\n  vpc = true\n}\n'},
+    "invented/unready": {"main.tf": RULE % "5.0" + 'resource "aws_eip" "a" {\n  vpc = true\n}\n', "broken-init": ""},
+}
+fails = 0
+
+
+def expect(name, text, *want):
+    global fails
+    for w in want:
+        if not re.search(w, text): fails += 1; print("BAD  %s: %r is missing in\n%s" % (name, w, text))
+    print("ok  " if all(re.search(w, text) for w in want) else "BAD ", name)
+
+
+with tempfile.TemporaryDirectory() as d:
+    env = dict(os.environ, TOFU=os.path.join(here, "stand_in.py"), GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="url.%s/hub/.insteadOf" % d, GIT_CONFIG_VALUE_0="https://github.com/")
+    commit = {}
+    for name, files in PROJECTS.items():
+        r = os.path.join(d, "hub", name + ".git"); git = lambda *a: subprocess.run(["git", "-C", r, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"] + list(a), check=True, stdout=subprocess.PIPE).stdout.decode().strip()
+        for f, t in files.items(): os.makedirs(os.path.dirname(os.path.join(r, f)), exist_ok=True); open(os.path.join(r, f), "w").write(t)
+        git("init", "-q"); git("add", "-A"); git("commit", "-qm", "x"); commit[name] = git("rev-parse", "HEAD")
+    def write(f, *names): open(os.path.join(d, f), "w").write("# a comment\n" + "".join("%s %s\n" % (n, commit[n]) for n in names)); return os.path.join(d, f)
+    os.makedirs(d + "/odd/01"); open(d + "/odd/01/main.tf", "w").write(RULE % "6.0" + 'resource "aws_eip" "a" {\n  domain = "vpc"\n}\n')
+    runs = 0
+    def compare(mood, file, odd=d + "/odd"):
+        global runs; runs += 1
+        r = subprocess.run([sys.executable, here + "/compare.py", tool, proof, lists, "%s/w%d" % (d, runs), "6.75.0", "4", "3", file, odd], env=dict(env, STAND_IN=mood), stdout=subprocess.PIPE, stderr=subprocess.STDOUT); return "code %d\n" % r.returncode + r.stdout.decode()
+    def upgrade(mood, *names):
+        global runs; runs += 1
+        r = subprocess.run([sys.executable, here + "/upgrade.py", tool, "%s/w%d" % (d, runs), "6.75.0", "3", "1", write("u.txt", *names), d + "/out.json"], env=dict(env, STAND_IN=mood), stdout=subprocess.PIPE, stderr=subprocess.STDOUT); return "code %d\n" % r.returncode + r.stdout.decode()
+    calm = write("m.txt", "invented/calm")
+    # the broken example folder is not called: neither a false alarm nor an agreement
+    expect("both agree", compare("", calm), "code 0", r"RESULT ok; compared 2 of 2", r"FALSE ALARMS: 0", r"together +[1-4] ")
+    expect("an official check that dies is no agreement", compare("lazy", calm), "code 1", r"RESULT bad: .*could not be compared", r"compared 0 of 2")
+    expect("a project that cannot be prepared is named", compare("", write("n.txt", "invented/calm", "invented/unready")), "code 1", r"NOT COMPARED: 1\n  invented/unready: tofu init failed: Error: this one", r"1 of 3 projects")
+    expect("a break that the official check does not know is a false alarm", compare("blind", write("f.txt", "invented/five")), "code 1", r"FALSE ALARMS: 3\n  invented/five main.tf:14", "RESULT bad: 3 false alarms")
+    expect("before and after an update", upgrade("", "invented/five"), "code 0", r"places that both name: 3 in 1 projects \(2 of them in the first", r"only we: 0; only the official check: 0 names", "RESULT ok; 1 projects compared", r"measured 1 times")
+    expect("the official check says less than we", upgrade("strict", "invented/five"), "code 1", r"RESULT bad: \d places that only we name")
+    expect("an official check that dies", upgrade("lazy", "invented/five"), "code 1", "RESULT bad: nothing was compared", "gave no answer")
+    # the override file keeps the names of a module's providers
+    os.makedirs(d + "/p"); open(d + "/p/v.tf", "w").write('terraform {\n  required_providers {\n    aws = {\n      source = "hashicorp/aws"\n      version = "~> 5.0"\n      configuration_aliases = [ aws.a,\n aws.b ]\n    }\n  }\n}\n')
+    pin(d + "/p", "6.75.0"); expect("aliases stay", open(d + "/p/zz_pin_override.tf").read(), r'version = "6.75.0"', r"configuration_aliases = \[ aws.a,\n aws.b \]")
+    l = 'a = {\n  b = "}"\n}\nc = <<-EOT\n  }}\n  EOT\nd = 1'.split("\n"); assert [end_of(l, i) for i in (0, 3, 6)] == [2, 5, 6]
+print("%d faults" % fails); sys.exit(1 if fails else 0)

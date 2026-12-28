@@ -1,37 +1,77 @@
-# Compares our answers with the official check (tofu validate) on GitHub's computers. Not run yet.
-# Started by hand. It needs data/lists.bin.gz with ALL types and versions: with the trial lists most names would be "not checked".
-# The job is always green. The true result is its last line, "RESULT ok" or "RESULT bad: reason", also in the artifact.
-name: compare
+# The truth about our answers. It runs on GitHub's computers, because the official check (OpenTofu with the AWS provider) and the complete lists are only there.
+#   lists     makes the complete lists out of the public project and packs them; size, times, all proofs with them
+#   compare   21 places in public projects, the odd pieces and planted mistakes: our answer against "tofu validate"
+#   upgrade   projects pinned to version 5: our answer before the update against "tofu validate" after it
+# Started by hand. Every job is always green. The true result is its last line, "RESULT ok" or "RESULT bad: ...", also in the summary and in the artifact.
+name: truth
 on:
   workflow_dispatch:
     inputs:
-      count: { description: planted mistakes for each project, default: "20" }
-permissions: { contents: read }
+      parts: { description: "which parts", default: "lists compare upgrade" }
+      lists_from: { description: "number of an earlier run whose lists are taken, empty: make them", default: "" }
+      count: { description: "planted mistakes for each project", default: "12" }
+      only: { description: "only projects whose line fits this pattern", default: "." }
+permissions: { contents: read, actions: read }
+concurrency: { group: truth, cancel-in-progress: false }
+env:
+  TO: "6.75.0"
+  TOFU_ADDRESS: https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_linux_amd64.zip
+  TOFU_SUM: fd5382d25a14f19fd03c6190407bd1e940492b81cbf72c00a6d0743a0eba7068
 jobs:
-  compare:
+  lists:
+    if: contains(inputs.parts, 'lists')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      TOFU_ADDRESS: https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_linux_amd64.zip
-      TOFU_SUM: fd5382d25a14f19fd03c6190407bd1e940492b81cbf72c00a6d0743a0eba7068
-      COUNT: ${{ inputs.count }}
+    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build and compare
-        run: |
-          mkdir -p out
-          work() {
-            set -euo pipefail
-            curl -fsSLo tofu.zip "$TOFU_ADDRESS"; echo "$TOFU_SUM  tofu.zip" | sha256sum -c -; unzip -q tofu.zip tofu -d "$RUNNER_TEMP/bin"; export TOFU="$RUNNER_TEMP/bin/tofu"; "$TOFU" version
-            cargo build --release --offline -p tfblink -p tfblink-proof
-            python3 proof/validate/compare.py "$PWD/target/release/tfblink" "$PWD/target/release/tfblink-proof" "$PWD/data/lists.bin.gz" "$RUNNER_TEMP/work" "$COUNT" proof/validate/modules.txt proof/odd
-          }
-          export -f work
-          code=0; timeout 50m bash -c work > out/compare.txt 2>&1 || code=$?
-          tail -200 out/compare.txt; tail -60 out/compare.txt | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
-          case $code in 0) r="RESULT ok" ;; 124) r="RESULT bad: stopped after 50 minutes" ;; *) r="RESULT bad: code $code, see the lines above" ;; esac
-          echo "$r" | tee out/result.txt
-      - if: always()
+      - run: proof/validate/step.sh rust 5 rustup toolchain install 1.101.0 --profile minimal && rustup default 1.101.0
+      - run: proof/validate/step.sh lists 25 lists/build.sh "$RUNNER_TEMP/lists" "$(date -u +%F)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         continue-on-error: true
+        with: { name: lists, path: "${{ runner.temp }}/lists/lists.bin.gz", retention-days: 14 }
+      - run: cp "$RUNNER_TEMP/lists/lists.bin.gz" data/lists.bin.gz || true
+      - run: proof/validate/step.sh build 8 cargo build --release --offline -p tfblink -p tfblink-proof
+      - run: proof/validate/step.sh public 8 python3 -I proof/validate/get_public.py "$RUNNER_TEMP/public"
+      - run: proof/validate/step.sh proofs 12 python3 -I proof/validate/proofs.py "$RUNNER_TEMP/public" 300
+      - run: proof/validate/step.sh times 5 python3 -I proof/validate/times.py target/release/tfblink data/lists.bin.gz "$RUNNER_TEMP/public/a" "$RUNNER_TEMP/public/b"
+      - run: proof/validate/step.sh tests 8 cargo test --offline --no-fail-fast
+      - if: always()
+        run: proof/validate/step.sh --end lists build public proofs times tests
+      - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: compare, path: out, retention-days: 7 }
+        continue-on-error: true
+        with: { name: result-lists, path: out, retention-days: 30 }
+  official:
+    needs: lists
+    if: ${{ !cancelled() && (contains(inputs.parts, 'compare') || contains(inputs.parts, 'upgrade')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix: { part: "${{ fromJSON(contains(inputs.parts, 'compare') && contains(inputs.parts, 'upgrade') && '[\"compare\",\"upgrade\"]' || contains(inputs.parts, 'compare') && '[\"compare\"]' || '[\"upgrade\"]') }}" }
+    env: { PART: "${{ matrix.part }}", COUNT: "${{ inputs.count }}", ONLY: "${{ inputs.only }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with: { name: lists, path: data, run-id: "${{ inputs.lists_from || github.run_id }}", github-token: "${{ github.token }}" }
+      - run: proof/validate/step.sh rust 5 rustup toolchain install 1.101.0 --profile minimal && rustup default 1.101.0
+      - run: proof/validate/step.sh prepare 10 proof/validate/prepare.sh "$RUNNER_TEMP/bin"
+      - if: matrix.part == 'compare'
+        run: |
+          grep -E '^#|^$' -v proof/validate/modules.txt | grep -E -- "$ONLY" > "$RUNNER_TEMP/projects.txt" || true
+          TOFU="$RUNNER_TEMP/bin/tofu" proof/validate/step.sh compare 65 python3 -I proof/validate/compare.py target/release/tfblink target/release/tfblink-proof data/lists.bin.gz "$RUNNER_TEMP/work" "$TO" "$COUNT" 45 "$RUNNER_TEMP/projects.txt" proof/odd
+      - if: matrix.part == 'upgrade'
+        run: |
+          mkdir -p out; grep -E '^#|^$' -v proof/validate/version5.txt | grep -E -- "$ONLY" > "$RUNNER_TEMP/projects.txt" || true
+          TOFU="$RUNNER_TEMP/bin/tofu" proof/validate/step.sh upgrade 65 python3 -I proof/validate/upgrade.py target/release/tfblink "$RUNNER_TEMP/work" "$TO" 60 3 "$RUNNER_TEMP/projects.txt" out/upgrade.json
+      - if: matrix.part == 'compare'
+        run: TOFU="$RUNNER_TEMP/bin/tofu" proof/validate/step.sh patched 5 proof/validate/patched.sh target/release/tfblink "$RUNNER_TEMP/patched"
+      - if: always()
+        run: proof/validate/step.sh --end prepare "$PART" ${{ matrix.part == 'compare' && 'patched' || '' }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true
+        with: { name: "result-${{ matrix.part }}", path: out, retention-days: 30 }

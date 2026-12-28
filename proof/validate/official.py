@@ -1,0 +1,194 @@
+"""The official check (OpenTofu), asked in a way that cannot hide a failure. Used by compare.py and upgrade.py.
+
+Every question has a time limit of its own. An answer that is no answer (no JSON, a crash, no time left) is never read as "wrong" or "right":
+it raises NoAnswer with a reason, and the caller has to count it as not compared.
+"""
+import json, os, re, subprocess, time
+
+TOFU = os.environ.get("TOFU", "tofu")
+PIN = "zz_pin_override.tf"
+# What the lists can know. Every other error of the official check is about values, files or rules that stand in no list.
+NAMES = re.compile(
+    r"Unsupported (argument|block type|attribute)|Missing (required argument|\S+ block)|Invalid (resource type|data source|ephemeral resource)|"
+    r"(Insufficient|Too many) \S+ blocks|Duplicate \S+ block|Reference to undeclared|Incorrect attribute value type|Call to unknown function|"
+    r"(Not enough|Too many) function arguments|Invalid value for (input variable|module argument)|No declaration")
+
+
+class NoAnswer(Exception):
+    pass
+
+
+def norm(path, root):
+    """A path as seen from the project folder, the same for both sides."""
+    folder, name = os.path.split(os.path.normpath(os.path.join(root, path)))
+    return os.path.relpath(os.path.join(os.path.realpath(folder), name), os.path.realpath(root))
+
+
+class Official:
+    def __init__(self, work):
+        self.cache = os.path.abspath(os.path.join(work, "plugins")); os.makedirs(self.cache, exist_ok=True)
+        self.cli = os.path.join(os.path.abspath(work), "none.tfrc"); open(self.cli, "w").close()
+        self.answers = 0; self.seconds = 0.0
+
+    def run(self, args, root, limit, cache=True):
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("TF_", "AWS_", "GITHUB_TOKEN", "ACTIONS_"))}
+        env.update(TF_IN_AUTOMATION="1", TF_INPUT="0", CHECKPOINT_DISABLE="1", TF_CLI_CONFIG_FILE=self.cli, GIT_TERMINAL_PROMPT="0")
+        if cache: env.update(TF_PLUGIN_CACHE_DIR=self.cache, TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE="1")
+        began = time.monotonic()
+        try: r = subprocess.run([TOFU] + args, cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=limit)
+        except subprocess.TimeoutExpired: raise NoAnswer("tofu %s: no answer after %d s" % (args[0], limit))
+        self.took = time.monotonic() - began; self.seconds += self.took
+        return r
+
+    def must(self, args, root, limit, cache=True):
+        r = self.run(args, root, limit, cache)
+        if r.returncode:
+            text = " ".join(re.sub(r"\x1b\[[0-9;]*m|[│╷╵]", "", (r.stderr or r.stdout).decode("utf-8", "replace")).split())
+            raise NoAnswer("tofu %s failed: %s" % (args[0], text[:400]))
+        return self.took
+
+    def modules(self, root):
+        """Gets the modules that the code calls, without any provider."""
+        return self.must(["get", "-no-color"], root, 180)
+
+    def init(self, root, cache=True):
+        lock = os.path.join(root, ".terraform.lock.hcl")
+        if os.path.exists(lock): os.remove(lock)
+        took = self.must(["init", "-backend=false", "-input=false", "-no-color"], root, 420, cache)
+        return took, version(root)
+
+    def validate(self, root):
+        """All errors, each as a dict with file, line, summary, detail. An empty list means that the official check calls the code valid."""
+        r = self.run(["validate", "-json", "-no-color"], root, 240)
+        try: o = json.loads(r.stdout)
+        except ValueError: raise NoAnswer("tofu validate gave no answer (code %d): %s" % (r.returncode, r.stderr.decode("utf-8", "replace")[:300]))
+        errors = []
+        for d in o.get("diagnostics") or []:
+            if d.get("severity") != "error": continue
+            x = d.get("range") or {}
+            errors.append({"file": norm(x["filename"], root) if x.get("filename") else "", "line": (x.get("start") or {}).get("line", 0), "column": (x.get("start") or {}).get("column", 1),
+                           "summary": d.get("summary", ""), "detail": " ".join(d.get("detail", "").split()), "address": d.get("address", "")})
+        if not isinstance(o.get("valid"), bool) or o["valid"] != (not errors): raise NoAnswer("tofu validate contradicts itself: valid %r, %d errors" % (o.get("valid"), len(errors)))
+        for e in errors:
+            # a provider that does not start or a file that is not there says nothing about the code
+            if re.search(r"Failed to (load plugin|obtain provider)|Could not load the schema|Module not installed|Missing required provider|Inconsistent dependency lock|Required plugins are not", e["summary"] + " " + e["detail"][:200]):
+                raise NoAnswer("tofu validate could not work: %s: %s" % (e["summary"], e["detail"][:200]))
+        self.answers += 1
+        return errors
+
+
+def version(root):
+    lock = os.path.join(root, ".terraform.lock.hcl")
+    m = re.search(r'provider "[^"]*/hashicorp/aws" \{\s*version\s*=\s*"([^"]+)"', open(lock, encoding="utf-8").read()) if os.path.exists(lock) else None
+    if not m: raise NoAnswer("the AWS provider is not used")
+    return m[1]
+
+
+def folders(root):
+    """The folders that the official check looks at: the project folder and what it calls. folder -> key ("" is the project folder, "a.b" a module)
+    and the keys of modules that come from others."""
+    file = os.path.join(root, ".terraform", "modules", "modules.json"); out, foreign = {".": [""]}, {}
+    for m in json.load(open(file, encoding="utf-8")).get("Modules", []) if os.path.exists(file) else []:
+        if not m["Key"]: continue
+        d = norm(m["Dir"], root); out.setdefault(d, []).append(m["Key"])
+        if ".terraform" in d.split(os.sep): foreign[d] = m["Key"]
+    return out, foreign
+
+
+def code(folder):
+    return sorted(f for f in os.listdir(folder) if f.endswith((".tf", ".tofu")) and os.path.isfile(os.path.join(folder, f)))
+
+
+def pin(root, want):
+    """Changes the version rule by an override file in every folder that has one. The code itself stays as it is. Gives the number of folders."""
+    n = 0
+    for d in folders(root)[0]:
+        folder, found, extra = os.path.join(root, d), None, ""
+        if not os.path.isdir(folder): continue
+        for f in code(folder):
+            text = open(os.path.join(folder, f), encoding="utf-8", errors="replace").read()
+            for m in re.finditer(r'(?m)^\s*"?(\w+)"?\s*[=:]\s*\{((?:[^{}]|\{[^{}]*\})*?source\s*=\s*"(?:registry\.\w+\.\w+/)?hashicorp/aws"(?:[^{}]|\{[^{}]*\})*)\}', text):
+                found = m[1]; a = re.search(r"configuration_aliases\s*=\s*\[[^\]]*\]", m[2])
+                if a: extra = "      " + a[0] + "\n"
+            # the old form without a source: aws = "~> 5.0", and a rule without a source
+            if not found and re.search(r"required_providers\s*\{[^}]*\baws\s*=", text): found = "aws"
+        if found or d == ".":
+            with open(os.path.join(folder, PIN if found else PIN.replace("_override", "")), "w") as o:
+                o.write('terraform {\n  required_providers {\n    %s = {\n      source  = "hashicorp/aws"\n      version = "%s"\n%s    }\n  }\n}\n' % (found or "aws", want, extra))
+            n += 1
+    return n
+
+
+def fetch(name, commit, folder):
+    """One commit of a public project, nothing else."""
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", name) or not re.fullmatch(r"[0-9a-f]{40}", commit): raise SystemExit("bad line: %s %s" % (name, commit))
+    os.makedirs(folder)
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1")
+    for c in (["git", "init", "-q"], ["git", "fetch", "-q", "--depth", "1", "https://github.com/%s.git" % name, commit], ["git", "checkout", "-q", "FETCH_HEAD"]):
+        try: r = subprocess.run(c, cwd=folder, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=240)
+        except subprocess.TimeoutExpired: raise NoAnswer("%s: no answer after 240 s" % " ".join(c[:2]))
+        if r.returncode: raise NoAnswer("%s failed: %s" % (" ".join(c[:2]), r.stderr.decode("utf-8", "replace")[-200:].strip()))
+
+
+def ask(tool, args, root):
+    """Our own answer as JSON, and the seconds. A crash or a refusal is no answer."""
+    began = time.monotonic()
+    r = subprocess.run([tool] + args + ["--format", "json", "--all"], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+    took = time.monotonic() - began
+    try: o = json.loads(r.stdout)
+    except ValueError: raise NoAnswer("tfblink gave no answer (code %d): %s" % (r.returncode, r.stderr.decode("utf-8", "replace")[:300]))
+    if "error" in o: raise NoAnswer("tfblink: %s" % o["error"])
+    return o, took
+
+
+def ours(answer, root, where, level="breaks"):
+    """Our places of one level in the folders that the official check has looked at."""
+    out = []
+    for p in answer["places"]:
+        if p["level"] != level: continue
+        file = norm(p["file"], root)
+        if (os.path.dirname(file) or ".") in where: out.append(dict(p, file=file))
+    return out
+
+
+def show(e):
+    return "%s:%s %s: %s" % (e["file"] or "?", e["line"], e["summary"], e["detail"][:170])
+
+
+def lines(path):
+    return open(path, encoding="utf-8", errors="replace").read().split("\n")
+
+
+def end_of(l, i):
+    """The last line of the argument or block that begins in line i (counted from 0): brackets, texts, comments and heredocs are followed."""
+    depth, doc, k = 0, None, i
+    while k < len(l):
+        t = l[k]
+        if doc:
+            if t.strip() == doc: doc = None
+            if not doc and depth <= 0: return k
+            k += 1; continue
+        quoted, j = False, 0
+        while j < len(t):
+            c = t[j]
+            if quoted:
+                if c == "\\": j += 1
+                elif c == '"': quoted = False
+            elif c == '"': quoted = True
+            elif c == "#" or t.startswith("//", j): break
+            elif c in "{[(": depth += 1
+            elif c in "}])": depth -= 1
+            elif t.startswith("<<", j):
+                m = re.match(r"<<-?(\w+)\s*$", t[j:])
+                if m: doc = m[1]; break
+            j += 1
+        if depth <= 0 and not doc: return k
+        k += 1
+    return len(l) - 1
+
+
+def block_of(l, i):
+    """First and last line of the outermost block around line i."""
+    a = i
+    while a > 0 and not re.match(r"[A-Za-z\"]", l[a]): a -= 1
+    return a, max(i, end_of(l, a))

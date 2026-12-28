@@ -1,108 +1,136 @@
 #!/usr/bin/env python3
-"""Compares our answers with the official check (tofu validate). Python 3.9 or newer, nothing else.
+"""Compares our answers with the official check (tofu validate), place by place. Python 3.9 or newer, nothing else.
 
-  compare.py TFBLINK PROOF LISTS WORK COUNT MODULES.txt [ODD]
+  compare.py TFBLINK PROOF LISTS WORK VERSION COUNT MINUTES MODULES.txt [ODD]
 
-MODULES.txt: one public project in each line: OWNER/NAME COMMIT [FOLDER]. For each one:
-  1. fetch this commit, run "tofu init -backend=false", read the version of the AWS provider from the new lock file
-  2. "tofu validate -json" and "tfblink check --version V": does one of them see an error where the other one sees none?
-  3. COUNT planted mistakes, one at a time: the same question
-ODD: a folder with small invented projects (proof/odd): code that looks strange and is right. Only the official check can say whether
-it is really right, so each one is shown to both.
-Ends with 1 when there is a single false alarm: we say "breaks", and the official check says that the code is valid.
+MODULES.txt: one public project in each line: OWNER/NAME COMMIT [FOLDER]. Each one is fetched, its version rule is set to VERSION by an override file,
+and both are asked: "tofu validate" and "tfblink check --version VERSION". Only folders that the official check looks at are compared.
+Then COUNT planted mistakes in each project: a few at a time in different blocks; where the two answers differ, one alone.
+ODD: a folder with small invented projects (proof/odd): code that looks strange and is right. The official check judges whether it is really right.
+
+A "false alarm" is a place that we call "breaks" and for which the official check has no error. Every project, piece and mistake ends in one of the
+counts below; what could not be compared is counted too and never as agreement. The last line begins with RESULT.
+Ends with 1 for a false alarm, or when more than one of twenty projects or pieces could not be compared.
 """
-import json, os, re, shutil, subprocess, sys
+import json, os, re, shutil, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from official import NAMES, NoAnswer, Official, ask, block_of, fetch, folders, lines, norm, ours, pin, show
 
-tool, proof, lists, work, count, modules = sys.argv[1:7]
-tofu = os.environ.get("TOFU", "tofu")
-os.makedirs(work, exist_ok=True)
-cache = os.path.abspath(os.path.join(work, "plugins")); os.makedirs(cache, exist_ok=True)
-env = dict(os.environ, TF_PLUGIN_CACHE_DIR=cache, TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE="1", TF_IN_AUTOMATION="1")
-
-
-def run(args, cwd=None):
-    return subprocess.run(args, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-
-
-def official(folder):
-    out = json.loads(run([tofu, "validate", "-json"], folder).stdout or b"{}")
-    return [d for d in out.get("diagnostics", []) if d["severity"] == "error"], out.get("valid")
+tool, proof, lists, work, want, count, minutes, modules = sys.argv[1:9]
+odd = sys.argv[9] if len(sys.argv) > 9 else None
+tool, proof, lists, count, end = os.path.abspath(tool), os.path.abspath(proof), os.path.abspath(lists), int(count), time.monotonic() + 60 * float(minutes)
+os.makedirs(work, exist_ok=True); T = Official(work)
+alarms, hidden, unread, late = [], [], [], 0
+kinds = {}  # kind -> planted, both, only a hint of ours, missed, only we, not compared
 
 
-def ours(folder, version):
-    out = json.loads(run([tool, "check", ".", "--version", version, "--format", "json"], folder).stdout)
-    # the official check looks at the folder and at what it calls, we look at all folders: only the first ones can be compared
-    return [p for p in out.get("places", []) if p["level"] == "breaks"], [p for p in out.get("places", []) if p["level"] == "look"]
+def prepare(root):
+    T.modules(root); pin(root, want); _, v = T.init(root)
+    if v != want: raise NoAnswer("the provider is %s, not %s" % (v, want))
 
 
-def show(d):
-    r = d.get("range") or {}
-    return "%s:%s %s" % (r.get("filename", "?"), (r.get("start") or {}).get("line", "?"), (d.get("summary", "") + ": " + d.get("detail", ""))[:200].replace("\n", " "))
+def both(root, name=None):
+    """Errors of the official check, our breaks, our hints. With a name: also counts what does not agree."""
+    where = folders(root)[0]
+    errors = T.validate(root); answer = ask(tool, ["check", ".", "--version", want], root)[0]
+    breaks = ours(answer, root, where)
+    if name:
+        theirs = {(e["file"], e["line"]) for e in errors}
+        only = [p for p in breaks if (p["file"], p["line"]) not in theirs]
+        # when the official check has errors elsewhere it may have stopped before this place: that is no proof against us, and none for us
+        for p in only: (hidden if errors else alarms).append("%s %s:%d %s" % (name, p["file"], p["line"], p["text"]))
+        for e in errors:
+            if not any((p["file"], p["line"]) == (e["file"], e["line"]) for p in breaks): print("  only the official check (%s): %s" % ("a name" if NAMES.search(e["summary"]) else "no name", show(e)))
+        c = answer["counts"]
+        print("%-70s official %d, we %d, names checked %d of %d, %.1f s" % (name, len(errors), len(breaks), c["names_checked"], c["names"], T.took), flush=True)
+    return errors, breaks, ours(answer, root, where, "look")
 
 
-false_alarms = missed = agreed = checked = 0
-kinds = {}
-for line in open(modules, encoding="utf-8"):
-    part = line.split("#")[0].split()
-    if not part: continue
-    name, commit, sub = part[0], part[1], part[2] if len(part) > 2 else "."
-    if not re.fullmatch(r"[\w.-]+/[\w.-]+", name) or not re.fullmatch(r"[0-9a-f]{40}", commit): raise SystemExit("bad line: " + line)
-    folder = os.path.join(work, name.replace("/", "__"))
-    if not os.path.isdir(folder):
-        os.makedirs(folder)
-        for c in (["git", "init", "-q"], ["git", "fetch", "-q", "--depth", "1", "https://github.com/%s.git" % name, commit], ["git", "checkout", "-q", "FETCH_HEAD"]): run(c, folder).check_returncode()
-    root = os.path.normpath(os.path.join(folder, sub))
-    i = run([tofu, "init", "-backend=false", "-input=false", "-no-color"], root)
-    if i.returncode: print("NOT COMPARED %s: init failed: %s" % (name, i.stderr.decode()[-300:])); continue
-    lock = open(os.path.join(root, ".terraform.lock.hcl"), encoding="utf-8").read()
-    v = re.search(r'provider "[^"]*/hashicorp/aws" \{\s*version\s*=\s*"([^"]+)"', lock)
-    if not v: print("NOT COMPARED %s: no AWS provider" % name); continue
-    v = v[1]; checked += 1
-    errors, valid = official(root)
-    breaks, look = ours(root, v)
-    print("%s, provider %s: official %d errors, we %d breaks, %d to look at" % (name, v, len(errors), len(breaks), len(look)))
-    if valid and breaks:
-        false_alarms += len(breaks)
-        for p in breaks: print("  FALSE ALARM %s:%d %s" % (p["file"], p["line"], p["text"]))
-    if errors and not breaks:
-        for d in errors: print("  MISSED", show(d))
-    if not valid or breaks: continue  # planted mistakes only in code that both call right
-    for l in run([proof, "variants", lists, v, count, root]).stdout.decode().splitlines():
-        x = json.loads(l)
-        # a mistake in a folder that this one does not call is not seen by the official check
-        old = open(x["file"], "rb").read()
+def planted(root, name):
+    """COUNT mistakes, spread over the kinds as they come."""
+    global late
+    r = subprocess.run([proof, "variants", lists, want, str(count * 6), root], stdout=subprocess.PIPE, timeout=120)
+    if r.returncode: raise NoAnswer("no planted mistakes: code %d" % r.returncode)
+    where, spots = {d for d in folders(root)[0] if ".terraform" not in d.split(os.sep)}, []
+    for l in r.stdout.decode().splitlines():
+        x = json.loads(l); file = norm(x["file"], root)
+        if (os.path.dirname(file) or ".") not in where or x["kind"].startswith("(") or len(spots) == count: continue
+        old = open(os.path.join(root, file), "rb").read().decode("utf-8", "replace"); a = lines(os.path.join(root, file))
+        n = 0
+        while n < min(len(old), len(x["text"])) and old[n] == x["text"][n]: n += 1
+        m = 0
+        while m < min(len(old), len(x["text"])) - n and old[len(old) - 1 - m] == x["text"][len(x["text"]) - 1 - m]: m += 1
+        spots.append({"kind": x["kind"], "file": file, "at": n, "to": len(old) - m, "new": x["text"][n:len(x["text"]) - m], "block": block_of(a, x["line"] - 1), "line": x["line"], "text": x["text"].split("\n")[x["line"] - 1].strip()[:90]})
+
+    def tried(group):
+        """Both answers with these mistakes in the code. For each one: does the official check, do we see an error in its block?"""
+        kept = {}
         try:
-            with open(x["file"], "wb") as f: f.write(x["text"].encode())
-            errors, valid = official(root); breaks, look = ours(root, v)
+            for s in sorted(group, key=lambda s: -s["at"]):
+                p = os.path.join(root, s["file"]); kept.setdefault(p, open(p, "rb").read())
+                t = open(p, "rb").read().decode("utf-8", "replace"); open(p, "wb").write((t[:s["at"]] + s["new"] + t[s["to"]:]).encode())
+            return both(root)
         finally:
-            with open(x["file"], "wb") as f: f.write(old)
-        k = kinds.setdefault(x["kind"], [0, 0, 0, 0, 0]); k[0] += 1
-        here = os.path.dirname(os.path.abspath(x["file"])) == os.path.abspath(root)
-        if not valid and breaks: k[1] += 1; agreed += 1
-        elif not valid and look: k[2] += 1
-        elif not valid: k[3] += 1; missed += 1; print("  MISSED (%s) %s" % (x["kind"], show(errors[0]) if errors else ""))
-        elif breaks and here:
-            k[4] += 1; false_alarms += 1
-            print("  FALSE ALARM? (%s) %s:%d" % (x["kind"], x["file"], x["line"]), breaks[0]["text"])
-# the invented pieces: a copy, because init writes into the folder
-odd = sorted(os.scandir(sys.argv[7]), key=lambda e: e.name) if len(sys.argv) > 7 else []
-right = 0
-for e in odd:
-    folder = os.path.join(work, "odd", e.name)
+            for p, t in kept.items(): open(p, "wb").write(t)
+
+    def inside(l, s): return [x for x in l if x["file"] == s["file"] and s["block"][0] <= x["line"] - 1 <= s["block"][1]]
+
+    def note(s, i):
+        k = kinds.setdefault(s["kind"], [0] * 6); k[0] += 1; k[i] += 1
+
+    left, alone = list(spots), []
+    while left:
+        group = []
+        for s in list(left):
+            if len(group) < 6 and s["kind"][:2] not in ("10", "12", "7 ") and not any(g["file"] == s["file"] and g["block"][0] <= s["block"][1] and s["block"][0] <= g["block"][1] for g in group): group.append(s); left.remove(s)
+        if not group: alone += left; break
+        if time.monotonic() > end: late += len(group); continue
+        try: errors, breaks, _ = tried(group)
+        except NoAnswer: alone += group; continue
+        for s in group:
+            if inside(errors, s) and inside(breaks, s): note(s, 1)
+            else: alone.append(s)
+    for s in alone:
+        if time.monotonic() > end: late += 1; continue
+        try: errors, breaks, look = tried([s])
+        except NoAnswer as e: note(s, 5); print("  NOT COMPARED mistake in %s:%d (%s): %s" % (s["file"], s["line"], s["kind"], e)); continue
+        said = "%s %s:%d (%s) now: %s" % (name, s["file"], s["line"], s["kind"], s["text"])
+        if errors and breaks: note(s, 1)
+        elif errors: note(s, 2 if look else 3); print("  %s %s; official: %s" % ("ONLY A HINT" if look else "MISSED", said, show(errors[0])))
+        elif breaks: note(s, 4); alarms.append("planted, and the official check calls it valid: %s; we: %s" % (said, breaks[0]["text"]))
+        else: print("  harmless for both, not counted: " + said)
+
+
+projects = [l.split("#")[0].split() for l in open(modules, encoding="utf-8")]; projects = [p for p in projects if p]
+asked = compared = 0
+for p in projects:
+    name, commit, sub = p[0], p[1], p[2] if len(p) > 2 else "."; asked += 1
+    top = os.path.join(work, name.replace("/", "__") + ("__" + sub.replace("/", "_") if sub != "." else "")); root = os.path.normpath(os.path.join(top, sub)); title = name + ("" if sub == "." else "/" + sub)
+    try:
+        if not os.path.isdir(top): fetch(name, commit, top)
+        prepare(root); errors, breaks, _ = both(root, title); compared += 1
+        if count and not errors and not breaks: planted(root, title)
+    except (NoAnswer, subprocess.TimeoutExpired) as e: unread.append("%s: %s" % (title, e)); print("NOT COMPARED %s: %s" % (title, e), flush=True)
+pieces = right = 0
+for e in sorted(os.scandir(odd), key=lambda e: e.name) if odd else []:
+    if not e.is_dir(): continue
+    asked += 1; pieces += 1; folder = os.path.join(work, "odd", e.name)  # a copy, because init writes into the folder
     shutil.rmtree(folder, ignore_errors=True); shutil.copytree(e.path, folder)
-    i = run([tofu, "init", "-backend=false", "-input=false", "-no-color"], folder)
-    if i.returncode: print("NOT COMPARED odd/%s: init failed: %s" % (e.name, i.stderr.decode()[-300:].replace("\n", " "))); continue
-    lock = os.path.join(folder, ".terraform.lock.hcl")
-    v = re.search(r'provider "[^"]*/hashicorp/aws" \{\s*version\s*=\s*"([^"]+)"', open(lock, encoding="utf-8").read()) if os.path.exists(lock) else None
-    errors, valid = official(folder)
-    breaks, look = ours(folder, v[1] if v else "latest")
-    if valid: right += 1
-    else: print("  odd/%s is wrong for the official check: %s" % (e.name, show(errors[0]) if errors else ""))
-    if valid and breaks:
-        false_alarms += len(breaks)
-        for p in breaks: print("  FALSE ALARM odd/%s %s:%d %s" % (e.name, p["file"], p["line"], p["text"]))
-if odd: print("\n%d odd pieces, %d of them right for the official check" % (len(odd), right))
-print("\n%-40s%8s%8s%8s%8s%14s" % ("planted", "all", "both", "look", "missed", "only we"))
-for k, x in sorted(kinds.items()): print("%-40s%8d%8d%8d%8d%14d" % ((k,) + tuple(x)))
-print("\n%d projects compared, %d false alarms, %d planted mistakes that both see, %d that only the official check sees" % (checked, false_alarms, agreed, missed))
-sys.exit(1 if false_alarms or not checked else 0)
+    try: prepare(folder); errors, _, _ = both(folder, "odd/" + e.name); compared += 1; right += not errors
+    except (NoAnswer, subprocess.TimeoutExpired) as x: unread.append("odd/%s: %s" % (e.name, x)); print("NOT COMPARED odd/%s: %s" % (e.name, x), flush=True)
+
+print("\n%-32s%9s%7s%7s%8s%9s%14s" % ("planted", "all", "both", "hint", "missed", "only we", "not compared"))
+for k, x in sorted(kinds.items(), key=lambda k: int(k[0].split()[0])): print("%-32s%9d%7d%7d%8d%9d%14d" % ((k,) + tuple(x)))
+all_ = [sum(x[i] for x in kinds.values()) for i in range(6)]
+print("%-32s%9d%7d%7d%8d%9d%14d" % (("together",) + tuple(all_)))
+for title, l in (("FALSE ALARMS", alarms), ("ONLY WE, but the official check had other errors there and may have stopped before", hidden), ("NOT COMPARED", unread)):
+    print("\n%s: %d" % (title, len(l))); print("".join("  %s\n" % x for x in l), end="")
+if odd: print("\nodd pieces: %d, right for the official check: %d" % (pieces, right))
+print("planted mistakes that the time did not allow: %d; answers of the official check: %d in %.0f s" % (late, T.answers, T.seconds))
+bad = []
+if alarms: bad.append("%d false alarms" % len(alarms))
+if hidden: bad.append("%d places that only we call broken, unproved" % len(hidden))
+if len(unread) * 20 > asked or not compared: bad.append("%d of %d projects and pieces could not be compared" % (len(unread), asked))
+if count and compared > pieces and not all_[0]: bad.append("no planted mistake was compared")
+print("\nRESULT %s; compared %d of %d projects and pieces, planted %d: both see %d, we only hint %d, we miss %d" % ("bad: " + ", ".join(bad) if bad else "ok", compared, asked, all_[0], all_[1], all_[2], all_[3]))
+sys.exit(1 if bad else 0)

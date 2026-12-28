@@ -1,0 +1,4 @@
+# Versions of the AWS provider that their makers took back, and the version to take instead. One line each: VERSION INSTEAD ADDRESS
+# Read on 28 December 2026 in the changelog of the provider; both are missing in OpenTofu's registry.
+6.1.0 6.2.0 https://github.com/hashicorp/terraform-provider-aws/issues/43235
+6.57.0 6.57.1 https://github.com/hashicorp/terraform-provider-aws/blob/main/CHANGELOG.md
