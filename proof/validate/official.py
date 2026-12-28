@@ -3,7 +3,7 @@
 Every question has a time limit of its own. An answer that is no answer (no JSON, a crash, no time left) is never read as "wrong" or "right":
 it raises NoAnswer with a reason, and the caller has to count it as not compared.
 """
-import json, os, re, subprocess, time
+import collections, json, os, re, subprocess, time
 
 TOFU = os.environ.get("TOFU", "tofu")
 PIN = "zz_pin_override.tf"
@@ -192,3 +192,73 @@ def block_of(l, i):
     a = i
     while a > 0 and not re.match(r"[A-Za-z\"]", l[a]): a -= 1
     return a, max(i, end_of(l, a))
+
+
+def by_file(errors):
+    o = collections.defaultdict(list)
+    for e in errors: o[e["file"]].append(e)
+    return o
+
+
+def clear(root, errors, open_places):
+    """Empties lines with names that do not exist, and whole blocks with other errors, but no block in which one of our places is still open or from which it reads: there only the line itself.
+    Gives the number."""
+    n = 0; keep = set()  # the blocks that open places read from, as (kind, type, name)
+    for file, line in open_places:
+        for data, t, name in re.findall(r"\b(data\.)?(aws_\w+)\.(\w+)", lines(os.path.join(root, file))[line - 1]): keep.add(("data" if data else "resource", t, name))
+    head = lambda text: (re.match(r'\s*(resource|data)\s+"?([\w-]+)"?\s+"?([\w-]+)"?', text) or re.match("()()()", "")).groups()
+    # an error without a place: things that depend on each other in a circle. The first one that is not needed goes
+    for e in [e for e in errors if e["summary"].startswith("Cycle")]:
+        for data, t, name in re.findall(r"\b(data\.)?([a-z]\w+)\.([\w-]+)", e["summary"] + " " + e["detail"]):
+            want_ = ("data" if data else "resource", t, name); at = [(f, i) for f in code(root) for i, x in enumerate(lines(os.path.join(root, f))) if head(x) == want_]
+            if want_ not in keep and at: errors = errors + [{"file": at[0][0], "line": at[0][1] + 1}]; break
+    for file, l in by_file(errors).items():
+        path = os.path.join(root, file)
+        if not file or not os.path.exists(path): continue
+        t = lines(path); had = list(t); ours_here = [line - 1 for f, line in open_places if f == file]
+        for e in l:
+            i = e["line"] - 1; a, b = block_of(had, i)
+            if any(a <= x <= b for x in ours_here) or head(had[a]) in keep or e.get("summary", "") in ("Unsupported argument", "Unsupported block type"): a, b = (i, end_of(had, i)) if re.match(r'\s*("?[\w-]+"?\s*=|\w+\s*\{|dynamic\s)', had[i]) and i > a else (0, -1)
+            if any(a <= x <= b for x in ours_here): continue
+            if any(x.strip() for x in t[a:b + 1]): t[a:b + 1] = [""] * (b + 1 - a); n += 1
+        with open(path, "w", encoding="utf-8") as f: f.write("\n".join(t))
+    return n
+
+
+def siblings(l, i):
+    """The lines of blocks that stand before line i, inside of the same block and with the same name as one of the blocks around line i.
+    The official check stops at the first of them whose "for_each" is not known yet and does not look at the later ones
+    (hcldec/spec.go of OpenTofu's HCL: "If any block Body is unknown, then the entire block value must be unknown", then it returns)."""
+    top = block_of(l, i); name = lambda x: (re.match(r'\s*(?:dynamic\s+)?"?([\w-]+)"?\s*\{', x) or [None, None])[1]; out = []; a, b = top
+    while True:
+        inner, k = [], a + 1
+        while k < b:  # the blocks directly inside a..b
+            if name(l[k]): e = end_of(l, k); inner.append((k, e)); k = e + 1
+            else: k = end_of(l, k) + 1 if re.match(r"\s*[\w\"-]+\s*=", l[k]) else k + 1
+        here = next(((x, y) for x, y in inner if x <= i <= y), None)
+        if not here: return out
+        out += [(x, y) for x, y in inner if y < here[0] and name(l[x]) == name(l[here[0]])]; a, b = here
+
+
+def awake(root, file, i):
+    """Makes the official check look at line i: takes earlier blocks of the same name out, and asks for the first member where the code asks for all
+    of them or for one that is not known yet. The line keeps the name it asks for. Gives True when something changed."""
+    p = os.path.join(root, file); t = lines(p); had = list(t)
+    for a, b in siblings(had, i): t[a:b + 1] = [""] * (b + 1 - a)
+    called = re.findall(r"\bmodule\.([\w-]+)", t[i])
+    t[i] = re.sub(r"\b((?:data\.)?aws_\w+\.\w+)\[[^\]]*(?:\[[^\]]*\][^\]]*)*\]", r"\1[0]", t[i])
+    if called: t[i] = re.sub(r"\b(module\.[\w-]+)\[[^\]]*\]", r"\1", t[i])
+    if t != had:
+        with open(p, "w", encoding="utf-8") as f: f.write("\n".join(t))
+    changed = t != had
+    for f in code(os.path.dirname(p) or "."):  # a module that is there once is known, one that is there "count" times is not
+        q = os.path.join(os.path.dirname(p), f); t = lines(q); had = list(t)
+        for n, x in enumerate(had):
+            m = re.match(r'module\s+"([\w-]+)"', x)
+            if m and m[1] in called:
+                for y in range(n + 1, end_of(had, n)):
+                    if re.match(r"\s{1,4}(count|for_each)\s*=", had[y]): z = end_of(had, y); t[y:z + 1] = [""] * (z + 1 - y)
+        if t != had:
+            changed = True
+            with open(q, "w", encoding="utf-8") as g: g.write("\n".join(t))
+    return changed

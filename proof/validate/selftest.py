@@ -3,7 +3,7 @@
    selftest.py TFBLINK PROOF LISTS       Looks above all for a failure that hides: a lazy official check must never look like agreement."""
 import json, os, re, subprocess, sys, tempfile
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
-from official import end_of, pin
+from official import awake, end_of, pin, siblings
 tool, proof, lists = map(os.path.abspath, sys.argv[1:4])
 RULE = 'terraform {\n  required_providers {\n    aws = {\n      source  = "hashicorp/aws"\n      version = "~> %s"\n    }\n  }\n}\n'
 PROJECTS = {
@@ -12,6 +12,7 @@ PROJECTS = {
     "invented/five": {"main.tf": RULE % "5.0" + 'module "net" {\n  source = "./net"\n}\nresource "aws_api_gateway_deployment" "d" {\n  rest_api_id = "x"\n  stage_name  = "a"\n}\noutput "url" {\n  value = aws_api_gateway_deployment.d.invoke_url\n}\n',
                       "net/net.tf": 'resource "aws_eip" "n" {\n  vpc = true\n}\n', "unused/x.tf": 'resource "aws_eip" "old" {\n  vpc = true\n}\n'},
     "invented/wrong": {"main.tf": RULE % "5.0" + 'resource "aws_instance" "w" {\n  ami           = "x"\n  instance_type = "t3.micro"\n  stops_all     = 1\n}\nresource "aws_eip" "a" {\n  vpc = true\n}\n'},
+    "invented/hidden": {"main.tf": RULE % "5.0" + 'resource "aws_api_gateway_deployment" "d" {\n  rest_api_id = "x"\n  stops_all   = 1\n}\noutput "url" {\n  value = aws_api_gateway_deployment.d.invoke_url\n}\n'},
     "invented/unready": {"main.tf": RULE % "5.0" + 'resource "aws_eip" "a" {\n  vpc = true\n}\n', "broken-init": ""},
 }
 fails = 0
@@ -48,10 +49,15 @@ with tempfile.TemporaryDirectory() as d:
     expect("a break that the official check does not know is a false alarm", compare("blind", write("f.txt", "invented/five")), "code 1", r"FALSE ALARMS: 3\n  invented/five main.tf:14", "RESULT bad: 3 false alarms")
     expect("before and after an update", upgrade("", "invented/five"), "code 0", r"places that both name: 3 in 1 projects \(2 of them in the first", r"only we: 0; only the official check: 0 names", "RESULT ok; 1 projects compared", r"measured 1 times")
     expect("an error from before that hides a place is taken out", upgrade("", "invented/wrong"), "code 0", r"both name: 1 in 1 projects \(0 of them in the first .* 0 after its .* 1 after errors from before", "names 1 places in 1 projects, we name 1", "RESULT ok")
+    expect("a block that an open place reads from stays, only its wrong line goes", upgrade("", "invented/hidden"), "code 0", r"both name: 1 in 1 projects .* 1 after errors from before", "RESULT ok")
     expect("the official check says less than we", upgrade("strict", "invented/five"), "code 1", r"RESULT bad: \d places that only we name")
     expect("an official check that dies", upgrade("lazy", "invented/five"), "code 1", "RESULT bad: nothing was compared", "gave no answer")
     # the override file keeps the names of a module's providers
     os.makedirs(d + "/p"); open(d + "/p/v.tf", "w").write('terraform {\n  required_providers {\n    aws = {\n      source = "hashicorp/aws"\n      version = "~> 5.0"\n      configuration_aliases = [ aws.a,\n aws.b ]\n    }\n  }\n}\n')
     pin(d + "/p", "6.75.0"); expect("aliases stay", open(d + "/p/zz_pin_override.tf").read(), r'version = "6.75.0"', r"configuration_aliases = \[ aws.a,\n aws.b \]")
     l = 'a = {\n  b = "}"\n}\nc = <<-EOT\n  }}\n  EOT\nd = 1'.split("\n"); assert [end_of(l, i) for i in (0, 3, 6)] == [2, 5, 6]
+    os.makedirs(d + "/s"); text = 'resource "a" "b" {\n  x {\n    y = 1\n  }\n  dynamic "x" {\n    for_each = q\n    content {\n      k {\n      }\n      k {\n        wrong = 1\n      }\n    }\n  }\n  z = aws_a.b[*].wrong\n}\nmodule "m" {\n  source = "./m"\n  count  = 2\n}\noutput "o" {\n  value = module.m[0].wrong\n}\n'
+    open(d + "/s/a.tf", "w").write(text); l = text.split("\n"); assert siblings(l, 10) == [(1, 3), (7, 8)], siblings(l, 10)
+    assert awake(d + "/s", "a.tf", 10) and open(d + "/s/a.tf").read().split("\n")[1:4] == [""] * 3 and "wrong = 1" in open(d + "/s/a.tf").read()
+    assert awake(d + "/s", "a.tf", 14) and "aws_a.b[0].wrong" in open(d + "/s/a.tf").read() and awake(d + "/s", "a.tf", 21) and "module.m.wrong" in open(d + "/s/a.tf").read() and "count" not in open(d + "/s/a.tf").read()
 print("%d faults" % fails); sys.exit(1 if fails else 0)
