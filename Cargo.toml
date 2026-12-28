@@ -3,7 +3,6 @@ members = ["core", "cli", "web", "pack", "proof"]
 # The web part only links for the web: cargo build --release --target wasm32-unknown-unknown -p tfblink-web
 default-members = ["core", "cli", "pack"]
 resolver = "2"
-exclude = ["trial"]
 
 [workspace.package]
 version = "0.1.0"

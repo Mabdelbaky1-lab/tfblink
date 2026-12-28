@@ -1,9 +1,9 @@
 // The page's side of the engine: takes files, asks the questions, gives back a state for page.js. One project at a time.
 'use strict'
 const Check = (() => {
-  let engine, runs = false, line = Promise.resolve(), have = null, newest = VERSIONS[0]
+  let engine, runs = false, there = false, line = Promise.resolve(), have = null, newest = VERSIONS[0]
   const say = (key, w = {}) => ({ view: 'say', key, with: w }); let notes
-  const start = () => { if (engine) return engine; const e = startEngine({ module: Load.part(PARTS.module), worker: PARTS.worker, lists: Load.part(PARTS.lists), facts: PARTS.facts.map(Load.part) }); e.ready.catch(() => { }); return engine = e }
+  const start = () => { if (engine) return engine; const e = startEngine({ module: Load.part(PARTS.module), worker: PARTS.worker, lists: Load.part(PARTS.lists), facts: PARTS.facts.map(Load.part) }); there = false; e.ready.then(() => { there = true }, () => { }); return engine = e }
   const records = async () => notes ??= JSON.parse(new TextDecoder().decode(await Load.part(PARTS.facts[0]))).replacements
   const next = f => { const p = line.then(f).catch(e => { have = null; if (e?.part) { engine = null; return say('parts') } console.error(e); return say(runs ? 'crash' : 'browser') }); line = p; return p } // one after the other, so that two answers never mix
   const wrong = e => e && (have = null, e.code === 'memory' ? say('memory') : e.code === 'zip' ? say('zip') : say('crash'))
@@ -50,7 +50,7 @@ const Check = (() => {
   }
   const sample = { name: PARTS.sample?.name, files: PARTS.sample?.files, seen: PARTS.sample?.files.length, sample: true }
   return {
-    start, run: (p, o) => next(() => ask(p, o)), again: (r, o) => next(() => ask(r.sample ? sample : r.source, o)),
+    start, there: () => there, run: (p, o) => next(() => ask(p, o)), again: (r, o) => next(() => ask(r.sample ? sample : r.source, o)),
     why: errors => next(() => why(errors)),
     life: name => next(async () => { await start().ready; runs = true; const m = name.match(/^(?:(data|resource|ephemeral)\.)?(.*)$/), q = { do: 'history', name: m[2], in: m[1] || '' }, en = await engine.ask({ ...q, lang: 'en' }); if (en.error) return { view: 'nolife', name, near: Answer.near(en) }; return Answer.life(en, await engine.ask({ ...q, lang: 'ar' }), await records()) }),
   }

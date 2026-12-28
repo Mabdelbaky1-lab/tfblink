@@ -9,8 +9,10 @@ const Load = (() => {
   const plainPath = p => { try { return decodeURIComponent(p) } catch { return p } }
   // One folder around everything is no part of the project: the paths begin inside of it, so that a patch fits there.
   function inside(list) { const top = list[0]?.path.split('/')[0]; return list.length && list.every(f => f.path.startsWith(top + '/')) ? { name: top, files: list.map(f => ({ ...f, path: f.path.slice(top.length + 1) })) } : { name: list.length === 1 ? top.replace(/\.zip$/i, '') : '', files: list } }
-  async function local(list, seen, tell, hides) { const p = inside(list), mine = turn; if (!list.length) return tell(say('none', { n: seen })); const r = await Check.run({ ...p, name: p.name || TEXTS[lang]['res.files'], seen, folder: !list.some(f => /\.zip$/i.test(f.path)), hides }); if (mine === turn) tell(r) }
+  async function local(list, seen, tell, hides) { const p = inside(list), mine = turn; if (!list.length) return tell(say('none', { n: seen })); const r = await patient(Check.run({ ...p, name: p.name || TEXTS[lang]['res.files'], seen, folder: !list.some(f => /\.zip$/i.test(f.path)), hides }), tell, seen); if (mine === turn) tell(r) }
   function begin(tell) { const mine = ++turn; stop?.abort(); let done = false; return { ok: () => mine === turn, end: () => { done = true }, count: n => { if (!done && mine === turn) tell({ view: 'busy', key: 'read', with: { n } }) } } }
+  // On a slow line the first question waits for the lists, and a large folder takes a moment on a phone: after a quarter of a second the page says so.
+  const patient = async (answer, tell, n) => { const mine = turn, clock = setTimeout(() => mine === turn && (n || !Check.there()) && tell({ view: 'busy', key: Check.there() ? 'read' : 'lists', with: { n } }), 250); try { return await answer } finally { clearTimeout(clock) } }
   async function drop(data, tell) { const b = begin(tell); let last = performance.now(); const list = await readDrop(data, n => { if (performance.now() - last > 200) { last = performance.now(); b.count(n) } }); b.end(); if (b.ok()) await local(list, list.seen, tell, list.hides) }
   async function files(chosen, tell) { begin(tell).end(); await local(readInput(chosen), chosen.length, tell) }
 
@@ -21,8 +23,8 @@ const Load = (() => {
     if (p.kind === 'empty' || p.kind === 'name') return
     begin(tell).end(); const mine = turn, only = r => { if (mine === turn) back(r) }
     if (p.kind === 'strange') return only(say('message')); if (p.kind === 'other') return only(say('text', { code: 'resource "aws_eip" "nat" {' })); if (typed.length > LARGEST) return only(say('unread', { list: TEXTS[lang]['paste.name'] }))
-    if (p.kind === 'message') return only(await Check.why(p.errors))
-    only(await Check.run({ name: '', piece: p.text, typed, seen: 1, files: p.json ? [{ path: 'piece.tf.json', text: p.text }, { path: 'piece.tf', text: '' }] : [{ path: 'piece.tf', text: p.text }] })) // the empty one says to the engine: only a piece
+    if (p.kind === 'message') return only(await patient(Check.why(p.errors), back))
+    only(await patient(Check.run({ name: '', piece: p.text, typed, seen: 1, files: p.json ? [{ path: 'piece.tf.json', text: p.text }, { path: 'piece.tf', text: '' }] : [{ path: 'piece.tf', text: p.text }] }), back)) // the empty one says to the engine: only a piece
   }
   // The engine, the lists and the hints: inside the page (one file for working offline), or beside it (on the web).
   const parts = new Map(), part = p => { if (!parts.has(p)) { const l = p.at ? fetch(p.at).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer() }).catch(e => { parts.delete(p); throw Object.assign(Error('part ' + p.at + ': ' + e.message), { part: true }) }) : Promise.resolve(p.text !== undefined ? new TextEncoder().encode(p.text).buffer : Uint8Array.from(atob(p.inside), c => c.charCodeAt(0)).buffer); l.catch(() => { }); parts.set(p, l) } return parts.get(p) }
@@ -61,5 +63,5 @@ const Load = (() => {
       const r = await Check.run({ name: what + (folder ? '/' + folder : pull ? '/pull/' + pull : ''), typed, link: address, seen: all.size, files: out.sort((a, b) => a.path < b.path ? -1 : 1) }, asked); back({ ...r, asked })
     } catch (e) { own.abort(); if (e.view) back(e); else if (e.name === 'AbortError') { if (mine === turn) tell({ ...STATES.start, typed }) } else back(say('offline')) } finally { if (stop === own) stop = null }
   }
-  return { drop, files, link, paste, part, stop: () => stop?.abort() }
+  return { drop, files, link, paste, part, patient, stop: () => stop?.abort() }
 })()

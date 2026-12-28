@@ -1,17 +1,16 @@
-// Makes the page twice: node tools/build.mjs FOLDER [--release]      after web/build.sh; build.sh at the top does both
+// Makes the page twice: node tools/build.mjs FOLDER      after web/build.sh; build.sh at the top does both
 //   FOLDER/tfblink-offline.html    one file with everything inside, for a double click
 //   FOLDER/site                    separate files for the web: the page stands there before the engine and the lists have arrived
 // Stops when a text is missing, twice, unused, or has other holes in the other language.
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, rmSync, existsSync, copyFileSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { createRequire } from 'node:module'; import { gzipSync } from 'node:zlib'
-const here = new URL('..', import.meta.url).pathname, read = p => readFileSync(here + p, 'utf8'), b64 = p => readFileSync(here + p).toString('base64'), TRIAL = !process.argv.includes('--release'), require = createRequire(import.meta.url)
+const here = new URL('..', import.meta.url).pathname, read = p => readFileSync(here + p, 'utf8'), b64 = p => readFileSync(here + p).toString('base64'), require = createRequire(import.meta.url)
 // texts
 const parse = s => { const rows = []; let r = [''], q = false; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if (c === '"') { if (s[i + 1] === '"') { r[r.length - 1] += '"'; i++ } else q = false } else r[r.length - 1] += c } else if (c === '"') q = true; else if (c === ',') r.push(''); else if (c === '\n') { rows.push(r); r = [''] } else r[r.length - 1] += c } return rows }
-const code = ['page.js', 'load.js', 'check.js', 'answer.js'].map(f => read('page/' + f)).join('\n'), made = [/^g\./, /^row\./, /^busy\./, /^err\./, /^why\./, /^chg\./, /^trial\.(in|not)$/, /^setup\.(ci|agent|cli)\./, /^item\.patch\./, /^link\.line$/]
+const code = ['page.js', 'load.js', 'check.js', 'answer.js'].map(f => read('page/' + f)).join('\n'), made = [/^g\./, /^row\./, /^busy\./, /^err\./, /^why\./, /^chg\./, /^setup\.(ci|agent|cli)\./, /^item\.patch\./, /^link\.line$/]
 const en = {}, ar = {}, bad = [], holes = s => [...new Set(s.match(/\{\w+\}/g) ?? [])].sort().join()
 for (const [k, e, a, w] of parse(read('page/texts.csv')).slice(1)) { if (k in ar) bad.push('twice: ' + k); if (!e && !/\.(two|few|many)$/.test(k)) bad.push('no English: ' + k); if (!a || !w) bad.push('empty: ' + k); if (!/\.(one|two|few|many|other)$/.test(k) && holes(e) !== holes(a)) bad.push('other holes: ' + k); if (/[\u0660-\u0669]/.test(a)) bad.push('other digits: ' + k); if (!code.includes(`'${k}'`) && !code.includes(`'${k.replace(/\.(one|two|few|many|other)$/, '')}'`) && !made.some(m => m.test(k))) bad.push('unused: ' + k); if (e) en[k] = e; ar[k] = a }
 for (const m of code.matchAll(/\b(?:t|plain|word)\('([\w.]+)'/g)) if (!(m[1] in en) && !(m[1] + '.other' in en) && !m[1].endsWith('.')) bad.push('no text: ' + m[1])
 for (const m of code.matchAll(/say\('(\w+)'/g)) for (const x of ['h', 'p']) if (!(`err.${m[1]}.${x}` in en)) bad.push(`no text: err.${m[1]}.${x}`)
-if (!TRIAL && read('target/web/kind').trim() !== 'real') bad.push('the module is only a trial (web/build.sh), no release can be made of it')
 if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
 // the engine, asked once for the sample, the versions and the types
 const { instance } = await WebAssembly.instantiate(readFileSync(here + 'target/web/engine.wasm'), {}), x = instance.exports, put = (...l) => { const at = Number(x.room(l.reduce((n, p) => n + p.length, 0))); let to = at; for (const p of l) { new Uint8Array(x.memory.buffer).set(p, to); to += p.length } }, enc = s => new TextEncoder().encode(s)
@@ -22,7 +21,7 @@ for (const f of files) { const p = enc(f.path); put(p, enc(f.text)); if (!x.take
 const Answer = require(here + 'page/answer.js'), versions = q({ do: 'versions' }), up = { do: 'upgrade', to: versions.lists.newest, from: '' }
 const start = Answer.result({ en: q({ ...up, lang: 'en' }), ar: q({ ...up, lang: 'ar' }), patch: q({ ...up, do: 'patch', with_update: true }), today: q({ ...up, do: 'patch' }), range: q({ do: 'range' }), files: q({ do: 'files' }), ms: null, project: 'harbour-map', sample: true })
 const life = Answer.life(q({ do: 'history', name: 'aws_instance', lang: 'en' }), q({ do: 'history', name: 'aws_instance', lang: 'ar' }), JSON.parse(facts[0]).replacements), types = q({ do: 'types' })
-const [name, , owner = 'OWNER'] = read('NAME').split('\n').map(l => l.trim()).map(l => l || undefined), base = { trial: TRIAL, owner, worker: read('web/worker.js'), versions: versions.versions, types, sample: { name: 'harbour-map', files } }
+const [name, , owner = 'OWNER'] = read('NAME').split('\n').map(l => l.trim()).map(l => l || undefined), base = { owner, worker: read('web/worker.js'), versions: versions.versions, types, sample: { name: 'harbour-map', files } }
 const js = o => JSON.stringify(o).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029'), sha = (s, how) => createHash('sha256').update(s).digest(how)
 const words = PARTS => `const TEXTS = ${js({ en, ar })}, PARTS = ${js({ ...base, ...PARTS })}, VERSIONS = ${js(versions.versions.map(v => v.version).reverse())}, STATES = ${js({ start, life })};\nSTATES.start.sample = true`
 const own = ['web/engine.js', 'page/paste.js', 'page/answer.js', 'page/check.js', 'page/load.js', 'page/card.js', 'page/page.js'].map(read), font = to => read('page/look.css').replace(/url\((fonts\/[\w.-]+)\)/g, (_, f) => `url(${to(f)})`)

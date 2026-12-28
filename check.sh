@@ -6,7 +6,7 @@
 set -uo pipefail
 . "$(dirname "$0")/tools/env.sh"; bad=0
 JSC=/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc
-words() { # nothing of one computer, and no trial part outside of its folder
+words() { # nothing of one computer
   ! git grep -nIE '/(Users|home)/[a-z]|/private/(tmp|var)' -- . ':!check.sh' && ! git ls-files | grep -E '^(local\.sh|dist/|target/)' && tools/rename.sh --look
 }
 engine() { # formatter, linter, tests; the numbers of harbour-map are in cli/tests/harbour_map.rs

@@ -1,3 +1,3 @@
 provider "registry.opentofu.org/hashicorp/aws" {
-  version = "5.80.0"
+  version = "4.50.0"
 }

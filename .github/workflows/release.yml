@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 26 }
       - run: tools/step.sh rust 5 bash -c 'rustup toolchain install "$RUST" --profile minimal --target wasm32-unknown-unknown && rustup default "$RUST"'
-      - run: tools/step.sh build 10 ./build.sh --release
+      - run: tools/step.sh build 10 ./build.sh
       - run: tools/step.sh ready 2 ./check.sh ready
       - if: github.ref_type == 'tag'
         run: tools/step.sh version 1 test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"

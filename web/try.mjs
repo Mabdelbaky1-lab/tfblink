@@ -17,7 +17,7 @@ function start() {
     zip(bytes) { write(bytes); return e.take_zip(); },
     ask(q) { write(new TextEncoder().encode(JSON.stringify(q))); const n = e.ask(); return new TextDecoder().decode(new Uint8Array(e.memory.buffer, Number(e.answer()), n)); } };
 }
-console.log('     ' + (typeof start().e.room(1) === 'bigint' ? 'trial module, not for the public' : 'real module'), '|', wasm.length, 'bytes,', gzipSync(wasm, { level: 9 }).length, 'packed | lists', statSync(here + 'data/lists.bin.gz').size);
+console.log('     ' + 'module', '|', wasm.length, 'bytes,', gzipSync(wasm, { level: 9 }).length, 'packed | lists', statSync(here + 'data/lists.bin.gz').size);
 const files = [], walk = (d) => { for (const n of readdirSync(d)) { const p = d + '/' + n; if (statSync(p).isDirectory()) walk(p); else if (/\.(tf|tofu)(\.json)?$|\.terraform\.lock\.hcl$/.test(n)) files.push(p); } };
 const folders = process.argv.slice(2); folders.forEach(walk);
 const t0 = performance.now(), s = start(); const t1 = performance.now();

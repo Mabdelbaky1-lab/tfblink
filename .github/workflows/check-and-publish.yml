@@ -42,9 +42,7 @@ jobs:
       - run: tools/step.sh engine 10 ./check.sh engine
       - run: tools/step.sh build 10 ./build.sh
       - run: tools/step.sh module-page 8 ./check.sh module page action
-      # From here on without the trial parts: this is what others will get.
-      - run: tools/step.sh release-build 5 ./build.sh --release
-      - run: ls -lR dist | head -60; cat target/web/kind; sha256sum data/lists.bin.gz; dist/"$(head -1 NAME)" versions | head -5
+      - run: ls -lR dist | head -60; sha256sum data/lists.bin.gz; dist/"$(head -1 NAME)" versions | head -5
       - run: tools/step.sh ready 2 ./check.sh ready
         env: { GATE: open } # what is still missing stops the publication below, not the work on the project
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

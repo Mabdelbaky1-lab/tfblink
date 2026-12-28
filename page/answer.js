@@ -80,6 +80,12 @@ const Answer = (() => {
   }
   const near = a => a.error?.text.match(/Did you mean (\S+)\?/)?.[1]
 
+  // Some types hold the same block in hundreds of places (aws_wafv2_web_acl). The same change of the same name is one line, with the shortest path or with the name that was asked for.
+  function together(changed, mark) {
+    const by = new Map(), out = []; for (const c of changed) { const k = JSON.stringify([c.name.split('.').pop(), c.group, c.start, c.end, c.version, c.say.en]); by.has(k) ? by.get(k).push(c) : by.set(k, [c]) }
+    for (const l of by.values()) if (l.length < 4) out.push(...l); else out.push({ ...(l.find(c => c.name === mark) || l.reduce((a, b) => b.name.length < a.name.length ? b : a)), same: l.length - 1 })
+    const at = new Map(changed.map((c, i) => [c.name, i])); return out.sort((a, b) => at.get(a.name) - at.get(b.name))
+  }
   // The life of one type: for each name inside the versions in which it is there. Only versions whose content the lists know.
   function life(en, ar, records = []) {
     const whole = en.versions.filter(v => v.known === 'whole').map(v => v.version), gaps = en.versions.filter(v => v.known === 'name' || v.known === 'unsure').map(v => v.version), last = en.versions[en.versions.length - 1]
@@ -91,6 +97,6 @@ const Answer = (() => {
     const notes = changed.filter(c => c.group !== 'pass').map(c => [c.name, records.find(r => r.in === en.in && r.type === en.name && r.path === c.name)]).filter(x => x[1]).map(([name, r]) => ({ name, say: { en: r.text, ar: r.text_ar } }))
     return { view: 'life', notes, name: (en.in === 'resource' ? '' : en.in + '.') + en.name, versions: shown, changed, itself: whole_, steady: Math.max(0, en.names - changed.filter(c => c.group !== 'break').length), gaps, here: last.known !== 'no' }
   }
-  return { result, life, about, near, newLines, less }
+  return { result, life, together, about, near, newLines, less }
 })()
 if (typeof module !== 'undefined') module.exports = Answer

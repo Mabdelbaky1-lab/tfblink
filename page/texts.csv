@@ -37,7 +37,7 @@ ans.upto,Up to {version} you can update without changing a line that we can chec
 ver.from,Your version,إصدارك الحالي,above the left half; label of the choice
 ver.to,New version,الإصدار الجديد,above the right half; label of the choice
 ver.newest,newest in our lists,الأحدث في قوائمنا,beside the new version
-ver.many,{n} folders use other versions,{n} من المجلدات تستخدم إصدارات أخرى,"beside your version, when folders have different lock files"
+ver.many,Folders with another version: {n},مجلدات بإصدار آخر: {n},"beside your version, when folders have different lock files"
 g.break,Breaks,سيتعطّل,heading of a group
 g.break.sub,{to} stops with an error here.,سيتوقف الإصدار {to} هنا برسالة خطأ.,under the heading
 g.old,Old,قديم,heading of a group
@@ -118,6 +118,7 @@ setup.cli.p,One small program with the lists inside. Works without internet.,ب�
 setup.copy,Copy,انسخ,button beside a piece of code
 busy.read,Reading the folder: {n} files,قراءة المجلد، عدد الملفات: {n},while a folder is read
 busy.load,Loading from GitHub: {n} of {all} files,التحميل من GitHub: {n} من {all},while a link is loaded
+busy.lists,"Loading the lists, then comes your answer",جارٍ تحميل القوائم، ثم تظهر النتيجة,"while the lists are on their way, only at the first question on a slow line"
 busy.stop,Stop,أوقف,button while a link is loaded
 err.none.h,No Terraform in this folder,لا يوجد كود Terraform في هذا المجلد,message
 err.none.p,"We looked at {n} files and found none that ends in .tf, .tofu or .tf.json. Drop the folder that holds them, or one above it.",لم نجد بين الملفات ({n}) أي ملف ‎.tf أو ‎.tf.json أو ‎.tofu. اسحب المجلد الذي يحويها أو المجلد الأعلى منه.,message
@@ -173,17 +174,6 @@ err.huge.h,This project has too many files for a link,ملفات هذا المش
 err.huge.p,GitHub does not give the whole list of files. Drop the folder instead.,لا يعطي GitHub القائمة الكاملة للملفات. اسحب المجلد إلى هنا بدلًا من ذلك.,message
 hist.gaps,Not in the lists for {versions}: a change made there shows at the next version.,غير موجود في قوائم {versions}: أي تغيير فيها يظهر عند الإصدار التالي.,under the picture
 hist.empty,"The lists have only the name of {name} so far, not what is inside.",تحوي القوائم اسم {name} فقط حتى الآن، لا ما بداخله.,instead of the picture
-setup.trial,On this Mac the program lies beside this page: the file {file}. The action for GitHub comes with the first release.,على هذا الجهاز يوجد البرنامج بجانب هذه الصفحة: الملف {file}. أما أداة GitHub فتأتي مع أول إصدار.,trial only
-trial.bar,"Trial: {count} versions, and the full content of {n} of {all} types. All others are named as ""not checked"".",نسخة تجريبية: {count} من الإصدارات، والمحتوى الكامل لعدد {n} من {all} من الأنواع. ما عداها يُذكر أنه «لم يُفحص».,"trial only, above everything"
-trial.link,Is mine inside?,هل المورد الذي أستخدمه موجود؟,"trial only, link after trial.bar"
-trial.h,What this trial already knows,ما تعرفه هذه النسخة التجريبية,"trial only, heading"
-trial.sub,"The finished tool gets 192 versions from 5.3.0 to 6.75.0, and 4.67.0, with all types. Until then, what is missing is named and never called fine.",ستحوي الأداة النهائية 192 إصدارًا من 5.3.0 إلى 6.75.0، إضافة إلى 4.67.0، بكل الأنواع. وحتى ذلك الحين يُذكر الناقص بالاسم، ولا يُقال عنه إنه سليم.,trial only
-trial.types,{n} types,الأنواع: {n},"trial only, beside a version"
-trial.label,Find a type in {version},ابحث عن نوع في {version},"trial only, label"
-trial.in,inside,موجود,trial only
-trial.not,only the name so far,الاسم فقط حتى الآن,trial only
-trial.none,There is no such name in the list of {version}.,لا يوجد اسم كهذا في قائمة {version}.,trial only
-trial.more,{n} more. Type more letters.,بقي {n}. اكتب حروفًا أكثر.,trial only
 note.rule,For example {rule}: it lets {to} in and keeps version {next} out.,مثلًا {rule}: يسمح بالإصدار {to} ويمنع الإصدار {next}.,right half beside a version rule
 link.label.touch,"Paste a piece of code, an error message, or a link",الصق جزءًا من الكود، أو رسالة خطأ، أو رابطًا,"the dark box on a phone, above the field"
 paste.name,your piece,النص الذي لصقته,name of a pasted piece inside a message
@@ -214,6 +204,9 @@ why.many,{name} changed in more than one block of {type}: {list}. The picture be
 why.next.h,Check the whole folder,افحص المجلد كله,"heading beside the dark box, under the answer to a message"
 why.next.p,"A message shows one place, after the update. The folder shows all that we can check, before it.",تُظهر الرسالة موضعًا واحدًا وبعد التحديث. أما فحص المجلد فيُظهر كل ما يمكن فحصه قبل التحديث.,"beside the dark box, under the answer to a message"
 hist.more,Show {n} more new names,اعرض بقية الأسماء الجديدة ({n}),button under the picture of one resource
+hist.same.few,,وفي {n} كتل أخرى,"beside a name that changed in the same way in many blocks, 3 to 10"
+hist.same.many,,وفي {n} كتلة أخرى,"the same, 11 to 99"
+hist.same.other,and in {n} more blocks,وفي {n} كتلة أخرى,"the same, all other numbers"
 why.h,What happened to these names,ما حدث لهذه الأسماء,heading of the answer to a message about several names
 why.ask,Which resource is it?,ما المورد المقصود؟,heading when the message does not name the resource; buttons follow
 piece.late,Only together with the update to {to}: {n} of the {all} changes. With {from} they would break.,التعديلات التي لا تعمل إلا مع التحديث إلى {to}: {n} من {all}. قبل التحديث ستتعطّل مع {from}.,beside the button for a pasted piece
