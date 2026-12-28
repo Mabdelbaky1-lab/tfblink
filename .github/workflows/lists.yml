@@ -1,4 +1,5 @@
-# Our own lists of names, read from the provider itself. It is not started as long as the project is private: the first run needs 3 to 7 hours of machine time.
+# Our own lists of names, read from the provider itself. It is not started as long as the project is private. The first run reads about 206 versions at 9 to 12 seconds each
+# (measured with three versions on 28 December 2026: part "own" of compare.yml): about 45 minutes of machine time.
 # What it does: every version that OpenTofu's registry has and our store has not is read in two ways (lists/one.sh) and compared name by name. One difference,
 # one damaged version or one wrong answer to lists/truths.txt, and nothing is stored. The result is the folder "store" on the branch "lists" and an artifact with
 # the packed lists. The lists in data/ change only by a pull request that a person makes.
@@ -8,7 +9,7 @@ name: lists
 on:
   workflow_dispatch:
     inputs:
-      jobs: { description: "how many machines at the same time", default: "20" }
+      jobs: { description: "how many machines at the same time", default: "6" }
   # schedule:
   #   - cron: "17 2 * * *"
 permissions: { contents: read }
@@ -31,9 +32,9 @@ jobs:
           mkdir -p store
           if git fetch --depth 1 origin lists; then git archive FETCH_HEAD store | tar -x; fi
       - id: p
-        env: { JOBS: "${{ inputs.jobs || '20' }}" }
+        env: { JOBS: "${{ inputs.jobs || '6' }}" }
         run: |
-          [[ "$JOBS" =~ ^[0-9]{1,2}$ ]] || JOBS=20
+          [[ "$JOBS" =~ ^[0-9]{1,2}$ ]] || JOBS=6
           versions="$(python3 -I lists/lists.py plan store "$JOBS")"; echo "versions=$versions" | tee -a "$GITHUB_OUTPUT"
   one:
     needs: plan
