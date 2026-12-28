@@ -2,6 +2,8 @@
 //!   tfblink-proof plant LISTS VERSION COUNT FOLDER...    one mistake at a time in real code: how many are found?
 //!   tfblink-proof variants LISTS VERSION COUNT FOLDER    the same mistakes as JSON lines {kind, file, text}, for the official check
 //!   tfblink-proof damage LISTS SECONDS FOLDER...         random damage in code, lists, .zip and questions: does it ever stop?
+//!   tfblink-proof patches LISTS SECONDS FACTS FOLDER... mixed and damaged code: is it still code after the patch, with every comment in it?
+//!   tfblink-proof columns LISTS FOLDER...            do we see the columns of `fmt` where code is formatted? The patch keeps them.
 //!   tfblink-proof speed LISTS VERSION FOLDER...          times of the parts
 //! Every folder is one project of its own.
 use std::{
@@ -24,6 +26,22 @@ fn walk(d: &Path, out: &mut Texts) {
             out.push((p.to_string_lossy().into_owned(), fs::read(&p).unwrap()));
         }
     }
+}
+/// Public projects are formatted almost everywhere, so nearly every group of lines has to look right to us.
+fn columns(folders: &[String]) {
+    let (mut all, mut good) = (0, 0);
+    for d in folders {
+        let mut l = Texts::new();
+        walk(Path::new(d), &mut l);
+        for (p, t) in l.iter().filter(|x| matches!(role(&x.0), Some(Role::Code { json: false, .. }))) {
+            let (n, g) = tfblink_core::patch::columns_of(t);
+            (all, good) = (all + n, good + g);
+            if n - g > 3 {
+                println!("  {} of {n} groups are not in columns: {p}", n - g);
+            }
+        }
+    }
+    println!("{good} of {all} groups of lines stand in the columns of fmt");
 }
 struct Random(u64);
 impl Random {
@@ -412,6 +430,106 @@ fn damage(lists: &[u8], seconds: u64, folders: &[String]) {
         std::process::exit(1);
     }
 }
+/// Lines of a resource in any order, with comments, holes and odd ends, and real files with old names, both damaged a little. After the
+/// patch the text must be as readable as before, no comment and no other line may be lost, and a second patch must find nothing more.
+fn patches(lists: &[u8], seconds: u64, facts: &str, folders: &[String]) {
+    let facts = fs::read(facts).unwrap();
+    let mut t = vec![];
+    folders.iter().for_each(|f| walk(Path::new(f), &mut t));
+    t.retain(|x| x.0.ends_with(".tf") && [&b"cpu_"[..], b"aws_region", b"version"].iter().any(|w| x.1.windows(w.len()).any(|y| y == *w)));
+    let parts = [
+        "  cpu_core_count       = 4",
+        "  cpu_threads_per_core = 1",
+        "  cpu_core_count=var.n # n",
+        "  cpu_threads_per_core = 2 // t",
+        "  ami = \"x\"",
+        "",
+        "",
+        "",
+        "  # note",
+        "  // other",
+        "  /* long\n  one */",
+        "  cpu_options {\n    amd_sev_snp = \"on\" # sev\n  }",
+        "  cpu_options { core_count = 2 }",
+        "  cpu_options {}",
+        "  user_data            = <<EOT\ncpu_core_count = 4 # text\nEOT",
+        "  tags = {\n    a   = 1 # a\n    bcd = 2 # b\n  }",
+        "  lifecycle {\n    ignore_changes = [ami]\n  }",
+        "  key_name = data.aws_region.r.name # r",
+        "  cpu_core_count = length(data.aws_region.r.name)",
+        "  tenancy              = \"default\" # t",
+        "\tcpu_core_count = 1",
+    ];
+    let mut g = Random(77);
+    let end = Instant::now() + Duration::from_secs(seconds);
+    let (mut n, mut changed, mut bad) = (0, 0, 0);
+    while Instant::now() < end && bad < 5 {
+        n += 1;
+        let mut d = if g.n(4) > 0 {
+            let l: Vec<&str> = (0..1 + g.n(9)).map(|_| parts[g.n(parts.len())]).collect();
+            format!("data \"aws_region\" \"r\" {{}}\nresource \"aws_instance\" \"a\" {{\n{}\n}}\n", l.join("\n")).into_bytes()
+        } else {
+            t[g.n(t.len())].1.clone()
+        };
+        if g.n(4) == 0 {
+            d = String::from_utf8_lossy(&d).replace('\n', "\r\n").into_bytes();
+        }
+        if g.n(4) == 0 {
+            let i = g.n(d.len());
+            d.splice(i..i, [&b"#"[..], b" ", b"\n", b"{", b"}", b"\"", b"\t", b"/*"].get(g.n(8)).unwrap().iter().copied());
+        }
+        let patch = |text: &[u8]| {
+            let mut s = Session::default();
+            s.set_lists(lists).unwrap();
+            s.add_facts(&facts).unwrap();
+            s.add_file("main.tf", text.to_vec());
+            let a = s.ask(r#"{"do":"patch","from":"5.100.0","to":"6.75.0","with_update":true}"#);
+            let j = tfblink_core::json::read(a.as_bytes()).unwrap();
+            let new = j.get("files").and_then(|f| f.items().first().map(|f| f.text_at("text").to_string()));
+            new.map_or(text.to_vec(), String::into_bytes)
+        };
+        let new = match catch_unwind(AssertUnwindSafe(|| patch(&d))) {
+            Ok(new) => new,
+            Err(_) => {
+                bad += 1;
+                println!("STOP\n{}", String::from_utf8_lossy(&d));
+                continue;
+            }
+        };
+        if new == d || std::str::from_utf8(&d).is_err() {
+            continue;
+        }
+        changed += 1;
+        let broken = |t: &[u8]| read_native(t, 0).1.map(|b| b.fault);
+        // Every line without its spaces, but for the lines that may change.
+        let lines = |t: &[u8]| {
+            let mut m: BTreeMap<String, i32> = BTreeMap::new();
+            for l in String::from_utf8_lossy(t).lines() {
+                let l: String = l.split_whitespace().collect();
+                if !l.is_empty() {
+                    *m.entry(l).or_default() += 1;
+                }
+            }
+            m
+        };
+        let (a, b) = (lines(&d), lines(&new));
+        let may = ["cpu_", "name", "version", "aws=", "core_count", "tags_all", "}", "role", "vpc", "bucket", "acl", "key"];
+        let lost: Vec<_> = a.iter().filter(|(l, n)| b.get(*l).copied().unwrap_or(0) < **n && !may.iter().any(|w| l.contains(w))).collect();
+        let notes = |m: &BTreeMap<String, i32>| m.iter().map(|(l, n)| (l.matches('#').count() + l.matches("//").count()) as i32 * n).sum::<i32>();
+        let ends = |t: &[u8]| t.windows(2).filter(|w| w[1] == b'\n' && w[0] != b'\r').count() == 0;
+        if broken(&d) != broken(&new) || !lost.is_empty() || notes(&a) != notes(&b) || ends(&d) != ends(&new) || patch(&new) != new {
+            bad += 1;
+            println!(
+                "BAD {:?} -> {:?}, lost {lost:?}\n--- before\n{}\n--- after\n{}",
+                broken(&d),
+                broken(&new),
+                String::from_utf8_lossy(&d),
+                String::from_utf8_lossy(&new)
+            );
+        }
+    }
+    println!("{n} texts, {changed} of them changed by the patch, {bad} bad");
+}
 /// A .zip with one file, not packed.
 fn zip(path: &str, text: &[u8]) -> Vec<u8> {
     let name = path.trim_start_matches('/').as_bytes();
@@ -504,7 +622,9 @@ fn main() {
     match a[0].as_str() {
         "plant" => plant(&Lists::open(&bytes).unwrap(), Version::read(&a[2]).unwrap(), a[3].parse().unwrap(), &a[4..]),
         "variants" => variants(&Lists::open(&bytes).unwrap(), Version::read(&a[2]).unwrap(), a[3].parse().unwrap(), &a[4..]),
+        "patches" => patches(&bytes, a[2].parse().unwrap(), &a[3], &a[4..]),
         "damage" => damage(&bytes, a[2].parse().unwrap(), &a[3..]),
+        "columns" => columns(&a[2..]),
         "speed" => speed(&bytes, Version::read(&a[2]).unwrap(), &a[3..]),
         x => panic!("{x} is not known"),
     }

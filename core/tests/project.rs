@@ -129,6 +129,9 @@ fn other_tools() {
         let j = ask(&mut session(&[code, (t, "{{ x }}")]), CHECK);
         assert!(places(&j, "breaks").is_empty() && j.get("not_checked").unwrap().items().iter().any(|n| n.text_at("code") == "skip_template"), "{t}");
     }
+    // The same with paths from the start of the disk, as the command gets them.
+    let j = ask(&mut session(&[(&format!("/w/{}", code.0), code.1), ("/w/live/terraform/providers.jinja", "{{ x }}")]), CHECK);
+    assert!(places(&j, "breaks").is_empty(), "{:?}", places(&j, "breaks"));
     assert_eq!(all(&[code, ("live/user_data.sh.tmpl", "x"), ("live/hello.tftpl", "x")]).len(), 2);
     let j = ask(&mut session(&[("t/main.tf", "resource \"aws_net\" \"{{ name }}\" {\n  size = {{ size }}\n}")]), CHECK);
     assert_eq!((places(&j, "breaks").len(), places(&j, "look").len()), (0, 1));
