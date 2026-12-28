@@ -102,7 +102,7 @@ impl Room<'_> {
     pub fn patch(&self, given: Option<Version>, to: Version, with_update: bool) -> Patch {
         let a = self.upgrade(given, to);
         let mut work: Vec<(Finding, Option<Vec<Edit>>)> =
-            a.findings.iter().filter(|f| f.level != Level::Look).map(|f| (f.clone(), edits(self, f, to))).collect();
+            a.findings.iter().filter(|f| f.level != Level::Look || gone(f) && edits(self, f, to).is_some()).map(|f| (f.clone(), edits(self, f, to))).collect();
         let mut wanted: Vec<usize> = (0..work.len()).filter(|i| work[*i].1.is_some()).collect();
         let was = keys(&a, true);
         // Second check: first with all changes, and when that finds something new, one after the other.
@@ -217,6 +217,10 @@ impl Room<'_> {
         now.iter().all(|(k, n)| was.get(k).is_some_and(|w| n <= w)) && now.values().sum::<usize>() < was.values().sum()
     }
 }
+/// A name that is gone at a place that perhaps nobody ever calculates (`aws_x.y[*].name`): no break, but it can be changed all the same.
+fn gone(f: &Finding) -> bool {
+    f.level == Level::Look && f.about.is_some() && matches!(f.what.code, "no_argument" | "no_block" | "no_attribute")
+}
 /// What is wrong (and with `old`: what is old) in each file, without the lines, because they can move.
 fn keys(a: &Answer, old: bool) -> BTreeMap<(String, String), usize> {
     let mut l = BTreeMap::new();
@@ -224,7 +228,7 @@ fn keys(a: &Answer, old: bool) -> BTreeMap<(String, String), usize> {
         .findings
         .iter()
         .chain(&a.before)
-        .filter(|f| f.level == Level::Breaks || old && matches!(f.level, Level::Old | Level::Rule) || f.what.code == "ignored_key")
+        .filter(|f| f.level == Level::Breaks || old && matches!(f.level, Level::Old | Level::Rule) || f.what.code == "ignored_key" || gone(f))
     {
         *l.entry((f.span.file.to_string(), format!("{} {:?}", f.what.code, f.what.args))).or_insert(0) += 1;
     }

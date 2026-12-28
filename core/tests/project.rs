@@ -195,7 +195,7 @@ fn values_that_travel() {
     // The loop may have no members, so a name that is gone is worth a look and no break.
     let code = "resource \"aws_gate\" \"g\" {\n  count = 0\n  must = \"x\"\n  rule { port = 1 }\n}\noutput \"o\" { value = [for g in aws_gate.g : g.old_name] }\noutput \"p\" { value = aws_gate.g[*].old_name }";
     let j = ask(&mut session(&[("main.tf", code)]), r#"{"do":"check","version":"3.0.0"}"#);
-    assert_eq!((places(&j, "look").len(), places(&j, "breaks").len()), (1, 1));
+    assert_eq!((places(&j, "look").len(), places(&j, "breaks").len()), (2, 0));
     // Modules that call each other in a circle, and outputs that need each other.
     let round = |to: &str| format!("module \"m\" {{ source = \"../{to}\" }}\noutput \"o\" {{ value = module.m.o }}\nlocals {{ x = module.m.o.y.z }}");
     let j = ask(&mut session(&[("a/m.tf", &round("b")), ("b/m.tf", &round("a"))]), CHECK);

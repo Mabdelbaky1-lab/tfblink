@@ -15,7 +15,7 @@ For people who change the code. How the numbers were found: **(M)** measured on 
 
 1. **Only what cannot be right is called "breaks".** Whatever is not known has the type `Any`, and nothing is said about it.
 2. **Four levels.** `breaks`: it cannot work with this version. `rule`: the version rule in the code forbids the step. `old`: deprecated. `look`: a person has to decide. Only `breaks` changes the exit code.
-3. **Wrong references that sleep are `look`.** OpenTofu reads the content of a `dynamic` block only when the block is really made. A wrong reference there can live for years. The same for members of a loop.
+3. **Wrong references that sleep are `look`.** OpenTofu reads the content of a `dynamic` block only when the block is really made. A wrong reference there can live for years. The same for members of a loop. So do names behind `[*]`, behind a calculated key, and outputs of a module with `count` or `for_each`: OpenTofu looks them up only while calculating (HCL, `SplatExpr`, `ConditionalExpr`), and `tofu validate` calls such code valid. They are `breaks` only where they are surely calculated: a fixed `count = 2` for `[*]`, and outside of loops, conditions and blocks that may have no copies.
 4. **`try` and `can` are respected.** Inside them a missing part of an object may be intended. A missing attribute of a resource is still wrong, because OpenTofu checks it before it calculates (R, `evaluate_valid.go`).
 5. **Extra names inside `{ }` are `look`, not `breaks`:** OpenTofu throws them away without a message (R, go-cty, `conversion_object.go`).
 6. **A file that cannot be read silences "missing"** in its folder. So does a `terragrunt.hcl` with `generate`, and a pasted piece of code.
@@ -167,7 +167,7 @@ Three states for each type and version, because this is where false alarms would
 | Test | Result |
 |---|---|
 | 50 public projects, each with its own version, 925 files, 148,293 lines | 0 breaks; 114,532 of 129,223 names checked (88 %) |
-| planted mistakes, 12 kinds, 3,508 | 95.5 % as `breaks`, 98.8 % together with `look` |
+| planted mistakes, 12 kinds, 3,508 | 89.8 % as `breaks`, 98.8 % together with `look` (outputs of modules that may have no copies are `look`) |
 | random damage in code, JSON, lists, .zip, questions | 0 stops in more than 100,000 cases |
 | the same questions to program and module, 925 files | the same answers, letter by letter |
 
