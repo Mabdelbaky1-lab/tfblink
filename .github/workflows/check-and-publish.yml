@@ -9,11 +9,12 @@ on:
   workflow_dispatch:
     inputs:
       part: { description: "linux: everything on Linux. systems: only the program, on Windows and macOS", type: choice, options: [linux, systems], default: linux }
+      lists_from: { description: "number of a run of truth whose complete lists take the place of data/lists.bin.gz, empty: as they are in Git", default: "" }
 #  push: { branches: [main] }
 #  pull_request:
 #  schedule: [{ cron: "41 4 * * 1" }]   # Mondays: browsers and GitHub change too
 
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: "${{ github.event_name == 'pull_request' }}" }
 defaults: { run: { shell: bash } }
 env:
@@ -33,6 +34,9 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 26 }
+      - if: inputs.lists_from
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: lists, path: data, run-id: "${{ inputs.lists_from }}", github-token: "${{ github.token }}" }
       - run: tools/step.sh words 2 ./check.sh words
       - run: tools/step.sh rust 5 bash -c 'rustup toolchain install "$RUST" --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown && rustup default "$RUST"'
       - run: tools/step.sh engine 10 ./check.sh engine
@@ -40,7 +44,7 @@ jobs:
       - run: tools/step.sh module-page 8 ./check.sh module page action
       # From here on without the trial parts: this is what others will get.
       - run: tools/step.sh release-build 5 ./build.sh --release
-      - run: ls -lR dist | head -60; cat target/web/kind
+      - run: ls -lR dist | head -60; cat target/web/kind; sha256sum data/lists.bin.gz; dist/"$(head -1 NAME)" versions | head -5
       - run: tools/step.sh ready 2 ./check.sh ready
         env: { GATE: open } # what is still missing stops the publication below, not the work on the project
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
