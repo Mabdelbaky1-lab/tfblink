@@ -1,0 +1,9 @@
+{
+  "name": "tfblink-browsers",
+  "description": "Only for the checks on GitHub: the browsers that a developer does not have at hand. Nobody needs this to build or to use the tool.",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}
