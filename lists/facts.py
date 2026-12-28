@@ -81,7 +81,7 @@ def walk(one, n, path, out):
 
 
 # what broke in each step: gone (types and names that could be written) and newly needed at the top
-print("names without a record (information, no fault):"); n = 0
+print("names without a record (information, no fault):"); n = 0; broke = {}  # version -> types whose code can break with this step, small steps too
 last = store.one(versions[0]); last.things = {k: dict(x) for k, x in last.things.items()}
 for v, step in store.steps[1:]:
     one = last  # only what the step changes is looked at
@@ -91,13 +91,18 @@ for v, step in store.steps[1:]:
         key = p[1] + "." + p[2]; here = last.things.setdefault(p[1], {}); was = here.pop(p[2], None)
         if p[0] == "+": here[p[2]] = int(p[3])
         if p[0] == "-":
+            broke.setdefault(v, set()).add(key)
             if not known(key, ""): print("  %-8s gone      %s" % (v, key)); n += 1
         elif was is not None:
             x, y = walk(last, was, "", {}), walk(one, int(p[3]), "", {})
             for q in x:
-                if q not in y and not any(q.startswith(r + ".") for r in x if r not in y) and not only_read(x[q]) and not known(key, q): print("  %-8s gone      %s.%s" % (v, key, q)); n += 1
+                if q in y or any(q.startswith(r + ".") for r in x if r not in y) or only_read(x[q]) or q.startswith("timeouts"): continue
+                broke.setdefault(v, set()).add(key)
+                if not known(key, q): print("  %-8s gone      %s.%s" % (v, key, q)); n += 1
             for q in y:
-                if "r" in y[q][:1] and "block" not in y[q] and q in x and "r" not in x[q][:1] and not known(key, q): print("  %-8s needed    %s.%s" % (v, key, q)); n += 1
+                if "r" not in y[q][:1] or "block" in y[q] or q not in x or "r" in x[q][:1]: continue
+                broke.setdefault(v, set()).add(key)
+                if not known(key, q): print("  %-8s needed    %s.%s" % (v, key, q)); n += 1
 one = store.one(versions[-1]); total = 0
 for kind in ("resource", "data", "ephemeral"):
     for name, b in sorted(one.things.get(kind, {}).items()):
@@ -106,6 +111,8 @@ for kind in ("resource", "data", "ephemeral"):
             if old(f):
                 total += 1
                 if not known(kind + "." + name, q): print("  old       %s.%s.%s  %s" % (kind, name, q, f)); n += 1
+small = {v: k for v, k in broke.items() if not v.endswith(".0.0") and v != "5.3.0"}  # 5.3.0 is the first one after 4.67.0 in the public lists
+print("steps inside 5.x and 6.x in which a name went away or became needed: %d of %d, %d types: %s" % (len(small), len([v for v in versions if not v.endswith(".0.0")]) - 2, len(set().union(*small.values())) if small else 0, " ".join("%s(%d)" % (v, len(k)) for v, k in small.items())))
 print("%d names are old in %s; %d names or steps have no record" % (total, versions[-1], n))
 print("".join("FAULT %s\n" % f for f in faults) + "%d records asked, %d cannot be asked in these lists, %d faults" % (asked, left, len(faults)))
 print("RESULT " + ("bad: %d records contradict the lists" % len(faults) if faults else "ok %d records" % asked)); sys.exit(1 if faults else 0)
