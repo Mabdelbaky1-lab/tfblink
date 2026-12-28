@@ -70,16 +70,26 @@ const Answer = (() => {
       files: files.paths, changes: all, general: en.general.map((g, i) => ({ say: { en: g.text, ar: ar.general[i].text }, since: g.since, link: g.read_more })), skip, patch: { does: patch?.changed || 0, now: patch?.changed_now || 0, of: n.breaks + n.old, text: patch?.diff || '', today: today?.diff || '' } }
   }
 
+  // Only the places that a message speaks of, with file, line and code as they stand in the message.
+  function about({ en, ar, patch }, fits, origin) {
+    const lines = newLines(patch.diff || ''), pick = (list, level) => { const l = en[list].map((p, i) => [p, ar[list][i]]).filter(([p]) => (!level || p.level === level) && p.name && fits(p.line, p.name)); return [l.map(x => x[0]), l.map(x => x[1])] }
+    const all = [...changes(...pick('places', 'breaks'), lines, 'break'), ...changes(...pick('wrong_before'), lines, 'break'), ...changes(...pick('places', 'old'), lines, 'old'), ...changes(...pick('places', 'look'), new Map(), 'look')]
+    for (const c of all) { c.quiet = true; for (const p of c.places) { const e = origin(p.line), own = e.code.trim(), i = own.indexOf(e.name); if (!own || p.before.join('').trim() !== own) { p.before = !e.name ? [own, '', ''] : i < 0 ? ['', e.name, ''] : [own.slice(0, i), e.name, own.slice(i + e.name.length)]; if (p.after?.length && c.to) p.after = [['', c.to, '']] } p.file = e.file; p.line = e.line; if (!e.file && e.label === 'x') p.address = '' } }
+    return all
+  }
+  const near = a => a.error?.text.match(/Did you mean (\S+)\?/)?.[1]
+
   // The life of one type: for each name inside the versions in which it is there. Only versions whose content the lists know.
-  function life(en, ar) {
+  function life(en, ar, records = []) {
     const whole = en.versions.filter(v => v.known === 'whole').map(v => v.version), gaps = en.versions.filter(v => v.known === 'name' || v.known === 'unsure').map(v => v.version), last = en.versions[en.versions.length - 1]
     const by = new Map(); en.events.forEach((e, i) => { if (!e.path) return; if (!by.has(e.path)) by.set(e.path, []); by.get(e.path).push({ ...e, say: { en: e.text, ar: ar.events[i].text } }) })
     let shown = whole; if (whole.length > 9) { const hit = new Set(en.events.map(e => e.version)); shown = whole.filter((v, i) => hit.has(v) || !i || i === whole.length - 1) }
     const changed = [...by].map(([name, l]) => { const came = l[0].what.startsWith('came'), e = l[l.length - 1], gone = e.what === 'gone'; return { name, start: came ? shown.indexOf(l[0].version) : -1, end: gone ? shown.indexOf(e.version) : -1, group: gone ? 'break' : l.some(x => x.what === 'old') && !l.some(x => x.what === 'not_old') ? 'old' : 'pass', say: e.say, fresh: came && l.length === 1, version: e.version } })
-    const rank = { break: 0, old: 1, pass: 2 }; changed.sort((a, b) => rank[a.group] - rank[b.group] || (a.name < b.name ? -1 : 1))
+    const rank = { break: 0, old: 1, pass: 2 }; changed.sort((a, b) => rank[a.group] - rank[b.group] || less(b.version, a.version) || (a.name < b.name ? -1 : 1)) // the newest change first
     const whole_ = en.events.filter(e => !e.path && /^(came|gone|old|not_old)/.test(e.what)).map(e => ({ version: e.version, say: { en: e.text, ar: ar.events[en.events.indexOf(e)].text } }))
-    return { view: 'life', name: (en.in === 'resource' ? '' : en.in + '.') + en.name, versions: shown, changed, itself: whole_, steady: Math.max(0, en.names - changed.filter(c => c.group !== 'break').length), gaps, here: last.known !== 'no' }
+    const notes = changed.filter(c => c.group !== 'pass').map(c => [c.name, records.find(r => r.in === en.in && r.type === en.name && r.path === c.name)]).filter(x => x[1]).map(([name, r]) => ({ name, say: { en: r.text, ar: r.text_ar } }))
+    return { view: 'life', notes, name: (en.in === 'resource' ? '' : en.in + '.') + en.name, versions: shown, changed, itself: whole_, steady: Math.max(0, en.names - changed.filter(c => c.group !== 'break').length), gaps, here: last.known !== 'no' }
   }
-  return { result, life, newLines, less }
+  return { result, life, about, near, newLines, less }
 })()
 if (typeof module !== 'undefined') module.exports = Answer

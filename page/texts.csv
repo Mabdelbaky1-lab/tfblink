@@ -1,30 +1,30 @@
 key,en,ar,where it stands
 app.name,tfblink,رمشة,everywhere the name stands; the only place of the name
-app.title,{name}: which lines of your Terraform break in AWS provider 6?,{name}: أيّ أسطر Terraform لديك ستتعطّل مع الإصدار 6 من مزوّد AWS؟,"browser tab, search results"
+app.title,{name}: which lines of your Terraform break in AWS provider 6?,{name}: أيّ أسطر Terraform في مشروعك ستتعطّل مع الإصدار 6 من مزوّد AWS؟,"browser tab, search results"
 app.about,"See what breaks before you update the AWS provider, and what to write instead. Runs in your browser. No Terraform, no plug-in, no install.",اعرف ما سيتعطّل قبل أن تحدّث مزوّد AWS، وما الذي تكتبه بدلًا منه. يعمل داخل متصفحك، بلا Terraform وبلا إضافة وبلا تثبيت.,description for search engines and link previews
 nav.skip,Go to the result,انتقل إلى النتيجة,first stop of the Tab key
-nav.history,One resource,مورد واحد,top bar
+nav.history,One resource,ما تغيّر في مورد,top bar
 nav.setup,Use it on GitHub,استخدمه على GitHub,top bar
 nav.lang,العربية,English,"top bar; the other language, always written in that language"
 nav.dark,Dark,داكن,"top bar, while the page is light"
 nav.light,Light,فاتح,"top bar, while the page is dark"
 nav.source,Source code,الكود المصدري,top bar
-ask.h1,Which lines of your Terraform break in AWS provider 6?,أيّ أسطر Terraform لديك ستتعطّل مع الإصدار 6 من مزوّد AWS؟,"headline, before a project is loaded"
-ask.sub,"See them before you update, with what to write instead. For OpenTofu too, and between any two of the {count} versions in our lists, from {oldest} to {newest}.",اعرفها قبل التحديث، ومعها ما تكتبه بدلًا منها. يصلح لـ OpenTofu أيضًا، وبين أي إصدارين من الإصدارات الموجودة في قوائمنا ({count})، من {oldest} إلى {newest}.,under the headline
-drop.h,Drop your project folder here,أفلِت مجلد مشروعك هنا,the dark box
-drop.h.touch,Choose your project,اختر مشروعك,"the dark box on a phone, where nothing can be dropped"
+ask.h1,Which lines of your Terraform break in AWS provider 6?,أيّ أسطر Terraform في مشروعك ستتعطّل مع الإصدار 6 من مزوّد AWS؟,"headline, before a project is loaded"
+ask.sub,"See them before you update, with what to write instead. For OpenTofu too, and between any two of the {count} versions in our lists, from {oldest} to {newest}.",اعرفها قبل التحديث، ومعها ما تكتبه بدلًا منها. يدعم OpenTofu أيضًا، ويقارن بين أي إصدارين في قوائمنا (عددها {count})، من {oldest} إلى {newest}.,under the headline
+drop.h,Drop your project folder here,اسحب مجلد مشروعك إلى هنا,the dark box
+drop.h.touch,Or choose your project on this device,أو اختر مشروعك من جهازك,"the dark box on a phone, where nothing can be dropped; below the field"
 drop.button,Choose a folder,اختر مجلدًا,the dark box
 drop.zip,or a .zip file,أو ملف ‎.zip,"the dark box, beside the button"
 drop.zip.touch,Choose a .zip file,اختر ملف ‎.zip,"the dark box, only where a browser cannot choose folders"
 drop.promise,Read in this browser. Nothing is uploaded.,يُقرأ داخل هذا المتصفح، ولا يُرفع منه شيء.,"the dark box, under the folder button. True only for a folder or a .zip"
-drop.over,Let go to check this folder,أفلِته ليبدأ الفحص,whole page while something is held above it
-link.label,Or paste the link of a public project,أو الصق رابط مشروع عام,"the dark box, above the field"
+drop.over,Let go to check this folder,أفلِته هنا ليبدأ الفحص,whole page while something is held above it
+link.label,"Or paste a link, a piece of code, or an error message",أو الصق رابطًا، أو جزءًا من الكود، أو رسالة خطأ,"the dark box, above the one field for everything that can be pasted"
 link.hint,github.com/owner/project,github.com/owner/project,inside the empty field
 link.go,Check,افحص,"the dark box, beside the field"
-link.promise,Loaded straight from GitHub into your browser. We do not see it.,يحمّل متصفحك ملفات الكود من GitHub مباشرة، ولا تمرّ بنا.,"the dark box, under the field"
-sample.line,"An invented project, so you can see a result",مشروع مُختلَق لترى شكل النتيجة,above the finished result at the start
-res.of,Result for {project},نتيجة {project},above the answer for a real project
-res.again,Check another project,افحص مشروعًا آخر,top of a result
+link.promise,Code and messages are read in this browser and not uploaded. A link is loaded straight from GitHub; we do not see it.,الكود والرسائل تُقرأ داخل هذا المتصفح ولا تُرفع. أما الرابط فيحمّله متصفحك من GitHub مباشرة، ولا نراه.,"the dark box, under the field"
+sample.line,"An invented project, so you can see a result",مشروع وهمي، لترى شكل النتيجة,above the finished result at the start
+res.of,Result for {project},نتيجة فحص {project},above the answer for a real project
+res.again,Check something else,افحص شيئًا آخر,top of a result
 ans.break.one,{n} place breaks in {to},موضع واحد سيتعطّل في {to},the answer
 ans.break.two,,موضعان سيتعطّلان في {to},the answer
 ans.break.few,,{n} مواضع ستتعطّل في {to},the answer
@@ -34,30 +34,30 @@ ans.none,Nothing we could check breaks in {to},لا شيء مما أمكن فح�
 ans.nothing,Nothing could be checked,لم يمكن فحص أي شيء,the answer when no name was checked
 ans.guide.link,Official guide to version {n},الدليل الرسمي للإصدار {n},"link after ans.names, one for each main version that is crossed"
 ans.upto,Up to {version} you can update without changing a line that we can check.,يمكنك التحديث حتى {version} دون تغيير أي سطر أمكن فحصه.,"under the answer, only when that version is newer than yours"
-ver.from,Your version,إصدارك,above the left half; label of the choice
+ver.from,Your version,إصدارك الحالي,above the left half; label of the choice
 ver.to,New version,الإصدار الجديد,above the right half; label of the choice
 ver.newest,newest in our lists,الأحدث في قوائمنا,beside the new version
 ver.many,{n} folders use other versions,{n} من المجلدات تستخدم إصدارات أخرى,"beside your version, when folders have different lock files"
-g.break,Breaks,يتعطّل,heading of a group
-g.break.sub,{to} stops with an error here.,سيتوقف {to} هنا برسالة خطأ.,under the heading
+g.break,Breaks,سيتعطّل,heading of a group
+g.break.sub,{to} stops with an error here.,سيتوقف الإصدار {to} هنا برسالة خطأ.,under the heading
 g.old,Old,قديم,heading of a group
 g.old.sub,"Still works in {to}, but the provider calls it deprecated.",ما زال يعمل في {to}، لكن المزوّد يعدّه مهجورًا (deprecated).,under the heading
 g.look,Look here yourself,راجعه بنفسك,heading of a group
-g.look.sub,No list can decide this for you.,لا تستطيع أي قائمة أن تحسم هذا عنك.,under the heading
+g.look.sub,No list can decide this for you.,لا يمكن لأي قائمة أن تحسم هذا نيابةً عنك.,under the heading
 g.skip,Not checked,لم يُفحص,heading of a group
-g.skip.sub,"We do not guess. Here is what was left out, and why.",نحن لا نخمّن. هذا ما بقي خارج الفحص، والسبب.,under the heading
+g.skip.sub,"We do not guess. Here is what was left out, and why.",لا نخمّن. هذا ما بقي خارج الفحص، وسبب ذلك.,under the heading
 fold.h,Folder by folder,كل مجلد على حدة,"heading of the table, only for projects with several starting folders"
-fold.sub,In {n} of {all} folders we found nothing that breaks.,في {n} من {all} من المجلدات لم نجد ما يتعطّل.,under the heading
+fold.sub,In {n} of {all} folders we found nothing that breaks.,المجلدات التي لم نجد فيها ما سيتعطّل: {n} من {all}.,under the heading
 fold.name,Folder,المجلد,first column of the table
 fold.more,Show {n} more folders,اعرض المجلدات الباقية ({n}),button under the table
-row.break,breaks,يتعطّل,"picture and screen reader, beside a file"
+row.break,breaks,سيتعطّل,"picture and screen reader, beside a file"
 row.old,old,قديم,"picture and screen reader, beside a file"
 row.look,look yourself,راجعه بنفسك,"picture and screen reader, beside a file"
 row.skip,not fully checked,لم يُفحص كاملًا,"picture and screen reader, beside a file"
 row.pass,nothing found,لم يُعثر على شيء,"screen reader, beside a file without a finding"
 row.gone,{name} is gone,لم يعد {name} موجودًا,"picture, when there is no new name"
-row.more,and {n} more,مع {n} أخرى,"picture, when a file has several findings"
-pic.label,Each line is one file on its way to {to}. A line that hangs down breaks.,كل خط ملف في طريقه إلى {to}. والخط المتدلّي ينقطع هنا.,caption under the picture and name for screen readers
+row.more,and {n} more,و{n} غير ذلك,"picture, when a file has several findings"
+pic.label,Each line is one file on its way to {to}. A line that hangs down breaks.,كل خط يمثّل ملفًا في طريقه إلى {to}، والخط المتدلّي يعني أن في الملف ما سيتعطّل.,caption under the picture and name for screen readers
 pic.rest,{n} files without a finding,{n} من الملفات بلا ملاحظات,"picture, bundle of lines"
 pic.folders,"Folders instead of files, because there are {n} files.",مجلدات بدلًا من الملفات، لأن عددها {n}.,under the picture of a large project
 pic.fewer,{n} more folders with findings,{n} من المجلدات الأخرى فيها ملاحظات,last line of the picture of a large project
@@ -77,10 +77,10 @@ chg.old,{old} is deprecated,{old} مهجور (deprecated),heading of a change wi
 chg.oldtype,is deprecated as a whole,مهجور بالكامل (deprecated),heading of a change; the name of the type stands before it
 chg.type,{old} is gone as a whole,حُذف {old} بالكامل,heading of a change
 note.gone.do,There is no new name. Take this out.,لا يوجد اسم جديد. احذف هذا الجزء.,right half when a name is gone without a new one
-act.patch,Download the patch,نزّل ملف التعديلات,button above the picture
+act.patch,Download the patch,نزّل ملف التعديلات (patch),button above the picture
 act.patch.sub,repairs {n} of {all},يصلح {n} من أصل {all},inside the button
 act.today,Only what works before the update,ما يعمل قبل التحديث أيضًا,"second button for the patch, only when some changes need the update"
-act.patch.late,{n} of the {all} changes in the patch work only together with the update to {to}. With {from} they break.,من {all} تعديلات في الملف، {n} لا تعمل إلا مع التحديث إلى {to}، وتتعطّل مع {from}.,beside the buttons for the patch
+act.patch.late,{n} of the {all} changes in the patch work only together with the update to {to}. With {from} they break.,التعديلات التي لا تعمل إلا مع التحديث إلى {to}: {n} من {all}. قبل التحديث ستتعطّل مع {from}.,beside the buttons for the patch
 act.patch.early,"Everything in the patch already works with {from}, so it can go in before the update.",كل ما في الملف يعمل مع {from} أيضًا، فيمكنك تطبيقه قبل التحديث.,beside the button for the patch
 act.patch.none,No patch: every change here needs your decision.,لا ملف تعديلات: كل ما هنا يحتاج إلى قرار منك.,instead of the button
 act.report,Copy the report,انسخ التقرير,button; for a pull request
@@ -91,7 +91,7 @@ card.h,A picture to share,صورة للمشاركة,window
 card.names,Show the names of my project and files,أظهر اسم المشروع وأسماء الملفات,window; switched off at the start
 card.save,Save as PNG,احفظ بصيغة PNG,window
 card.close,Close,إغلاق,window
-card.mine,My Terraform,كود Terraform لديّ,"picture, instead of the project name"
+card.mine,My Terraform,كود Terraform الخاص بي,"picture, instead of the project name"
 card.from,AWS provider {from} to {to},مزوّد AWS من {from} إلى {to},picture
 card.at,AWS provider {to},مزوّد AWS ‏{to},"picture and report, when the project has the new version already"
 card.found.one,"{n} place that breaks, found before the update",موضع واحد سيتعطّل، عُرف قبل التحديث,picture
@@ -101,8 +101,8 @@ card.found.many,,{n} موضعًا سيتعطّل، عُرفت قبل التحد�
 card.found.other,"{n} places that break, found before the update",{n} موضع سيتعطّل، عُرفت قبل التحديث,picture
 card.clean,Nothing we could check breaks,لا شيء مما فُحص سيتعطّل,picture
 card.checked,"{names} names checked, {skip} things not checked",الأسماء المفحوصة: {names}، وما لم يُفحص: {skip},"picture, always there"
-hist.h,What happened to one resource,ماذا حدث لمورد واحد,heading of the part
-hist.sub,Each line is one name inside it. It ends where the provider dropped it.,كل خط اسم بداخله، وينتهي حيث حذفه المزوّد.,under the heading
+hist.h,What happened to one resource,ما الذي تغيّر في مورد معيّن؟,heading of the part
+hist.sub,Each line is one name inside it. It ends where the provider dropped it.,كل خط يمثّل اسمًا داخل المورد، وينتهي حيث حذفه المزوّد.,under the heading
 hist.label,Resource or data source,المورد أو مصدر البيانات,label of the field
 hist.go,Show,اعرض,button
 hist.steady,{n} other names did not change.,الأسماء الأخرى التي لم تتغيّر: {n}.,under the picture
@@ -111,8 +111,8 @@ hist.near,Did you mean {name}?,هل تقصد {name}؟,after hist.none
 setup.h,Check every change by itself,افحص كل تعديل تلقائيًا,heading of the part
 setup.ci.h,In GitHub Actions,في GitHub Actions,heading
 setup.ci.p,"Put this file into your project. The marks stand beside the lines of a pull request, the report in the summary of the run. Only lines that break stop the run.",ضع هذا الملف في مشروعك. تظهر العلامات بجانب الأسطر في طلب الدمج، والتقرير في ملخص التشغيل. ولا يوقف التشغيل إلا ما يتعطّل.,under the heading
-setup.agent.h,In front of an AI agent,أمام وكيل الذكاء الاصطناعي,heading
-setup.agent.p,"Agents invent names. Put these lines into the instructions of your agent, and it checks itself before it answers. A name that no list has is never called fine.",الوكلاء يخترعون أسماء. ضع هذه الأسطر في تعليمات وكيلك ليفحص عمله قبل أن يجيب. والاسم الذي لا تعرفه أي قائمة لا يُقال عنه أبدًا إنه سليم.,under the heading
+setup.agent.h,In front of an AI agent,مع وكيل الذكاء الاصطناعي,heading
+setup.agent.p,"Agents invent names. Put these lines into the instructions of your agent, and it checks itself before it answers. A name that no list has is never called fine.",قد يخترع الوكيل أسماء لا وجود لها. ضع هذه الأسطر في تعليماته ليفحص عمله قبل أن يجيب. والاسم الذي لا يوجد في أي قائمة لا نقول عنه أبدًا إنه سليم.,under the heading
 setup.cli.h,On your computer,على جهازك,heading
 setup.cli.p,One small program with the lists inside. Works without internet.,برنامج صغير واحد والقوائم بداخله، ويعمل بلا إنترنت.,under the heading
 setup.copy,Copy,انسخ,button beside a piece of code
@@ -120,62 +120,62 @@ busy.read,Reading the folder: {n} files,قراءة المجلد، عدد الم�
 busy.load,Loading from GitHub: {n} of {all} files,التحميل من GitHub: {n} من {all},while a link is loaded
 busy.stop,Stop,أوقف,button while a link is loaded
 err.none.h,No Terraform in this folder,لا يوجد كود Terraform في هذا المجلد,message
-err.none.p,"We looked at {n} files and found none that ends in .tf, .tofu or .tf.json. Drop the folder that holds them, or one above it.",نظرنا في الملفات ({n}) فلم نجد أي ملف ‎.tf أو ‎.tf.json أو ‎.tofu بينها. أفلِت المجلد الذي يحويها أو مجلدًا أعلى منه.,message
+err.none.p,"We looked at {n} files and found none that ends in .tf, .tofu or .tf.json. Drop the folder that holds them, or one above it.",لم نجد بين الملفات ({n}) أي ملف ‎.tf أو ‎.tf.json أو ‎.tofu. اسحب المجلد الذي يحويها أو المجلد الأعلى منه.,message
 err.unread.h,None of the files with code could be read,تعذّرت قراءة كل ملفات الكود,"message; too large, closed, or a link that leads nowhere"
 err.unread.p,"They are too large (more than 4 MB), or this browser may not open them: {list}.",إما أنها كبيرة جدًا (أكثر من 4 ميغابايت) أو لا يُسمح لهذا المتصفح بفتحها: {list}.,message
 err.link.h,GitHub shows nothing at this address,لا يعرض GitHub شيئًا في هذا العنوان,message; GitHub answers the same for a wrong and for a private address
-err.link.p,"Either there is a typing mistake in it, or the project is private. For a private project, drop the folder instead: it stays in this browser.",إما أن في العنوان خطأ كتابيًا أو أن المشروع خاص. للمشروع الخاص أفلِت المجلد بدلًا من ذلك، وسيبقى داخل هذا المتصفح.,message
+err.link.p,"Either there is a typing mistake in it, or the project is private. For a private project, drop the folder instead: it stays in this browser.",إما أن في العنوان خطأ في الكتابة أو أن المشروع خاص. إن كان خاصًا فاسحب مجلده إلى هنا، وسيبقى داخل هذا المتصفح.,message
 err.site.h,This is not a GitHub link,هذا ليس رابط GitHub,message
-err.site.p,"Only public projects on github.com can be loaded by link. For all others, drop the folder.",لا يمكن بالرابط إلا تحميل المشاريع العامة على github.com. لغيرها أفلِت المجلد.,message
-err.limit.h,GitHub lets you load again at {time},يتيح لك GitHub التحميل مجددًا عند {time},message
-err.limit.p,"GitHub allows visitors only a few requests an hour, and yours are used up. Dropping a folder still works now.",يسمح GitHub للزائر بعدد قليل من الطلبات في الساعة، وقد استُهلكت. أما إفلات مجلد فيعمل الآن.,message
+err.site.p,"Only public projects on github.com can be loaded by link. For all others, drop the folder.",لا يمكن بالرابط إلا تحميل المشاريع العامة على github.com. لغيرها اسحب المجلد إلى هنا.,message
+err.limit.h,GitHub lets you load again at {time},يمكنك التحميل من GitHub مجددًا عند الساعة {time},message
+err.limit.p,"GitHub allows visitors only a few requests an hour, and yours are used up. Dropping a folder still works now.",يسمح GitHub للزائر بعدد محدود من الطلبات في الساعة، وقد استنفدته. أما فحص مجلد من جهازك فيعمل الآن.,message
 err.offline.h,No connection to GitHub,لا اتصال بـ GitHub,message
-err.offline.p,"A link needs the internet. This page is already loaded, so dropping a folder works without it.",الرابط يحتاج إلى الإنترنت. أما هذه الصفحة فمحمّلة، لذلك يعمل إفلات مجلد من دونه.,message
+err.offline.p,"A link needs the internet. This page is already loaded, so dropping a folder works without it.",الرابط يحتاج إلى الإنترنت. أما هذه الصفحة فقد حُمّلت، لذلك يمكنك فحص مجلد من جهازك بلا اتصال.,message
 err.big.h,This project is too large for a link,هذا المشروع أكبر من أن يُحمّل برابط,message
-err.big.p,It has {n} code files; a link loads up to {max}. Drop the folder instead.,فيه {n} من ملفات الكود، والرابط يحمّل {max} على الأكثر. أفلِت المجلد بدلًا من ذلك.,message
+err.big.p,It has {n} code files; a link loads up to {max}. Drop the folder instead.,فيه {n} من ملفات الكود، والحد الأقصى للتحميل برابط هو {max}. اسحب المجلد إلى هنا بدلًا من ذلك.,message
 err.other.h,No AWS code in this project,لا يوجد كود AWS في هذا المشروع,message
 err.other.p,"It uses {list}. The lists cover only AWS so far, so nothing was checked.",يستخدم {list}. القوائم تغطي AWS وحده حتى الآن، لذلك لم يُفحص شيء.,message
 err.new.h,Version {version} is newer than our lists,الإصدار {version} أحدث من قوائمنا,message
 err.new.p,"The newest we have is {newest}. We do not compare with a list that does not fit. Choose another version here, or come back later.",أحدث ما لدينا {newest}. لا نقارن بقائمة لا تناسب إصدارك. اختر إصدارًا آخر هنا أو عُد لاحقًا.,message
-err.browser.h,This browser is too old for the check,هذا المتصفح أقدم من أن يُجري الفحص,"message, also without JavaScript"
+err.browser.h,This browser is too old for the check,هذا المتصفح قديم ولا يمكنه إجراء الفحص,"message, also without JavaScript"
 err.browser.p,"Update it, or use the small program: it needs no browser.",حدّثه، أو استخدم البرنامج الصغير، فهو لا يحتاج إلى متصفح.,message
-err.crash.h,The check stopped by itself,توقف الفحص من تلقاء نفسه,message
+err.crash.h,The check stopped by itself,توقف الفحص فجأة,message
 err.crash.p,"That is our mistake, not yours. Your files are still only in this browser.",الخطأ منّا لا منك. ملفاتك ما زالت داخل هذا المتصفح فقط.,message
 err.back,Back to the example,عودة إلى المثال,button beside a message
 foot.lists,"The lists of names come from {link} (MIT), made from the AWS provider (MPL-2.0). The hints come from its upgrade guides.",قوائم الأسماء من {link} (رخصة MIT)، وهي مستخرجة من مزوّد AWS (رخصة MPL-2.0)، والتنبيهات من أدلة الترقية الخاصة به.,bottom
 foot.free,"Free, under the MIT licence.",مجاني، برخصة MIT.,bottom
 foot.not,"Not made or approved by HashiCorp, OpenTofu or Amazon.",ليس من صنع HashiCorp أو OpenTofu أو Amazon، ولا بموافقة منها.,bottom
 foot.ai,AI tools helped in the process.,ساعدت أدوات الذكاء الاصطناعي في العمل.,bottom
-foot.log,This page counts no visitors and keeps nothing except your choice of language and light.,لا تَعُدّ هذه الصفحة زوّارها، ولا تحفظ إلا اختيارك للغة والإضاءة.,bottom
+foot.log,This page counts no visitors and keeps nothing except your choice of language and light.,لا تَعُدّ هذه الصفحة زوّارها، ولا تحفظ إلا اختيارك للغة وللمظهر الفاتح أو الداكن.,bottom
 ans.names,"A list knows names, not meanings.",القائمة تعرف الأسماء لا المعاني.,"under the answer, always"
-ans.time,Time: {ms} ms.,الزمن: {ms} مللي ثانية.,under the answer; measured in this browser
-ans.before,Wrong already today. Nothing else we could check breaks in {to},خاطئ أصلًا اليوم. ولا شيء آخر مما أمكن فحصه سيتعطّل في {to},the answer when only places are left that are wrong today
-g.before,Wrong already today,خاطئ أصلًا اليوم,heading of a group
-g.before.sub,{from} stops here too. The update is not the reason.,يتوقف {from} هنا أيضًا، وليس التحديث هو السبب.,under the heading
+ans.time,Time: {ms} ms.,المدة: {ms} مللي ثانية.,under the answer; measured in this browser
+ans.before,Wrong already today. Nothing else we could check breaks in {to},هنا أخطاء قائمة قبل التحديث. ولا شيء آخر مما أمكن فحصه سيتعطّل في {to},the answer when only places are left that are wrong today
+g.before,Wrong already today,خطأ قائم قبل التحديث,heading of a group
+g.before.sub,{from} stops here too. The update is not the reason.,يتوقف {from} هنا أيضًا، فليس التحديث هو السبب.,under the heading
 g.rule,Version rule,قاعدة الإصدار,heading of a group
 g.rule.sub,Your own code does not let {to} in yet. Change this line when you update.,كودك نفسه لا يسمح بالإصدار {to} بعد. غيّر هذا السطر عند التحديث.,under the heading
-row.before,wrong already,خاطئ أصلًا,"picture and screen reader, beside a file"
+row.before,wrong already,خطأ قائم,"picture and screen reader, beside a file"
 row.rule,version rule,قاعدة الإصدار,"picture and screen reader, beside a file"
-item.do,What to do,ما العمل,"above the advice, phone only"
-item.whole,For the whole project,للمشروع كله,heading of a note without a line
-skip.never,In no list,ليس في أي قائمة,"last entry of ""Not checked"", always there"
+item.do,What to do,المطلوب,"above the advice, phone only"
+item.whole,For the whole project,يخصّ المشروع كله,heading of a note without a line
+skip.never,In no list,لا تظهر في أي قائمة,"last entry of ""Not checked"", always there"
 skip.links,Links to folders,روابط المجلدات,"entry of ""Not checked"" for a dropped or chosen folder"
 skip.links.p,"A browser does not tell a page about links (symlinks) that lead to other folders. If your project has any, use the small program: it follows them.",لا يُخبر المتصفح الصفحة بالروابط الرمزية (symlinks) التي تؤدي إلى مجلدات أخرى. إن كان في مشروعك شيء منها فاستخدم البرنامج الصغير، فهو يتبعها.,under skip.links; tried in Chrome
 res.files,your files,ملفاتك,name of the result when single files were dropped
 busy.list,Asking GitHub for the list of files,نطلب من GitHub قائمة الملفات,while a link is loaded
 err.zip.h,This .zip cannot be opened,تعذّر فتح ملف ‎.zip هذا,message
-err.zip.p,It is damaged or packed in a way that this page cannot read. Drop the folder itself instead.,الملف تالف أو مضغوط بطريقة لا تستطيع هذه الصفحة قراءتها. أفلِت المجلد نفسه بدلًا منه.,message
+err.zip.p,It is damaged or packed in a way that this page cannot read. Drop the folder itself instead.,الملف تالف أو مضغوط بطريقة لا تستطيع هذه الصفحة قراءتها. اسحب المجلد نفسه بدلًا منه.,message
 err.memory.h,The browser has no more memory for this,لا تكفي ذاكرة المتصفح لهذا المشروع,message
-err.memory.p,"Drop one part of the project, or use the small program.",أفلِت جزءًا من المشروع، أو استخدم البرنامج الصغير.,message
-err.wait.h,GitHub does not answer as expected,لا يستجيب GitHub كالمتوقع,message; also when it asks for a pause
-err.wait.p,Try again in a few minutes. Dropping a folder works now.,حاول مجددًا بعد بضع دقائق. أما إفلات مجلد فيعمل الآن.,message
-err.huge.h,This project has too many files for a link,في هذا المشروع ملفات أكثر مما يتيحه الرابط,message; GitHub sent only a part of the list
-err.huge.p,GitHub does not give the whole list of files. Drop the folder instead.,لا يعطي GitHub القائمة الكاملة للملفات. أفلِت المجلد بدلًا من ذلك.,message
+err.memory.p,"Drop one part of the project, or use the small program.",اسحب جزءًا واحدًا من المشروع، أو استخدم البرنامج الصغير.,message
+err.wait.h,GitHub does not answer as expected,لا يستجيب GitHub كما ينبغي,message; also when it asks for a pause
+err.wait.p,Try again in a few minutes. Dropping a folder works now.,حاول مجددًا بعد بضع دقائق. أما فحص مجلد من جهازك فيعمل الآن.,message
+err.huge.h,This project has too many files for a link,ملفات هذا المشروع أكثر من أن تُحمّل برابط,message; GitHub sent only a part of the list
+err.huge.p,GitHub does not give the whole list of files. Drop the folder instead.,لا يعطي GitHub القائمة الكاملة للملفات. اسحب المجلد إلى هنا بدلًا من ذلك.,message
 hist.gaps,Not in the lists for {versions}: a change made there shows at the next version.,غير موجود في قوائم {versions}: أي تغيير فيها يظهر عند الإصدار التالي.,under the picture
 hist.empty,"The lists have only the name of {name} so far, not what is inside.",تحوي القوائم اسم {name} فقط حتى الآن، لا ما بداخله.,instead of the picture
 setup.trial,On this Mac the program lies beside this page: the file {file}. The action for GitHub comes with the first release.,على هذا الجهاز يوجد البرنامج بجانب هذه الصفحة: الملف {file}. أما أداة GitHub فتأتي مع أول إصدار.,trial only
 trial.bar,"Trial: {count} versions, and the full content of {n} of {all} types. All others are named as ""not checked"".",نسخة تجريبية: {count} من الإصدارات، والمحتوى الكامل لعدد {n} من {all} من الأنواع. ما عداها يُذكر أنه «لم يُفحص».,"trial only, above everything"
-trial.link,Is mine inside?,هل نوعي موجود؟,"trial only, link after trial.bar"
+trial.link,Is mine inside?,هل المورد الذي أستخدمه موجود؟,"trial only, link after trial.bar"
 trial.h,What this trial already knows,ما تعرفه هذه النسخة التجريبية,"trial only, heading"
 trial.sub,"The finished tool gets 192 versions from 5.3.0 to 6.75.0, and 4.67.0, with all types. Until then, what is missing is named and never called fine.",ستحوي الأداة النهائية 192 إصدارًا من 5.3.0 إلى 6.75.0، إضافة إلى 4.67.0، بكل الأنواع. وحتى ذلك الحين يُذكر الناقص بالاسم، ولا يُقال عنه إنه سليم.,trial only
 trial.types,{n} types,الأنواع: {n},"trial only, beside a version"
@@ -185,3 +185,38 @@ trial.not,only the name so far,الاسم فقط حتى الآن,trial only
 trial.none,There is no such name in the list of {version}.,لا يوجد اسم كهذا في قائمة {version}.,trial only
 trial.more,{n} more. Type more letters.,بقي {n}. اكتب حروفًا أكثر.,trial only
 note.rule,For example {rule}: it lets {to} in and keeps version {next} out.,مثلًا {rule}: يسمح بالإصدار {to} ويمنع الإصدار {next}.,right half beside a version rule
+link.label.touch,"Paste a piece of code, an error message, or a link",الصق جزءًا من الكود، أو رسالة خطأ، أو رابطًا,"the dark box on a phone, above the field"
+paste.name,your piece,النص الذي لصقته,name of a pasted piece inside a message
+res.piece,Result for the piece you pasted,نتيجة فحص الكود الذي لصقته,above the answer for a pasted piece of code
+piece.own,Your code,الكود لديك,label of the field with the pasted code
+piece.new,For {to},للإصدار {to},above the changed code
+piece.again,Check again,افحص مجددًا,button under the field with the pasted code; Ctrl or Cmd with Enter does the same
+piece.p,"Green lines are changed for you, red ones need your decision. What stands outside of your piece is under ""Not checked"".",الأسطر الخضراء عُدّلت لك، والحمراء تحتاج إلى قرار منك. وما يقع خارج الجزء الذي لصقته تجده تحت «لم يُفحص».,under a pasted piece
+act.repaired,Copy the code with the changes,انسخ الكود بعد التعديل,first button for a pasted piece
+act.link,Copy the link to this result,انسخ رابط هذه النتيجة,button; only for a public project and only when the page has an address
+err.text.h,No block of code in this text,لا توجد في هذا النص كتلة كود,message
+err.text.p,"Paste a whole block, from its first line, such as {code}, to the closing bracket. An error message of Terraform or a link to GitHub works too.","الصق كتلة كاملة، من سطرها الأول مثل {code}، إلى قوس الإغلاق. ويمكنك أيضًا لصق رسالة خطأ من Terraform أو رابط من GitHub.",message
+err.parts.h,A part of this page did not arrive,لم يصل جزء من هذه الصفحة,message; the engine or the lists could not be loaded
+err.parts.p,"Reload the page, or try again when the connection is back.",أعد تحميل الصفحة، أو حاول مجددًا عند عودة الاتصال.,message
+why.of,About the message you pasted,عن الرسالة التي لصقتها,above the answer to a pasted message; also the title
+why.open,The lists alone cannot explain this message,لا تكفي القوائم وحدها لتفسير هذه الرسالة,heading when no name in the message was changed
+why.where,The text does not say in which resource {name} stands. In these it was dropped or is deprecated. Which one do you use?,لا يذكر النص المورد الذي يوجد فيه {name}. وقد حُذف أو صار مهجورًا في الموارد التالية. أيها تستخدم؟,answer to a message; buttons with names follow
+why.only,The text does not name the resource. We know of only one that dropped {name} or calls it deprecated: {type}.,لا يذكر النص اسم المورد. ولا نعرف إلا موردًا واحدًا حُذف منه {name} أو صار فيه مهجورًا، وهو {type}.,answer to a message
+why.unknown,"We cannot tell to which resource {name} belongs. Paste the whole message, with the line that begins with ""on"".",لا يمكننا معرفة المورد الذي يخصّه {name}. الصق الرسالة كاملة، مع السطر الذي يبدأ بكلمة on.,answer to a message
+why.other,{type} does not belong to AWS. The lists cover only AWS so far.,{type} ليس من موارد AWS، والقوائم تغطي AWS وحده حتى الآن.,answer to a message
+why.type,{type} is not in our lists.,{type} غير موجود في قوائمنا.,answer to a message
+why.empty,"The lists have only the name of {type} so far, not what is inside.",تحوي القوائم اسم {type} فقط حتى الآن، لا ما بداخله.,answer to a message
+why.same,"From {oldest} to {newest} nothing changed about {name} in {type}. Look for a typing mistake, or for the wrong block around it.",لم يتغيّر شيء يخصّ {name} في {type} من {oldest} إلى {newest}. ابحث عن خطأ في الكتابة، أو تأكد من الكتلة التي وضعته فيها.,answer to a message
+why.newer,{name} came into {type} only with {version}. Your provider is probably older than that.,لم يُضف {name} إلى {type} إلا في {version}، والأرجح أن المزوّد لديك أقدم من ذلك.,answer to a message
+why.required,{name} is required in {type} since {version}.,صار {name} إلزاميًا في {type} منذ {version}.,answer to a message
+why.needed,{type} needs {name}. In our lists that is not new.,يحتاج {type} إلى {name}، وهذا ليس جديدًا في قوائمنا.,answer to a message
+why.many,{name} changed in more than one block of {type}: {list}. The picture below shows all of them.,تغيّر {name} في أكثر من كتلة داخل {type}: ‏{list}. تجدها كلها في الرسم أدناه.,answer to a message
+why.next.h,Check the whole folder,افحص المجلد كله,"heading beside the dark box, under the answer to a message"
+why.next.p,"A message shows one place, after the update. The folder shows every place, before it.",تُظهر الرسالة موضعًا واحدًا وبعد التحديث. أما فحص المجلد فيُظهر كل المواضع قبل التحديث.,"beside the dark box, under the answer to a message"
+hist.more,Show {n} more new names,اعرض بقية الأسماء الجديدة ({n}),button under the picture of one resource
+why.h,What happened to these names,ما حدث لهذه الأسماء,heading of the answer to a message about several names
+why.ask,Which resource is it?,ما المورد المقصود؟,heading when the message does not name the resource; buttons follow
+piece.late,{n} of the {all} changes work only together with the update to {to}. With {from} they break.,التعديلات التي لا تعمل إلا مع التحديث إلى {to}: {n} من {all}. قبل التحديث ستتعطّل مع {from}.,beside the button for a pasted piece
+piece.early,"Every change here already works with {from}, so it can go in before the update.",كل تعديل هنا يعمل مع {from} أيضًا، فيمكنك إجراؤه قبل التحديث.,beside the button for a pasted piece
+skip.signs,Files with special signs in their names,ملفات في أسمائها رموز خاصة,"entry of ""Not checked"" for a folder dropped on a page that was opened by double click"
+skip.signs.p,"This page was opened from the disk, and there Chrome does not hand over dropped files with signs such as < > ? in their names. The button ""Choose a folder"" reads them too.",فُتحت هذه الصفحة من القرص، وفي هذه الحالة لا يسلّم Chrome الملفات المسحوبة التي في أسمائها رموز مثل < > ?. أما زر «اختر مجلدًا» فيقرؤها أيضًا.,under skip.signs; tried in Chrome
