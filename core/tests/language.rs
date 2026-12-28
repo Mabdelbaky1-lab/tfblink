@@ -338,3 +338,48 @@ fn names_in_brackets() {
         assert_eq!(code(x), [""; 0], "{x}");
     }
 }
+/// Behind `[*]`, a calculated key or an output of a repeated module OpenTofu finds a wrong name only while calculating (HCL, `SplatExpr` and
+/// `ConditionalExpr`; the official check calls such code valid). With `count = 0` nobody ever calculates it, so it breaks only where that
+/// cannot be.
+#[test]
+fn names_that_are_read_only_while_calculating() {
+    let levels = |x: &str| {
+        let code = format!(
+            "variable \"n\" {{ type = number }}\nresource \"aws_net\" \"two\" {{\n  count = 2\n  name  = \"x\"\n}}\nresource \"aws_net\" \"n\" {{\n  count = var.n\n  name  = \"x\"\n}}\nresource \"aws_net\" \"e\" {{\n  for_each = {{ a = 1 }}\n  name     = \"x\"\n}}\nmodule \"m\" {{\n  source = \"./m\"\n  count  = var.n\n}}\nmodule \"one\" {{ source = \"./m\" }}\nlocals {{ nets = aws_net.n }}\n{x}"
+        );
+        let j = ask(&mut session(&[("main.tf", &code), ("m/m.tf", "output \"id\" { value = 1 }")]), r#"{"do":"check","version":"1.0.0"}"#);
+        (places(&j, "breaks").len(), places(&j, "look"))
+    };
+    let out = |v: &str| format!("output \"o\" {{ value = {v} }}");
+    let each = |v: &str| format!("resource \"aws_net\" \"o\" {{\n  for_each = {{ a = 1 }}\n  name     = {v}\n}}");
+    // Surely calculated, or found without calculating.
+    for x in [
+        out("aws_net.two[*].nam"),
+        out("aws_net.n[0].nam"),
+        out("aws_net.n[var.n].nam"),
+        out("module.m[0].di"),
+        out("module.one.di"),
+        out("var.n > 0 ? aws_net.n[0].nam : \"\""),
+        out("var.n > 0 ? module.one.di : 1"),
+        each("aws_net.n[0].nam"),
+        out("[for i in [1] : aws_net.n[0].nam]"),
+    ] {
+        let (n, look) = levels(&x);
+        assert_eq!((n, look.len()), (1, 0), "{x} {look:?}");
+    }
+    // Perhaps never.
+    for x in [
+        out("aws_net.n[*].nam"),
+        out("aws_net.n.*.nam"),
+        out("one(aws_net.n[*].nam)"),
+        out("local.nets[*].nam"),
+        out("module.m[*].di"),
+        out("var.n > 0 ? module.m[0].di : 1"),
+        out("var.n > 0 ? aws_net.two[var.n].nam : \"\""),
+        out("[for i in [1] : aws_net.two[i].nam]"),
+        each("aws_net.e[each.key].nam"),
+    ] {
+        let (n, look) = levels(&x);
+        assert!(n == 0 && look.len() == 1 && look[0].contains("This matters only when this part is really used."), "{x} {n} {look:?}");
+    }
+}

@@ -106,10 +106,14 @@ struct Around {
     /// Inside one side of a condition, which may have asked before whether a part is there. That can be so for the objects of
     /// people, never for the attributes of the provider or the outputs of a module.
     chosen: u32,
+    /// Inside the body of a `for`: without members it is never calculated.
+    loops: u32,
+    /// The block around this has a `count` or `for_each` that may be empty.
+    maybe: bool,
 }
 impl Default for Around {
     fn default() -> Self {
-        Around { names: vec![], each: Each::Missing, count: false, own: None, asleep: 0, trying: 0, chosen: 0 }
+        Around { names: vec![], each: Each::Missing, count: false, own: None, asleep: 0, trying: 0, chosen: 0, loops: 0, maybe: false }
     }
 }
 /// Which block is being compared.
@@ -145,6 +149,9 @@ pub struct Check<'a> {
     /// What the outputs of called modules are. Shared with the checks that find this out; `None` while one is being read.
     outputs: Outputs,
     quiet: u32,
+    /// The value that is being followed is one of several copies of a resource or a module, and OpenTofu looks behind it only while
+    /// calculating. `true`: there surely is one.
+    copies: Option<bool>,
     /// How many modules lie above this one.
     deep: u32,
 }
@@ -164,6 +171,7 @@ pub fn check(project: &Project, module: usize, lists: &Lists, facts: &Facts, aga
         locals: BTreeMap::new(),
         outputs: Outputs::default(),
         quiet: 0,
+        copies: None,
         deep: 0,
     };
     c.module();
@@ -454,11 +462,13 @@ impl<'a> Check<'a> {
             let t = self.eval(&c.value);
             self.kind_of(&c.value, &t, &Ty::Number, "count", "count", None);
             a.count = true;
+            a.maybe = !surely_some(b);
             any = true;
         }
         if let Some(c) = b.attr("for_each") {
             let t = self.eval(&c.value);
             a.each = Each::Value(member(&t));
+            a.maybe = true;
             any = true;
         }
         (a, any)
@@ -1137,6 +1147,10 @@ fn not_here(name: &str, t: &Target) -> (&'static str, String) {
         Target::Computed => ("skip_computed", format!("`{name}`")),
     }
 }
+/// `count = 2`: there is at least one.
+fn surely_some(b: &Body) -> bool {
+    matches!(b.attr("count"), Some(Attr { value: Expr { kind: Kind::Number(n), .. }, .. }) if *n >= 1.0)
+}
 /// Names after a dot. Numbers and calculated keys are no names.
 fn names_in(steps: &[Step]) -> usize {
     steps.iter().filter(|s| matches!(s.kind, StepKind::Name(_))).count()
@@ -1345,11 +1359,13 @@ impl<'a> Check<'a> {
                 let one = member(&over);
                 let mut names = vec![(f.value.text.clone(), one)];
                 names.extend(f.key.iter().map(|k| (k.text.clone(), Ty::Any)));
+                self.around.loops += 1;
                 self.with_names(names, |s| {
                     for e in f.result.iter().chain(&f.filter) {
                         s.eval(e);
                     }
                 });
+                self.around.loops -= 1;
                 Ty::Any
             }
             Kind::If(three) => {
@@ -1408,7 +1424,9 @@ impl<'a> Check<'a> {
                     let one = member(&self.eval(&f.over));
                     let mut names = vec![(f.value.text.clone(), one)];
                     names.extend(f.key.iter().map(|k| (k.text.clone(), Ty::Any)));
+                    self.around.loops += 1;
                     self.with_names(names, |s| s.parts(&f.body));
+                    self.around.loops -= 1;
                 }
             }
         }

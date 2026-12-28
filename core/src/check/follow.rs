@@ -60,7 +60,11 @@ impl<'a> Check<'a> {
                         }
                         return Ty::Any;
                     }
-                    self.follow(t, &p.steps[1..], &format!("module.{n}"), None, false)
+                    // The names of outputs of a repeated module are looked up only while calculating, even behind `[0]`.
+                    let b = &self.m.blocks[*block].body;
+                    let star = matches!(p.steps.get(1).map(|s| &s.kind), Some(StepKind::Star | StepKind::DotStar));
+                    let copies = (b.attr("count").is_some() || b.attr("for_each").is_some()).then(|| !star || surely_some(b));
+                    self.with_copies(copies, |s| s.follow(t, &p.steps[1..], &format!("module.{n}"), None, false))
                 }
                 None => {
                     if whole {
@@ -184,6 +188,7 @@ impl<'a> Check<'a> {
             locals: BTreeMap::new(),
             outputs: self.outputs.clone(),
             quiet: 1,
+            copies: None,
             deep: self.deep + 1,
         };
         let t = c.eval(&e.value);
@@ -251,14 +256,23 @@ impl<'a> Check<'a> {
             Some(_) if matches!(one, Ty::Any) => Ty::Any,
             Some(StepKind::Index(e) | StepKind::DotIndex(e)) => {
                 let fixed = matches!(e.kind, Kind::Number(_) | Kind::Text(_));
-                self.follow(one, &rest[1..], &shown, from, fixed)
+                self.with_copies((!fixed).then_some(true), |s| s.follow(one, &rest[1..], &shown, from, fixed))
             }
             Some(StepKind::Star | StepKind::DotStar) if each => Ty::Any,
-            Some(StepKind::Star | StepKind::DotStar) if count => self.follow(Ty::List(one.into()), rest, &shown, from, false),
+            Some(StepKind::Star | StepKind::DotStar) if count => {
+                let some = surely_some(b);
+                self.with_copies(Some(some), |s| s.follow(Ty::List(one.into()), rest, &shown, from, false))
+            }
             Some(_) => self.follow(one, rest, &shown, from, !matches!(rest[0].kind, StepKind::Star | StepKind::DotStar)),
         }
     }
 
+    fn with_copies<T>(&mut self, copies: Option<bool>, f: impl FnOnce(&mut Self) -> T) -> T {
+        let old = core::mem::replace(&mut self.copies, copies);
+        let r = f(self);
+        self.copies = old;
+        r
+    }
     /// The member of a loop: when the loop has no members, nobody ever notices a wrong name.
     pub(super) fn follow_asleep(&mut self, t: Ty, steps: &[Step], shown: &str) -> Ty {
         self.around.asleep += 1;
@@ -302,7 +316,10 @@ impl<'a> Check<'a> {
     /// Goes the steps after a value and says where they lead. `from`: the type of the provider that this value belongs to.
     /// `firm`: OpenTofu checks this reference without calculating it, so `try` does not help against a wrong name.
     pub(super) fn follow(&mut self, start: Ty, steps: &[Step], shown: &str, from: Option<(Thing, &str)>, firm: bool) -> Ty {
-        self.follow_from(start, steps, shown, "", from.map(|f| (f.0, f.1.into())), (firm, from.is_some()))
+        let copies = self.copies;
+        let t = self.follow_from(start, steps, shown, "", from.map(|f| (f.0, f.1.into())), (firm, from.is_some()));
+        self.copies = copies;
+        t
     }
     /// `path`: the way from the resource to the start. `direct`: the resource is named right here. When its value came through a
     /// local value, a loop or an output, OpenTofu reads it only while calculating.
@@ -331,6 +348,12 @@ impl<'a> Check<'a> {
                 },
                 _ => None,
             };
+            // `local.nets[*].name`, where the local value holds all copies of a resource.
+            if let (false, Ty::List(one) | Ty::Map(one)) = (direct, &ty) {
+                if matches!(&**one, Ty::Own(o) if o.path.is_empty()) {
+                    self.copies = Some(!matches!(s.kind, StepKind::Star | StepKind::DotStar));
+                }
+            }
             if let (Ty::Shape(_), StepKind::Index(e), true, true) = (&ty, &s.kind, firm, direct) {
                 if let (Kind::Text(t), true) = (&e.kind, self.is_block(from_ref, &path)) {
                     if is_name(t) {
@@ -408,6 +431,9 @@ impl<'a> Check<'a> {
                                 match module {
                                     Some(m) => self.say_near(Level::Breaks, s.span, "no_output", &[name, &m], all.into_iter()),
                                     None => self.say_near(Level::Breaks, s.span, "no_attribute", &[name, &shown], all.into_iter()),
+                                }
+                                if self.copies.is_some() {
+                                    self.sleeps(direct);
                                 }
                             }
                             return Ty::Any;
@@ -488,11 +514,18 @@ impl<'a> Check<'a> {
         }
     }
     /// A wrong step after the value of a loop, or after a local value in a `dynamic` block: OpenTofu reads it only when the loop
-    /// has members. With `count = 0` it stays asleep for ever, so it is no break.
+    /// has members. With `count = 0` it stays asleep for ever, so it is no break. The same behind one of several copies, unless it
+    /// surely is calculated.
     fn sleeps(&mut self, direct: bool) {
-        if let (false, true, 0, Some(f)) = (direct, self.around.asleep > 0, self.quiet, self.out.findings.last_mut()) {
-            if f.level == Level::Breaks {
-                f.level = Level::Look;
+        let a = &self.around;
+        let perhaps = self.copies.is_some_and(|some| !some || a.maybe || a.chosen > 0 || a.loops > 0 || a.asleep > 0);
+        if self.quiet > 0 || !perhaps && (direct || a.asleep == 0) {
+            return;
+        }
+        if let Some(f) = self.out.findings.last_mut().filter(|f| f.level == Level::Breaks) {
+            f.level = Level::Look;
+            if perhaps && !f.more.iter().any(|m| m.code == "when_used") {
+                f.more.push(Say::new("when_used", &[]));
             }
         }
     }

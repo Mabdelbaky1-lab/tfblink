@@ -140,6 +140,14 @@ fn a_changed_name_inside_the_moved_value() {
     let new = "data \"aws_region\" \"r\" {}\n".to_string() + &vm("  cpu_options {\n    core_count = length(data.aws_region.r.region) # x\n  }\n");
     assert_eq!(patched(&code), new);
 }
+/// With `count = 0` this never breaks, so it is a hint; the patch changes it like the others.
+#[test]
+fn a_name_that_perhaps_nobody_reads_is_changed_too() {
+    let code = "variable \"n\" {}\ndata \"aws_region\" \"r\" { count = var.n }\noutput \"o\" { value = data.aws_region.r[*].name }\n";
+    let j = ask_files(&[("main.tf", code)], r#"{"do":"upgrade","from":"5.9.0","to":"6"}"#);
+    assert_eq!((places(&j, "breaks").len(), places(&j, "look").len(), count(&j, "patch")), (0, 1, 1));
+    assert_eq!(patched(code), code.replace("].name", "].region"));
+}
 #[test]
 fn a_block_that_works_today_needs_no_update() {
     let code = vm("  cpu_core_count = 4\n");
