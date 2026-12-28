@@ -17,7 +17,7 @@ Or [open the page](https://mabdelbaky1-lab.github.io/tfblink/) and drop your fol
 
 **What it cannot know:** it compares names, not meanings. New defaults and rules for values are in no list; what the official guides say about them stands under "Look here yourself". It covers the AWS provider only. It does not replace `terraform validate` or `tofu validate`: it answers before you have downloaded anything, and it always says how much it did not check.
 
-> **WAITS-FOR the comparison with the official check:** here stand its numbers: how many old public projects, how many places that both found, how many that only one of them found, and how long each of them took.
+**Does it agree with the official check?** On 28 December 2026 it named 134 places in 84 old public projects *before* their update to 6.75.0. *After* the update `tofu validate` refused the same 134 places, and nothing else that was new in their own code. [How this was done, and what it does not show](#compared-with-the-official-check).
 
 ## In 20 seconds
 
@@ -80,6 +80,26 @@ The programs are not signed by Apple or Microsoft, so both warn when you open on
 - **Exit codes:** 0 nothing breaks, 1 something breaks, 2 it could not be done, 3 only with `--strict`: not everything could be checked.
 - **For other programs:** `--format json`, `github`, `markdown` or `sarif`.
 - **In front of an AI agent:** `tfblink check --strict --format json` tells it which names it invented.
+
+## Compared with the official check
+
+28 December 2026, on GitHub's computers, with OpenTofu 1.13.13, version 6.75.0 of the provider and the lists of 193 versions:
+
+| | |
+|---|---|
+| **Before and after an update** | 84 public projects whose own rule allows only version 5. tfblink read them as they are and named 134 places. Then the rule was changed to 6.75.0 and `tofu validate` was asked: the same 134 places. 95 stood in its first answer, 13 came up when its first errors were taken out, 26 when errors from before the update were taken out too |
+| **Code that is right** | 21 places in well-known public modules and 67 small pieces of odd but right code: tfblink called nothing broken that the official check accepts |
+| **300 planted mistakes** | none missed. 289 seen by both, 7 by the official check only when it was asked in a second way, 3 are only "look here" in tfblink, 1 could not be compared |
+| **Time, the middle project** | tfblink 0.01 seconds. `tofu validate` 2.4 seconds, and before it `tofu init` with a download of 174 MB: 5.2 seconds (measured in three projects) |
+
+What this does not show:
+
+- The projects were found by a text search for names that the official guide calls gone. So it says little about rare names. Most of the projects are small.
+- 12 more projects could not be compared, because OpenTofu could not prepare them. Most of them hold code that no version accepts.
+- In one project six more places stood inside modules of others. These are only there after `init`; without them tfblink says "not checked".
+- What was wrong before the update already is not counted here. And nothing here is about values, new defaults or what `plan` says.
+
+The scripts and the list of the projects are in [proof/validate](proof/validate), so anybody can repeat it.
 
 ## What the groups mean
 

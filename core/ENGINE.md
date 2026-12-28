@@ -170,7 +170,8 @@ All 193 versions that the public project has (4.67.0 and 5.3.0 to 6.75.0, 2,476 
 |---|---|
 | 50 public projects, each with its own version, 925 files, 148,293 lines | 0 breaks; 114,532 of 129,223 names checked (88 %) |
 | planted mistakes, 12 kinds, 3,508 | 89.8 % as `breaks`, 98.8 % together with `look` (outputs of modules that may have no copies are `look`) |
-| random damage in code, JSON, lists, .zip, questions | 0 stops in more than 100,000 cases |
+| random damage in code, JSON, lists, .zip, questions | 0 stops in 112,910 cases |
+| `range` against asking every version at which a type changes, for every type in the lists | the same answer (`cli/tests/range.rs`) |
 | the same questions to program and module, 925 files | the same answers, letter by letter |
 
 Released projects that many people use are taken as right, so every `breaks` there is looked at by hand.
@@ -179,7 +180,7 @@ Released projects that many people use are taken as right, so every `breaks` the
 
 | Question | Result |
 |---|---|
-| 84 public projects whose rule allows only version 5: our answer before the update, `tofu validate` after it | 134 places, the same on both sides. 95 stood in its first answer; 13 came up after its first errors were taken out, 26 after errors from before the update were taken out |
+| 84 public projects whose rule allows only version 5: our answer before the update, `tofu validate` after it | 134 places, the same on both sides. 95 stood in its first answer; 13 came up after its first errors were taken out, 26 after errors from before the update were taken out (run 52220054204: in the 22 projects with such errors nothing else was hidden behind them; one of them has a damaged JSON file and could not be emptied to the end) |
 | 12 more projects | could not be compared: OpenTofu could not prepare them |
 | 21 places in public modules and 67 odd pieces of right code | no `breaks` that the official check accepts |
 | 300 planted mistakes | 289 seen by both, 7 by the official check only after a second question (it passes by blocks behind a `dynamic` of the same name), 3 only `look` with us, 1 not comparable, 0 missed |
