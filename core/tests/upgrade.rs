@@ -89,14 +89,14 @@ fn the_history_of_a_type() {
 fn the_patch_writes_only_what_is_safe() {
     let j = step(r#"{"do":"patch","to":"3","with_update":true}"#);
     let new = j.get("files").unwrap().items()[0].text_at("text").to_string();
-    assert_eq!(new, CODE.replace("  old_name  = data.aws_area.here.name", "  new_name  = data.aws_area.here.region"));
+    assert_eq!(new, CODE.replace("  old_name  = data.aws_area.here.name", "  new_name  = data.aws_area.here.region").replace("~> 1.0", "~> 3.0"));
     assert_eq!((j.number_at("changed"), j.get("left").unwrap().items().len()), (2.0, 2));
     let diff = j.text_at("diff");
     // The warning stands above the patch, where Git and `patch` skip it.
-    assert!(diff.starts_with("# 2 of the 2 changes in this patch work only together with version 3.0.0 of the AWS provider, not with 1.0.0.\n--- a/main.tf\n+++ b/main.tf\n@@ -3,7 +3,7 @@\n"), "{diff}");
+    assert!(diff.starts_with("# 2 of the 2 changes in this patch and the version rule work only together with version 3.0.0 of the AWS provider, not with 1.0.0.\n--- a/main.tf\n+++ b/main.tf\n@@ -1,9 +1,9 @@\n"), "{diff}");
     // The changed code has the two places less.
-    let k = ask(&mut session(&[("main.tf", &new)]), r#"{"do":"upgrade","to":"3"}"#);
-    assert_eq!((count(&k, "breaks"), count(&k, "old")), (2, 0));
+    let k = ask(&mut session(&[("main.tf", &new)]), r#"{"do":"upgrade","from":"1","to":"3"}"#);
+    assert_eq!((count(&k, "breaks"), count(&k, "old"), count(&k, "rule")), (2, 0, 0));
     // Nothing is written where the new name already stands, in JSON, into a label, or for an older version.
     let rule = "  rule { port = 1 }\n";
     for (file, code, to) in [
@@ -108,11 +108,22 @@ fn the_patch_writes_only_what_is_safe() {
         assert_eq!(j.number_at("changed"), 0.0, "{code}");
     }
 }
+/// A place that was wrong before makes the run red as well, so it stands beside its line too, after the broken ones.
+#[test]
+fn github_marks_what_was_wrong_before() {
+    let t = step(r#"{"do":"upgrade","to":"3","form":"github"}"#).text_at("text").to_string();
+    let l: Vec<&str> = t.lines().filter(|l| l.starts_with("::error")).collect();
+    assert!(l.len() == 4 && l[2].contains("title=Breaks") && l[3].contains("line=9,") && l[3].contains("title=Wrong already::`sleepy`"), "{t}");
+}
 #[test]
 fn the_other_forms() {
     let text = |q: &str| step(q).text_at("text").to_string();
     let t = text(r#"{"do":"upgrade","to":"3","form":"text"}"#);
-    assert!(t.contains("BREAKS  main.tf:6:3\n") && t.contains("Places that break: 3."), "{t}");
+    assert!(
+        t.contains("BREAKS  main.tf:6:3\n")
+            && t.contains("\n3 places break in 3.0.0. Also: 1 version rule to change, 1 old name, 3 places to look at.\nNext:\n"),
+        "{t}"
+    );
     let mut s = session(&[("a,b:c%.tf", "output \"o\" { value = var.x }")]);
     let g = ask(&mut s, r#"{"do":"check","form":"github"}"#).text_at("text").to_string();
     assert!(g.starts_with("::error file=a%2Cb%3Ac%25.tf,line=1,endLine=1,col=26,endColumn=27,title=Breaks::There is no variable `x` in this module.\n"), "{g}");

@@ -4,7 +4,7 @@ use crate::{
     json,
     lists::{Field, Thing, Ty},
     syntax::*,
-    version::{withdrawn, Rule, Version},
+    version::{instead_of, Rule, Version},
 };
 use alloc::{
     borrow::ToOwned,
@@ -244,8 +244,8 @@ impl Project {
                 Some(Role::ModuleList) => module_list(&f.path, &f.text, &mut placed),
                 Some(r) => {
                     // The tool that fills in a template can also write into the folder above it.
-                    if let (Role::Template, Some((above, _))) = (r, format!("/{dir}").rsplit_once('/').filter(|_| !dir.is_empty())) {
-                        dirs.entry(above.trim_start_matches('/').to_owned()).or_default().push((i, r));
+                    if let (Role::Template, false) = (r, dir.is_empty()) {
+                        dirs.entry(dir.rsplit_once('/').map_or("", |x| x.0).to_owned()).or_default().push((i, r));
                     }
                     dirs.entry(dir).or_default().push((i, r))
                 }
@@ -650,7 +650,16 @@ impl Project {
     }
     /// `step`: the version that somebody wants to go to. Without a lock file nobody knows where they stand; then the step starts
     /// at the newest allowed version before the big step, because a rule such as `>= 5.0` would otherwise mean "already there".
-    pub fn choose(&self, root: usize, provider: &str, given: Option<Version>, step: Option<Version>, known: &[Version]) -> Choice {
+    pub fn choose(
+        &self,
+        root: usize,
+        provider: &str,
+        given: Option<Version>,
+        step: Option<Version>,
+        known: &[Version],
+        withdrawn: &[(Version, Version)],
+    ) -> Choice {
+        let stays = |v: Version| instead_of(v, withdrawn).is_none();
         let has = |v: Version, how| if known.contains(&v) { Choice::Known(v, how) } else { Choice::NoList(v, how) };
         if let Some(v) = given {
             return has(v, How::Given);
@@ -675,13 +684,13 @@ impl Project {
             return Choice::NoList(v, How::Rules(all));
         }
         if let Some(to) = step {
-            let allowed = |v: &&Version| read.iter().all(|r| r.allows(**v)) && withdrawn(**v).is_none();
+            let allowed = |v: &&Version| read.iter().all(|r| r.allows(**v)) && stays(**v);
             let before = |end: Version| known.iter().rev().filter(allowed).find(|v| **v < end);
             if let Some(v) = before(Version(to.0, 0, 0)).or_else(|| before(to)) {
                 return Choice::Known(*v, How::Before(all));
             }
         }
-        match known.iter().rev().find(|v| read.iter().all(|r| r.allows(**v)) && withdrawn(**v).is_none()) {
+        match known.iter().rev().find(|v| read.iter().all(|r| r.allows(**v)) && stays(**v)) {
             Some(v) if all.is_empty() => Choice::Known(*v, How::Newest),
             Some(v) => Choice::Known(*v, How::Rules(all)),
             None => Choice::NothingFits(all),
