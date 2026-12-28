@@ -16,4 +16,7 @@ v=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1); grep -q "^## $v (
 grep -qE '^  push:' .github/workflows/check-and-publish.yml || no "check-and-publish.yml starts only by hand: take the # away from push and pull_request"
 grep -qE '^  push:' .github/workflows/release.yml || no "release.yml starts only by hand: take the # away from push"
 grep -qE '^  release:' .github/workflows/release.yml || no "release.yml does not move v1 after a release: take the # away from release"
+# The last word of the run asks for results by name. A name without its step would keep the page back for ever.
+w=.github/workflows/check-and-publish.yml
+for n in $(sed -n 's/^ *tools\/step\.sh --all \(words .*\)/\1/p' $w); do grep -qE "step\.sh $n [0-9]" $w || no "$w asks for the result \"$n\", and no step gives it"; done
 [ $bad = 0 ] && echo "ok   ready for the public"; exit $bad
