@@ -98,7 +98,7 @@ engine.last                               // { ms, memory } of the last answer
 
 ```json
 { "do": "upgrade", "tool": "0.1.0",
-  "lists": { "provider": "hashicorp/aws", "count": 6, "oldest": "4.67.0", "newest": "6.75.0", "date": "...", "source": "..." },
+  "lists": { "provider": "hashicorp/aws", "count": 193, "oldest": "4.67.0", "newest": "6.75.0", "date": "...", "source": "..." },
   "roots": [ { "folder": "", "version": "5.100.0", "how": "the version in the lock file", "to": "6.75.0" } ],
   "counts": { "breaks": 2, "rule": 5, "old": 15, "look": 0, "wrong_before": 0, "patch": 14,
               "files": 56, "lines": 3450, "names": 2511, "names_checked": 2499, "percent": 99 },
@@ -116,7 +116,7 @@ engine.last                               // { ms, memory } of the last answer
 - `name`, `in`, `read_more`, `planned`, `patch` are missing where they have no meaning. `places` of a reason holds at most 50.
 - `range`: `start`, `highest`, `highest_is_newest`, `lowest`, `lowest_is_oldest`, `next` and `before` (`{ version, places }` or `null`), `sure`, `unsure`, `unsure_text`, `open_rules`, `wrong_now`, `not_checked`, `percent`.
 - `patch`: `to`, `changed` (names), `changed_rules` (version rules), `files` (`{ file, text }`), `diff`, `done`, `left`.
-- `history`: `events` (`{ version, what, path, kind, text }`).
+- `history`: `events` (`{ version, what, path, kind, text }`), every one of them. The page and the text of the command put the same change of the same name into one line when it stands in more than three blocks: one new name in `aws_wafv2_web_acl` stands in 396 of them.
 - `error`: `{ "error": { "code", "text" }, "exit": 2 }`; codes `no_lists`, `no_files`, `no_type`, `version`, `question`, `form`.
 - Never write "all is fine" when the code is `fine`: that means "in what was checked". Show `checked` beside it always.
 
@@ -171,7 +171,7 @@ All 193 versions that the public project has (4.67.0 and 5.3.0 to 6.75.0, 2,476 
 
 | Test | Result |
 |---|---|
-| 50 public projects, each with its own version, 925 files, 148,293 lines | 0 breaks; 114,532 of 129,223 names checked (88 %) |
+| 50 public projects, each with its own version, 925 files, 148,293 lines | 0 breaks; 114,641 of 129,188 names checked (88 %) |
 | planted mistakes, 12 kinds, 3,508 | 89.8 % as `breaks`, 98.8 % together with `look` (outputs of modules that may have no copies are `look`) |
 | random damage in code, JSON, lists, .zip, questions | 0 stops in 112,910 cases |
 | `range` against asking every version at which a type changes, for every type in the lists | the same answer (`cli/tests/range.rs`) |
@@ -179,7 +179,7 @@ All 193 versions that the public project has (4.67.0 and 5.3.0 to 6.75.0, 2,476 
 
 Released projects that many people use are taken as right, so every `breaks` there is looked at by hand.
 
-**The official check** (`proof/validate`, workflow `truth`) runs on GitHub's computers, because OpenTofu, the provider and the complete lists are only there. Run 52216067706, 28 December 2026, OpenTofu 1.13.13, provider 6.75.0, all 193 versions (M):
+**The official check** (`proof/validate`, workflow `truth`) runs on GitHub's computers, because OpenTofu and the provider are only there. Run 52216067706, 28 December 2026, OpenTofu 1.13.13, provider 6.75.0, all 193 versions (M):
 
 | Question | Result |
 |---|---|
@@ -188,7 +188,7 @@ Released projects that many people use are taken as right, so every `breaks` the
 | 21 places in public modules and 67 odd pieces of right code | no `breaks` that the official check accepts |
 | 300 planted mistakes | 289 seen by both, 7 by the official check only after a second question (it passes by blocks behind a `dynamic` of the same name), 3 only `look` with us, 1 not comparable, 0 missed |
 | the patch for three projects, then `tofu fmt` | nothing to change |
-| 50 public projects with the complete lists | 0 breaks; 114,700 of 129,295 names checked |
+| the same 50 public projects, fetched again, 930 files | 0 breaks; 114,700 of 129,295 names checked |
 | 701 files | `check` 0.19 s, `upgrade` from 5.100.0 0.34 s, `patch` 0.65 s, `range` 0.38 s |
 
 Added after this run: rules 14 and 15 of chapter 1. In 177 folders of public projects and odd pieces they change no answer (354 answers of the program before and after, the same places and sentences), so the numbers above stand; the official check has not judged these rules yet.

@@ -932,12 +932,24 @@ pub fn history_json(room: &Room, thing: &str, name: &str, l: &[Event], lang: Lan
 pub fn history_text(thing: &str, name: &str, l: &[Event], gaps: bool) -> String {
     let mut o = format!("{thing} {name}\n");
     let mut last = None;
+    // Some types hold the same block in hundreds of places (`aws_wafv2_web_acl`). The same change of the same name stands there once, with its shortest path.
+    let end = |e: &Event| e.path.rsplit('.').next().unwrap_or("").to_string();
+    let mut same: BTreeMap<_, Vec<&Event>> = BTreeMap::new();
     for e in l {
+        same.entry((e.version, e.what, &e.kind, end(e))).or_default().push(e);
+    }
+    for e in l {
+        let all = &same[&(e.version, e.what, &e.kind, end(e))];
+        let many = all.len() > 3;
+        if many && all.iter().min_by_key(|x| x.path.len()).is_some_and(|x| x.path != e.path) {
+            continue;
+        }
         let v = if last == Some(e.version) { String::new() } else { e.version.to_string() };
         last = Some(e.version);
         let kind = if e.kind.is_empty() { String::new() } else { format!("  ({})", short(&e.kind)) };
         let path = if e.path.is_empty() { name } else { &e.path };
-        o.push_str(&format!("{v:<10}{path} {}{kind}\n", words::text(&format!("event_{}", e.what), &[], Lang::En)));
+        let more = if many { format!("  and in {} more blocks", all.len() - 1) } else { String::new() };
+        o.push_str(&format!("{v:<10}{path} {}{kind}{more}\n", words::text(&format!("event_{}", e.what), &[], Lang::En)));
     }
     if gaps {
         o.push_str("\nSome versions are missing in these lists. A change stands at the next version that they have, so it can really be earlier.\n");

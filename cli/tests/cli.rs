@@ -56,6 +56,16 @@ fn exit_codes() {
         assert_eq!(code, want, "{args:?}\n{out}{err}");
     }
 }
+/// One new name that stands in hundreds of blocks is one line, and nothing is left out in silence.
+#[test]
+fn the_life_of_a_resource_with_very_many_blocks_stays_short() {
+    let d = folder("life", &[("x.txt", "")]);
+    let (_, out, _) = run(&d, &["history", "aws_wafv2_web_acl"]);
+    assert!(out.lines().count() < 60, "{} lines", out.lines().count());
+    assert!(out.contains("5.22.0    rule.statement.xss_match_statement.field_to_match.ja3_fingerprint is new  ({ })  and in 395 more blocks\n"), "{out}");
+    let (_, json, _) = run(&d, &["history", "aws_wafv2_web_acl", "--format", "json"]);
+    assert_eq!(json.matches("field_to_match.ja3_fingerprint\"").count(), 396);
+}
 #[test]
 fn the_patch_changes_files_only_when_asked() {
     let code = format!("{RULE}resource \"aws_eip\" \"a\" {{\r\n  vpc = true # keep me\r\n}}");
