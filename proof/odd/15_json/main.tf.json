@@ -1,0 +1,17 @@
+{
+  "//": "a comment",
+  "variable": {"names": {"type": "list(string)", "default": ["a"], "description": "x"}},
+  "locals": [{"a": "${upper(\"x\")}"}, {"b": "${local.a}"}],
+  "resource": [
+    {"aws_security_group": {"sg": {
+      "//": "comment in a block",
+      "name": "x",
+      "count": "${length(var.names)}",
+      "ingress": [{"from_port": 80, "to_port": 80, "protocol": "tcp", "cidr_blocks": ["10.0.0.0/8"], "ipv6_cidr_blocks": [], "prefix_list_ids": [], "security_groups": [], "self": false, "description": ""}],
+      "lifecycle": {"ignore_changes": ["tags", "ingress"], "create_before_destroy": true},
+      "depends_on": ["aws_vpc.v"]
+    }}},
+    {"aws_vpc": {"v": [{"cidr_block": "10.0.0.0/16", "tags": {"${local.a}-x": "y"}}]}}
+  ],
+  "output": {"o": {"value": "${aws_security_group.sg[0].id}"}, "p": {"value": "${aws_vpc.v.id} plain"}}
+}

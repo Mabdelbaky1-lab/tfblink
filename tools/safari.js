@@ -1,0 +1,7 @@
+// The engine of the page in the JavaScript engine of Safari, without Safari:  jsc tools/safari.js -- MODULE LISTS REPLACEMENTS HINTS FILE...   (also: node, for comparing)
+const isNode = typeof process !== 'undefined', args = isNode ? process.argv.slice(2) : [...arguments], bytes = isNode ? p => new Uint8Array(require('fs').readFileSync(p)) : p => readFile(p, 'binary'), say = isNode ? console.log : print
+const enc = s => Uint8Array.from(unescape(encodeURIComponent(s)), c => c.charCodeAt(0)), dec = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return decodeURIComponent(escape(s)) }
+const x = new WebAssembly.Instance(new WebAssembly.Module(bytes(args[0])), {}).exports, put = (...l) => { let to = Number(x.room(l.reduce((n, p) => n + p.length, 0))); for (const p of l) { new Uint8Array(x.memory.buffer).set(p, to); to += p.length } }
+put(bytes(args[1])); if (!x.take_lists()) throw Error('lists'); for (const f of [args[2], args[3]]) { put(bytes(f)); if (!x.take_facts()) throw Error('facts') }
+for (const f of args.slice(4)) { const p = enc(f); put(p, bytes(f)); x.take_file(p.length) }
+for (const q of [{ do: 'upgrade', to: '6' }, { do: 'upgrade', to: '6', lang: 'ar' }, { do: 'patch', to: '6' }, { do: 'range' }, { do: 'history', name: 'aws_instance' }]) { put(enc(JSON.stringify(q))); const n = x.ask(); say(dec(new Uint8Array(x.memory.buffer, Number(x.answer()), n))) }

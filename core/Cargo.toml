@@ -1,0 +1,9 @@
+[package]
+name = "tfblink-core"
+description = "Reads Terraform and OpenTofu files, compares them with the lists of the AWS provider and says what breaks."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

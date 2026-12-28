@@ -1,0 +1,10 @@
+[package]
+name = "tfblink-pack"
+description = "Makes the file with the lists of all versions. Only for the people who maintain the lists."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tfblink-core = { path = "../core" }

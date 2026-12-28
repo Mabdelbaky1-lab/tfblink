@@ -1,0 +1,37 @@
+# Compares our answers with the official check (tofu validate) on GitHub's computers. Not run yet.
+# Started by hand. It needs data/lists.bin.gz with ALL types and versions: with the trial lists most names would be "not checked".
+# The job is always green. The true result is its last line, "RESULT ok" or "RESULT bad: reason", also in the artifact.
+name: compare
+on:
+  workflow_dispatch:
+    inputs:
+      count: { description: planted mistakes for each project, default: "20" }
+permissions: { contents: read }
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      TOFU_ADDRESS: https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_linux_amd64.zip
+      TOFU_SUM: fd5382d25a14f19fd03c6190407bd1e940492b81cbf72c00a6d0743a0eba7068
+      COUNT: ${{ inputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and compare
+        run: |
+          mkdir -p out
+          work() {
+            set -euo pipefail
+            curl -fsSLo tofu.zip "$TOFU_ADDRESS"; echo "$TOFU_SUM  tofu.zip" | sha256sum -c -; unzip -q tofu.zip tofu -d "$RUNNER_TEMP/bin"; export TOFU="$RUNNER_TEMP/bin/tofu"; "$TOFU" version
+            cargo build --release --offline -p tfblink -p tfblink-proof
+            python3 proof/validate/compare.py "$PWD/target/release/tfblink" "$PWD/target/release/tfblink-proof" "$PWD/data/lists.bin.gz" "$RUNNER_TEMP/work" "$COUNT" proof/validate/modules.txt proof/odd
+          }
+          export -f work
+          code=0; timeout 50m bash -c work > out/compare.txt 2>&1 || code=$?
+          tail -200 out/compare.txt; tail -60 out/compare.txt | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          case $code in 0) r="RESULT ok" ;; 124) r="RESULT bad: stopped after 50 minutes" ;; *) r="RESULT bad: code $code, see the lines above" ;; esac
+          echo "$r" | tee out/result.txt
+      - if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: compare, path: out, retention-days: 7 }

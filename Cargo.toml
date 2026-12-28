@@ -1,0 +1,30 @@
+[workspace]
+members = ["core", "cli", "web", "pack", "proof"]
+# The web part only links for the web: cargo build --release --target wasm32-unknown-unknown -p tfblink-web
+default-members = ["core", "cli", "pack"]
+resolver = "2"
+exclude = ["trial"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false
+
+# For the damage tests: fast, but every overflow of a number stops the program and a stop can be caught.
+[profile.strict]
+inherits = "release"
+overflow-checks = true
+debug-assertions = true
+lto = "thin"
+panic = "unwind"
+
+[profile.test]
+opt-level = 2

@@ -1,0 +1,15 @@
+{
+  "resource": {
+    "aws_instance": {"a": {
+      "ami": "ami-1", "instance_type": "t3.micro",
+      "root_block_device": {"volume_size": 10},
+      "ebs_block_device": [{"device_name": "/dev/sdb"}, {"device_name": "/dev/sdc"}],
+      "dynamic": {"network_interface": {"for_each": ["a"], "content": {"device_index": 0, "network_interface_id": "${network_interface.value}"}}},
+      "provisioner": [{"local-exec": {"command": "echo ${self.id}", "when": "destroy"}}],
+      "lifecycle": {"ignore_changes": "all"}
+    }}
+  },
+  "module": {"m": {"source": "./m", "providers": {"aws": "aws.us"}}},
+  "provider": {"aws": [{"region": "a"}, {"alias": "us", "region": "b"}]},
+  "moved": [{"from": "aws_instance.old", "to": "aws_instance.a"}]
+}

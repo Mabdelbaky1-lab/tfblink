@@ -1,0 +1,90 @@
+# The lists of names of the AWS provider: all versions at the first run, later only the new ones.
+# Started by hand as long as the project is not public; afterwards every night (17 2 * * *). The result is the folder "store" on the branch "lists".
+name: lists
+on:
+  workflow_dispatch:
+    inputs:
+      jobs: { description: "how many machines at the same time", default: "20" }
+permissions: { contents: read }
+concurrency: { group: lists, cancel-in-progress: false }
+env:
+  TOFU: "1.13.13"
+  TOFU_SHA256: "fd5382d25a14f19fd03c6190407bd1e940492b81cbf72c00a6d0743a0eba7068"
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs: { versions: "${{ steps.p.outputs.versions }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 lists/lists.py selftest
+      - name: store so far
+        run: |
+          mkdir -p store
+          if git fetch --depth 1 origin lists; then git archive FETCH_HEAD store | tar -x; fi
+      - id: p
+        env: { JOBS: "${{ inputs.jobs || '20' }}" }
+        run: echo "versions=$(python3 lists/lists.py plan store "$JOBS")" | tee -a "$GITHUB_OUTPUT"
+  one:
+    needs: plan
+    if: needs.plan.outputs.versions != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { versions: "${{ fromJSON(needs.plan.outputs.versions) }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: OpenTofu
+        run: |
+          curl -fsSL -o tofu.zip "https://github.com/opentofu/opentofu/releases/download/v${TOFU}/tofu_${TOFU}_linux_amd64.zip"
+          echo "${TOFU_SHA256}  tofu.zip" | sha256sum -c
+          mkdir -p "$RUNNER_TEMP/bin" && unzip -q tofu.zip tofu -d "$RUNNER_TEMP/bin" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: get and compare
+        env: { VERSIONS: "${{ matrix.versions }}" }
+        run: lists/one.sh out $VERSIONS
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "part-${{ strategy.job-index }}", path: out, retention-days: 7 }
+  join:
+    needs: [plan, one]
+    # nothing is stored when a single version failed or the two ways did not agree
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.one.result == 'success' || needs.one.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: store so far
+        run: |
+          mkdir -p store parts
+          if git fetch --depth 1 origin lists; then git archive FETCH_HEAD store | tar -x; fi
+      - if: needs.one.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { path: parts, pattern: "part-*", merge-multiple: true }
+      - name: add the new versions
+        if: needs.one.result == 'success'
+        run: mkdir -p parts/two && python3 lists/lists.py add store parts/one/*.json.gz --second parts/two
+      - name: look again at versions that only one way knew
+        run: |
+          mkdir -p later
+          git clone --quiet --bare https://github.com/lonegunmanb/terraform-aws-schema public
+          for v in $(awk -F '\t' '$4 == "one way" { print $1 }' store/sources.txt); do
+            if git -C public rev-parse -q --verify "refs/tags/v$v" > /dev/null; then python3 lists/lists.py public public "$v" "later/$v.json.gz"; fi
+          done
+          python3 lists/lists.py second store later
+      - run: python3 lists/lists.py check store lists/truths.txt
+      - name: size and origin
+        run: |
+          wc -c store/*; tar -c store | gzip -9 | wc -c
+          awk -F '\t' '{ n[$4]++ } END { for (k in n) print n[k], "versions:", k }' store/sources.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: store, path: store }
+      - name: keep it on the branch "lists"
+        run: |
+          mv store "$RUNNER_TEMP/store"
+          if git fetch --depth 1 origin lists; then git switch -q --detach FETCH_HEAD; else git switch -q --orphan lists; fi
+          rm -rf store && mv "$RUNNER_TEMP/store" store && git add store
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Lists: $(tail -1 store/sources.txt | cut -f 1)"
+          git push origin HEAD:refs/heads/lists

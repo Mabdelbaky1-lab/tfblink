@@ -1,0 +1,8 @@
+// Does Chrome tell a page about links to folders? Run tools/try.mjs first, it makes target/work/linked. Answer on 28 December 2026: no, neither for a dropped nor for a chosen folder, from a file and from an address.
+import { start, sleep, here, work, PAGE } from './chrome.mjs'; import { createServer } from 'node:http'; import fs from 'node:fs'
+const srv = createServer((_, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(here + PAGE)) }); await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = 'http://127.0.0.1:' + srv.address().port + '/'
+await start(async ({ js, cdp, open }) => { for (const u of [url, '']) {
+  const go = async () => { await open('', 1440, 900); if (u) { await cdp('Page.navigate', { url: u }); await sleep(1500) } }
+  const state = async () => { for (let i = 0; i < 100; i++) { await sleep(50); if (await js("!!document.querySelector('.result.mine, .say[role=alert]')")) break } return js("state.view + ' ' + (state.files || state.key)") }
+  await go(); for (const type of ['dragEnter', 'dragOver', 'drop']) { await cdp('Input.dispatchDragEvent', { type, x: 900, y: 200, data: { items: [], files: [work + 'linked/live'], dragOperationsMask: 1 } }); await sleep(80) } console.log(u.slice(0, 5) || 'file', 'drop:', await state())
+  await go(); await cdp('Page.setInterceptFileChooserDialog', { enabled: true }); await js("document.querySelector('.box .big').click()"); await sleep(300); const { root } = await cdp('DOM.getDocument', { depth: -1 }), { nodeId } = await cdp('DOM.querySelector', { nodeId: root.nodeId, selector: '#pickfolder' }); await cdp('DOM.setFileInputFiles', { nodeId, files: [work + 'linked/live'] }); console.log(u.slice(0, 5) || 'file', 'chosen:', await state()) } }); srv.close()

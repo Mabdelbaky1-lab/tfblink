@@ -1,0 +1,10 @@
+[package]
+name = "tfblink"
+description = "Shows which lines of Terraform or OpenTofu code break before the AWS provider is updated."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tfblink-core = { path = "../core" }

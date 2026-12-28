@@ -1,0 +1,23 @@
+# Public projects for the comparison: name, commit (read on 28 December 2026), folder
+terraform-aws-modules/terraform-aws-vpc de96717ffa9ef9315ea14687055c0d53f85db5c6
+terraform-aws-modules/terraform-aws-eks f057d60777dce405957db9afe9a22cac1783a365
+terraform-aws-modules/terraform-aws-s3-bucket 65413ddedcd584e8e7601bc72792a827ec773c23
+terraform-aws-modules/terraform-aws-rds 175da043429cbbe41c512f976105719f6d0e538c
+terraform-aws-modules/terraform-aws-lambda a3aef1392880f02f6b52bbd553c4d12f565541db
+terraform-aws-modules/terraform-aws-alb 6c6e48c10d450d01cf6715346e926df0b858efc2
+terraform-aws-modules/terraform-aws-autoscaling 6d1bd51670bbc10310a33273aee1fe329da0645b
+terraform-aws-modules/terraform-aws-cloudfront 08d61f52ba35837e42f8e4d7e2333c5bca859f9e
+cloudposse/terraform-aws-ecs-alb-service-task 3257ea5cc24eb4f39a3c134828951530b2c3e225
+cloudposse/terraform-aws-dynamic-subnets ab53498a69d8a48b0c454482ffbbd112c29d450a
+umotif-public/terraform-aws-waf-webaclv2 27c18303326799f2cc9e6401fcd5000dbee9b119
+nozaq/terraform-aws-secure-baseline 8e41fb01fd50bdb041f61c438223cde0f1453e54
+outerbounds/terraform-aws-metaflow b56935a87aa623bf9c9d91efe22c54338dcef5a3
+grem11n/terraform-aws-vpc-peering 2a84a6491f520cc1b175e47bbc34879e218de53b
+trussworks/terraform-aws-logs ad77783112cd28f3d1567e476024a23a62a27ec5
+clouddrove/terraform-aws-api-gateway 46cb11d81b00b20677987c7621ea270d988b05c0
+# Three projects in which a false alarm was found on 28 December 2026 and repaired, and two examples folders
+cn-terraform/terraform-aws-ecs-fargate-service e2962e6b5a74a3c4003935c009eb66086ca51246
+alysonfranklin/terraform-aws-eks-cluster f0e5ede4c8651539156c99ed6a9f57143cd0cec9
+calshankar/terraform-eks ceeef16e0e46c8ad765cf0b5a0413e3efb6ed354
+terraform-aws-modules/terraform-aws-vpc de96717ffa9ef9315ea14687055c0d53f85db5c6 examples/complete
+terraform-aws-modules/terraform-aws-alb 6c6e48c10d450d01cf6715346e926df0b858efc2 examples/complete-alb

@@ -1,0 +1,455 @@
+# version, name, flags (r required, o optional, c computed, d deprecated, s sensitive, w write only) or block / type / - (not there)
+# read on 2026-12-28 from the public lists and compared with the official upgrade guides, the changelog and the source
+4.67.0 data.aws_connect_hours_of_operation.hours_of_operation_arn cd
+4.67.0 data.aws_db_instance.db_security_groups cd
+4.67.0 data.aws_elasticache_cluster.security_group_names cd
+4.67.0 data.aws_elasticache_replication_group.number_cache_clusters cd
+4.67.0 data.aws_elasticache_replication_group.replication_group_description cd
+4.67.0 data.aws_iam_policy_document.override_json od
+4.67.0 data.aws_iam_policy_document.source_json od
+4.67.0 data.aws_launch_configuration.vpc_classic_link_id cd
+4.67.0 data.aws_launch_configuration.vpc_classic_link_security_groups cd
+4.67.0 data.aws_redshift_cluster.cluster_security_groups cd
+4.67.0 data.aws_secretsmanager_secret.rotation_enabled cd
+4.67.0 data.aws_secretsmanager_secret.rotation_lambda_arn cd
+4.67.0 data.aws_secretsmanager_secret.rotation_rules cd
+4.67.0 data.aws_subnet_ids old type
+4.67.0 resource.aws_acmpca_certificate_authority.status cd
+4.67.0 resource.aws_autoscaling_attachment.alb_target_group_arn od
+4.67.0 resource.aws_autoscaling_group.tags od
+4.67.0 resource.aws_budgets_budget.cost_filters ocd
+4.67.0 resource.aws_ce_anomaly_subscription.threshold ocd
+4.67.0 resource.aws_codebuild_project.secondary_sources.auth block old
+4.67.0 resource.aws_codebuild_project.source.auth block old
+4.67.0 resource.aws_connect_hours_of_operation.hours_of_operation_arn cd
+4.67.0 resource.aws_connect_queue.quick_connect_ids_associated cd
+4.67.0 resource.aws_connect_routing_profile.queue_configs_associated cd
+4.67.0 resource.aws_db_instance.name ocd
+4.67.0 resource.aws_db_instance.security_group_names od
+4.67.0 resource.aws_db_security_group old type
+4.67.0 resource.aws_default_vpc.enable_classiclink ocd
+4.67.0 resource.aws_default_vpc.enable_classiclink_dns_support ocd
+4.67.0 resource.aws_dms_endpoint.s3_settings.ignore_headers_row o
+4.67.0 resource.aws_ec2_client_vpn_endpoint.status cd
+4.67.0 resource.aws_ec2_client_vpn_network_association.security_groups ocd
+4.67.0 resource.aws_ec2_client_vpn_network_association.status cd
+4.67.0 resource.aws_ecs_cluster.capacity_providers ocd
+4.67.0 resource.aws_ecs_cluster.default_capacity_provider_strategy block old
+4.67.0 resource.aws_elasticache_cluster.security_group_names ocd
+4.67.0 resource.aws_elasticache_replication_group.availability_zones o
+4.67.0 resource.aws_elasticache_replication_group.cluster_mode block old
+4.67.0 resource.aws_elasticache_replication_group.number_cache_clusters ocd
+4.67.0 resource.aws_elasticache_replication_group.replication_group_description ocd
+4.67.0 resource.aws_elasticache_security_group old type
+4.67.0 resource.aws_kinesis_firehose_delivery_stream.extended_s3_configuration.buffer_interval o
+4.67.0 resource.aws_kinesis_firehose_delivery_stream.extended_s3_configuration.buffer_size o
+4.67.0 resource.aws_kinesis_firehose_delivery_stream.extended_s3_configuration.s3_backup_configuration.buffer_interval o
+4.67.0 resource.aws_kinesis_firehose_delivery_stream.extended_s3_configuration.s3_backup_configuration.buffer_size o
+4.67.0 resource.aws_kinesis_firehose_delivery_stream.redshift_configuration.s3_backup_configuration.buffer_interval o
+4.67.0 resource.aws_kinesis_firehose_delivery_stream.redshift_configuration.s3_backup_configuration.buffer_size o
+4.67.0 resource.aws_kinesis_firehose_delivery_stream.s3_configuration block
+4.67.0 resource.aws_launch_configuration.vpc_classic_link_id od
+4.67.0 resource.aws_launch_configuration.vpc_classic_link_security_groups od
+4.67.0 resource.aws_lightsail_instance.ipv6_address cd
+4.67.0 resource.aws_macie_member_account_association type
+4.67.0 resource.aws_macie_s3_bucket_association type
+4.67.0 resource.aws_medialive_multiplex_program.multiplex_program_settings.video_settings.statemux_settings block old
+4.67.0 resource.aws_msk_cluster.broker_node_group_info.ebs_volume_size ocd
+4.67.0 resource.aws_networkmanager_core_network.policy_document ocd
+4.67.0 resource.aws_redshift_cluster.cluster_security_groups ocd
+4.67.0 resource.aws_redshift_security_group old type
+4.67.0 resource.aws_route.instance_id ocd
+4.67.0 resource.aws_secretsmanager_secret.rotation_enabled cd
+4.67.0 resource.aws_secretsmanager_secret.rotation_lambda_arn ocd
+4.67.0 resource.aws_secretsmanager_secret.rotation_rules block old
+4.67.0 resource.aws_vpc.enable_classiclink ocd
+4.67.0 resource.aws_vpc.enable_classiclink_dns_support ocd
+4.67.0 resource.aws_vpc_peering_connection.accepter.allow_classic_link_to_remote_vpc od
+4.67.0 resource.aws_vpc_peering_connection.accepter.allow_vpc_to_remote_classic_link od
+4.67.0 resource.aws_vpc_peering_connection.requester.allow_classic_link_to_remote_vpc od
+4.67.0 resource.aws_vpc_peering_connection.requester.allow_vpc_to_remote_classic_link od
+4.67.0 resource.aws_vpc_peering_connection_accepter.accepter.allow_classic_link_to_remote_vpc od
+4.67.0 resource.aws_vpc_peering_connection_accepter.accepter.allow_vpc_to_remote_classic_link od
+4.67.0 resource.aws_vpc_peering_connection_accepter.requester.allow_classic_link_to_remote_vpc od
+4.67.0 resource.aws_vpc_peering_connection_accepter.requester.allow_vpc_to_remote_classic_link od
+4.67.0 resource.aws_vpc_peering_connection_options.accepter.allow_classic_link_to_remote_vpc od
+4.67.0 resource.aws_vpc_peering_connection_options.accepter.allow_vpc_to_remote_classic_link od
+4.67.0 resource.aws_vpc_peering_connection_options.requester.allow_classic_link_to_remote_vpc od
+4.67.0 resource.aws_vpc_peering_connection_options.requester.allow_vpc_to_remote_classic_link od
+4.67.0 resource.aws_wafv2_web_acl.rule.statement.managed_rule_group_statement.excluded_rule block old
+4.67.0 resource.aws_wafv2_web_acl.rule.statement.rule_group_reference_statement.excluded_rule block old
+4.67.0 resource.aws_wafv2_web_acl_logging_configuration.redacted_fields.all_query_arguments block old
+4.67.0 resource.aws_wafv2_web_acl_logging_configuration.redacted_fields.body block old
+4.67.0 resource.aws_wafv2_web_acl_logging_configuration.redacted_fields.single_query_argument block old
+5.3.0 data.aws_connect_hours_of_operation.hours_of_operation_arn -
+5.3.0 data.aws_db_instance.db_security_groups -
+5.3.0 data.aws_elasticache_cluster.security_group_names -
+5.3.0 data.aws_elasticache_replication_group.number_cache_clusters -
+5.3.0 data.aws_elasticache_replication_group.replication_group_description -
+5.3.0 data.aws_iam_policy_document.override_json -
+5.3.0 data.aws_iam_policy_document.source_json -
+5.3.0 data.aws_launch_configuration.vpc_classic_link_id -
+5.3.0 data.aws_launch_configuration.vpc_classic_link_security_groups -
+5.3.0 data.aws_redshift_cluster.cluster_security_groups -
+5.3.0 data.aws_secretsmanager_secret.rotation_enabled -
+5.3.0 data.aws_secretsmanager_secret.rotation_lambda_arn -
+5.3.0 data.aws_secretsmanager_secret.rotation_rules -
+5.3.0 data.aws_subnet_ids -
+5.3.0 resource.aws_acmpca_certificate_authority.status -
+5.3.0 resource.aws_autoscaling_attachment.alb_target_group_arn -
+5.3.0 resource.aws_autoscaling_group.tags -
+5.3.0 resource.aws_budgets_budget.cost_filters -
+5.3.0 resource.aws_ce_anomaly_subscription.threshold -
+5.3.0 resource.aws_codebuild_project.secondary_sources.auth -
+5.3.0 resource.aws_codebuild_project.source.auth -
+5.3.0 resource.aws_connect_hours_of_operation.hours_of_operation_arn -
+5.3.0 resource.aws_connect_queue.quick_connect_ids_associated -
+5.3.0 resource.aws_connect_routing_profile.queue_configs_associated -
+5.3.0 resource.aws_db_instance.name -
+5.3.0 resource.aws_db_instance.security_group_names -
+5.3.0 resource.aws_db_security_group -
+5.3.0 resource.aws_default_vpc.enable_classiclink -
+5.3.0 resource.aws_default_vpc.enable_classiclink_dns_support -
+5.3.0 resource.aws_dms_endpoint.s3_settings.ignore_headers_row -
+5.3.0 resource.aws_ec2_client_vpn_endpoint.status -
+5.3.0 resource.aws_ec2_client_vpn_network_association.security_groups -
+5.3.0 resource.aws_ec2_client_vpn_network_association.status -
+5.3.0 resource.aws_ecs_cluster.capacity_providers -
+5.3.0 resource.aws_ecs_cluster.default_capacity_provider_strategy -
+5.3.0 resource.aws_elasticache_cluster.security_group_names -
+5.3.0 resource.aws_elasticache_replication_group.availability_zones -
+5.3.0 resource.aws_elasticache_replication_group.cluster_mode -
+5.3.0 resource.aws_elasticache_replication_group.number_cache_clusters -
+5.3.0 resource.aws_elasticache_replication_group.replication_group_description -
+5.3.0 resource.aws_elasticache_security_group -
+5.3.0 resource.aws_kinesis_firehose_delivery_stream.extended_s3_configuration.buffer_interval -
+5.3.0 resource.aws_kinesis_firehose_delivery_stream.extended_s3_configuration.buffer_size -
+5.3.0 resource.aws_kinesis_firehose_delivery_stream.extended_s3_configuration.s3_backup_configuration.buffer_interval -
+5.3.0 resource.aws_kinesis_firehose_delivery_stream.extended_s3_configuration.s3_backup_configuration.buffer_size -
+5.3.0 resource.aws_kinesis_firehose_delivery_stream.redshift_configuration.s3_backup_configuration.buffer_interval -
+5.3.0 resource.aws_kinesis_firehose_delivery_stream.redshift_configuration.s3_backup_configuration.buffer_size -
+5.3.0 resource.aws_kinesis_firehose_delivery_stream.s3_configuration -
+5.3.0 resource.aws_launch_configuration.vpc_classic_link_id -
+5.3.0 resource.aws_launch_configuration.vpc_classic_link_security_groups -
+5.3.0 resource.aws_lightsail_instance.ipv6_address -
+5.3.0 resource.aws_macie_member_account_association -
+5.3.0 resource.aws_macie_s3_bucket_association -
+5.3.0 resource.aws_medialive_multiplex_program.multiplex_program_settings.video_settings.statemux_settings -
+5.3.0 resource.aws_msk_cluster.broker_node_group_info.ebs_volume_size -
+5.3.0 resource.aws_networkmanager_core_network.policy_document -
+5.3.0 resource.aws_redshift_cluster.cluster_security_groups -
+5.3.0 resource.aws_redshift_security_group -
+5.3.0 resource.aws_route.instance_id c
+5.3.0 resource.aws_secretsmanager_secret.rotation_enabled -
+5.3.0 resource.aws_secretsmanager_secret.rotation_lambda_arn -
+5.3.0 resource.aws_secretsmanager_secret.rotation_rules -
+5.3.0 resource.aws_vpc.enable_classiclink -
+5.3.0 resource.aws_vpc.enable_classiclink_dns_support -
+5.3.0 resource.aws_vpc_peering_connection.accepter.allow_classic_link_to_remote_vpc -
+5.3.0 resource.aws_vpc_peering_connection.accepter.allow_vpc_to_remote_classic_link -
+5.3.0 resource.aws_vpc_peering_connection.requester.allow_classic_link_to_remote_vpc -
+5.3.0 resource.aws_vpc_peering_connection.requester.allow_vpc_to_remote_classic_link -
+5.3.0 resource.aws_vpc_peering_connection_accepter.accepter.allow_classic_link_to_remote_vpc -
+5.3.0 resource.aws_vpc_peering_connection_accepter.accepter.allow_vpc_to_remote_classic_link -
+5.3.0 resource.aws_vpc_peering_connection_accepter.requester.allow_classic_link_to_remote_vpc -
+5.3.0 resource.aws_vpc_peering_connection_accepter.requester.allow_vpc_to_remote_classic_link -
+5.3.0 resource.aws_vpc_peering_connection_options.accepter.allow_classic_link_to_remote_vpc -
+5.3.0 resource.aws_vpc_peering_connection_options.accepter.allow_vpc_to_remote_classic_link -
+5.3.0 resource.aws_vpc_peering_connection_options.requester.allow_classic_link_to_remote_vpc -
+5.3.0 resource.aws_vpc_peering_connection_options.requester.allow_vpc_to_remote_classic_link -
+5.3.0 resource.aws_wafv2_web_acl.rule.statement.managed_rule_group_statement.excluded_rule -
+5.3.0 resource.aws_wafv2_web_acl.rule.statement.rule_group_reference_statement.excluded_rule -
+5.3.0 resource.aws_wafv2_web_acl_logging_configuration.redacted_fields.all_query_arguments -
+5.3.0 resource.aws_wafv2_web_acl_logging_configuration.redacted_fields.body -
+5.3.0 resource.aws_wafv2_web_acl_logging_configuration.redacted_fields.single_query_argument -
+5.100.0 data.aws_batch_compute_environment.compute_environment_name r
+5.100.0 data.aws_ecs_task_definition.inference_accelerator c
+5.100.0 data.aws_ecs_task_execution.overrides.inference_accelerator_overrides block old
+5.100.0 data.aws_globalaccelerator_accelerator.id oc
+5.100.0 data.aws_identitystore_group.filter block old
+5.100.0 data.aws_identitystore_user.filter block old
+5.100.0 data.aws_launch_template.elastic_gpu_specifications cd
+5.100.0 data.aws_launch_template.elastic_inference_accelerator cd
+5.100.0 data.aws_opensearch_domain.kibana_endpoint cd
+5.100.0 data.aws_quicksight_data_set.tags_all ocd
+5.100.0 data.aws_redshift_service_account old type
+5.100.0 data.aws_service_discovery_service.tags_all ocd
+5.100.0 data.aws_vpc_peering_connection.peer_region oc
+5.100.0 data.aws_vpc_peering_connection.region oc
+5.100.0 resource.aws_api_gateway_account.reset_on_delete od
+5.100.0 resource.aws_api_gateway_deployment.canary_settings block old
+5.100.0 resource.aws_api_gateway_deployment.execution_arn cd
+5.100.0 resource.aws_api_gateway_deployment.invoke_url cd
+5.100.0 resource.aws_api_gateway_deployment.stage_description od
+5.100.0 resource.aws_api_gateway_deployment.stage_name od
+5.100.0 resource.aws_batch_compute_environment.compute_environment_name oc
+5.100.0 resource.aws_batch_compute_environment.compute_environment_name_prefix oc
+5.100.0 resource.aws_batch_job_queue.compute_environments od
+5.100.0 resource.aws_cloudfront_response_headers_policy.etag oc
+5.100.0 resource.aws_dms_endpoint.s3_settings block
+5.100.0 resource.aws_dx_gateway_association.vpn_gateway_id od
+5.100.0 resource.aws_ecs_task_definition.inference_accelerator block
+5.100.0 resource.aws_eip.vpc ocd
+5.100.0 resource.aws_eks_addon.resolve_conflicts od
+5.100.0 resource.aws_flow_log.log_group_name ocd
+5.100.0 resource.aws_guardduty_organization_configuration.auto_enable ocd
+5.100.0 resource.aws_instance.cpu_core_count ocd
+5.100.0 resource.aws_instance.cpu_threads_per_core ocd
+5.100.0 resource.aws_launch_template.elastic_gpu_specifications block old
+5.100.0 resource.aws_launch_template.elastic_inference_accelerator block old
+5.100.0 resource.aws_networkmanager_core_network.base_policy_region od
+5.100.0 resource.aws_opensearch_domain.kibana_endpoint cd
+5.100.0 resource.aws_opsworks_application old type
+5.100.0 resource.aws_opsworks_custom_layer old type
+5.100.0 resource.aws_opsworks_ecs_cluster_layer old type
+5.100.0 resource.aws_opsworks_ganglia_layer old type
+5.100.0 resource.aws_opsworks_haproxy_layer old type
+5.100.0 resource.aws_opsworks_instance old type
+5.100.0 resource.aws_opsworks_java_app_layer old type
+5.100.0 resource.aws_opsworks_memcached_layer old type
+5.100.0 resource.aws_opsworks_mysql_layer old type
+5.100.0 resource.aws_opsworks_nodejs_app_layer old type
+5.100.0 resource.aws_opsworks_permission old type
+5.100.0 resource.aws_opsworks_php_app_layer old type
+5.100.0 resource.aws_opsworks_rails_app_layer old type
+5.100.0 resource.aws_opsworks_rds_db_instance old type
+5.100.0 resource.aws_opsworks_stack old type
+5.100.0 resource.aws_opsworks_static_web_layer old type
+5.100.0 resource.aws_opsworks_user_profile old type
+5.100.0 resource.aws_redshift_cluster.cluster_public_key oc
+5.100.0 resource.aws_redshift_cluster.cluster_revision_number oc
+5.100.0 resource.aws_redshift_cluster.endpoint oc
+5.100.0 resource.aws_redshift_cluster.logging block old
+5.100.0 resource.aws_redshift_cluster.snapshot_copy block old
+5.100.0 resource.aws_sagemaker_notebook_instance.accelerator_types od
+5.100.0 resource.aws_simpledb_domain old type
+5.100.0 resource.aws_spot_instance_request.block_duration_minutes o
+5.100.0 resource.aws_spot_instance_request.cpu_core_count ocd
+5.100.0 resource.aws_spot_instance_request.cpu_threads_per_core ocd
+5.100.0 resource.aws_ssm_association.instance_id od
+5.100.0 resource.aws_worklink_fleet old type
+5.100.0 resource.aws_worklink_website_certificate_authority_association old type
+6.0.0 data.aws_batch_compute_environment.compute_environment_name -
+6.0.0 data.aws_ecs_task_definition.inference_accelerator -
+6.0.0 data.aws_ecs_task_execution.overrides.inference_accelerator_overrides -
+6.0.0 data.aws_globalaccelerator_accelerator.id c
+6.0.0 data.aws_identitystore_group.filter -
+6.0.0 data.aws_identitystore_user.filter -
+6.0.0 data.aws_launch_template.elastic_gpu_specifications -
+6.0.0 data.aws_launch_template.elastic_inference_accelerator -
+6.0.0 data.aws_opensearch_domain.kibana_endpoint -
+6.0.0 data.aws_quicksight_data_set.tags_all -
+6.0.0 data.aws_redshift_service_account -
+6.0.0 data.aws_service_discovery_service.tags_all -
+6.0.0 data.aws_vpc_peering_connection.peer_region c
+6.0.0 data.aws_vpc_peering_connection.region cd
+6.0.0 resource.aws_api_gateway_account.reset_on_delete -
+6.0.0 resource.aws_api_gateway_deployment.canary_settings -
+6.0.0 resource.aws_api_gateway_deployment.execution_arn -
+6.0.0 resource.aws_api_gateway_deployment.invoke_url -
+6.0.0 resource.aws_api_gateway_deployment.stage_description -
+6.0.0 resource.aws_api_gateway_deployment.stage_name -
+6.0.0 resource.aws_batch_compute_environment.compute_environment_name -
+6.0.0 resource.aws_batch_compute_environment.compute_environment_name_prefix -
+6.0.0 resource.aws_batch_job_queue.compute_environments -
+6.0.0 resource.aws_cloudfront_response_headers_policy.etag c
+6.0.0 resource.aws_dms_endpoint.s3_settings -
+6.0.0 resource.aws_dx_gateway_association.vpn_gateway_id -
+6.0.0 resource.aws_ecs_task_definition.inference_accelerator -
+6.0.0 resource.aws_eip.vpc -
+6.0.0 resource.aws_eks_addon.resolve_conflicts -
+6.0.0 resource.aws_flow_log.log_group_name -
+6.0.0 resource.aws_guardduty_organization_configuration.auto_enable -
+6.0.0 resource.aws_instance.cpu_core_count -
+6.0.0 resource.aws_instance.cpu_threads_per_core -
+6.0.0 resource.aws_launch_template.elastic_gpu_specifications -
+6.0.0 resource.aws_launch_template.elastic_inference_accelerator -
+6.0.0 resource.aws_networkmanager_core_network.base_policy_region -
+6.0.0 resource.aws_opensearch_domain.kibana_endpoint -
+6.0.0 resource.aws_opsworks_application -
+6.0.0 resource.aws_opsworks_custom_layer -
+6.0.0 resource.aws_opsworks_ecs_cluster_layer -
+6.0.0 resource.aws_opsworks_ganglia_layer -
+6.0.0 resource.aws_opsworks_haproxy_layer -
+6.0.0 resource.aws_opsworks_instance -
+6.0.0 resource.aws_opsworks_java_app_layer -
+6.0.0 resource.aws_opsworks_memcached_layer -
+6.0.0 resource.aws_opsworks_mysql_layer -
+6.0.0 resource.aws_opsworks_nodejs_app_layer -
+6.0.0 resource.aws_opsworks_permission -
+6.0.0 resource.aws_opsworks_php_app_layer -
+6.0.0 resource.aws_opsworks_rails_app_layer -
+6.0.0 resource.aws_opsworks_rds_db_instance -
+6.0.0 resource.aws_opsworks_stack -
+6.0.0 resource.aws_opsworks_static_web_layer -
+6.0.0 resource.aws_opsworks_user_profile -
+6.0.0 resource.aws_redshift_cluster.cluster_public_key c
+6.0.0 resource.aws_redshift_cluster.cluster_revision_number c
+6.0.0 resource.aws_redshift_cluster.endpoint c
+6.0.0 resource.aws_redshift_cluster.logging -
+6.0.0 resource.aws_redshift_cluster.snapshot_copy -
+6.0.0 resource.aws_sagemaker_notebook_instance.accelerator_types -
+6.0.0 resource.aws_simpledb_domain -
+6.0.0 resource.aws_spot_instance_request.block_duration_minutes -
+6.0.0 resource.aws_spot_instance_request.cpu_core_count -
+6.0.0 resource.aws_spot_instance_request.cpu_threads_per_core -
+6.0.0 resource.aws_ssm_association.instance_id -
+6.0.0 resource.aws_worklink_fleet -
+6.0.0 resource.aws_worklink_website_certificate_authority_association -
+6.75.0 data.aws_arn.id ocd
+6.75.0 data.aws_cloudtrail_service_account old type
+6.75.0 data.aws_cognito_user_pool.user_pool_tags cd
+6.75.0 data.aws_default_tags.id ocd
+6.75.0 data.aws_eks_access_entry.tags_all ocd
+6.75.0 data.aws_ip_ranges.id ocd
+6.75.0 data.aws_lambda_function.source_code_hash cd
+6.75.0 data.aws_lambda_layer_version.source_code_hash cd
+6.75.0 data.aws_networkmanager_core_network_policy_document.segment_actions.via.with_edge_override.use_edge od
+6.75.0 data.aws_partition.id ocd
+6.75.0 data.aws_region.id ocd
+6.75.0 data.aws_region.name ocd
+6.75.0 data.aws_regions.id ocd
+6.75.0 data.aws_s3_bucket_object old type
+6.75.0 data.aws_s3_bucket_objects old type
+6.75.0 data.aws_savingsplans_savings_plan.offering_id cd
+6.75.0 data.aws_secretsmanager_secret_version.arn cd
+6.75.0 data.aws_secretsmanager_secret_versions.arn cd
+6.75.0 data.aws_secretsmanager_secret_versions.name cd
+6.75.0 data.aws_service.id ocd
+6.75.0 data.aws_servicequotas_templates.region od
+6.75.0 data.aws_ssmincidents_replication_set.region cd
+6.75.0 data.aws_vpc.ipv6_association_id cd
+6.75.0 data.aws_vpc.ipv6_cidr_block cd
+6.75.0 data.aws_vpc_endpoint_service.region cd
+6.75.0 data.aws_vpc_peering_connection.region cd
+6.75.0 resource.aws_api_gateway_account.id cd
+6.75.0 resource.aws_api_gateway_domain_name_access_association.id cd
+6.75.0 resource.aws_appconfig_environment.id cd
+6.75.0 resource.aws_arczonalshift_autoshift_observer_notification_status.id cd
+6.75.0 resource.aws_auditmanager_account_registration.id cd
+6.75.0 resource.aws_batch_job_queue.id cd
+6.75.0 resource.aws_bcmdataexports_export.id cd
+6.75.0 resource.aws_bedrock_custom_model.id cd
+6.75.0 resource.aws_bedrock_model_invocation_logging_configuration.id cd
+6.75.0 resource.aws_bedrock_provisioned_model_throughput.id cd
+6.75.0 resource.aws_bedrockagentcore_memory_strategy.memory_execution_role_arn od
+6.75.0 resource.aws_bedrockagentcore_memory_strategy.namespaces ocd
+6.75.0 resource.aws_bedrockagentcore_registry old type
+6.75.0 resource.aws_cloudformation_stack_set_instance.region ocd
+6.75.0 resource.aws_cloudfrontkeyvaluestore_key.id cd
+6.75.0 resource.aws_cloudwatch_event_rule.is_enabled od
+6.75.0 resource.aws_cloudwatch_log_storage_tier_policy.id cd
+6.75.0 resource.aws_cloudwatch_otel_enrichment.id cd
+6.75.0 resource.aws_codeconnections_connection.id cd
+6.75.0 resource.aws_codeconnections_host.id cd
+6.75.0 resource.aws_config_aggregate_authorization.region ocd
+6.75.0 resource.aws_devopsguru_event_sources_config.id cd
+6.75.0 resource.aws_devopsguru_service_integration.id cd
+6.75.0 resource.aws_dms_s3_endpoint.kms_key_arn ocd
+6.75.0 resource.aws_dx_hosted_connection.region cd
+6.75.0 resource.aws_dynamodb_table.global_secondary_index.hash_key ocd
+6.75.0 resource.aws_dynamodb_table.global_secondary_index.range_key od
+6.75.0 resource.aws_ec2_capacity_manager.id cd
+6.75.0 resource.aws_ecs_express_gateway_service.current_deployment cd
+6.75.0 resource.aws_elastictranscoder_pipeline old type
+6.75.0 resource.aws_elastictranscoder_preset old type
+6.75.0 resource.aws_evidently_feature old type
+6.75.0 resource.aws_evidently_launch old type
+6.75.0 resource.aws_evidently_project old type
+6.75.0 resource.aws_evidently_segment old type
+6.75.0 resource.aws_guardduty_detector.datasources block old
+6.75.0 resource.aws_guardduty_organization_configuration.datasources block old
+6.75.0 resource.aws_iam_role.inline_policy block old
+6.75.0 resource.aws_iam_role.managed_policy_arns ocd
+6.75.0 resource.aws_instance.network_interface block old
+6.75.0 resource.aws_kendra_data_source.configuration.s3_configuration block old
+6.75.0 resource.aws_kendra_data_source.configuration.web_crawler_configuration block old
+6.75.0 resource.aws_kinesis_account_settings.id cd
+6.75.0 resource.aws_kinesis_analytics_application old type
+6.75.0 resource.aws_media_store_container old type
+6.75.0 resource.aws_media_store_container_policy old type
+6.75.0 resource.aws_observabilityadmin_telemetry_enrichment.id cd
+6.75.0 resource.aws_observabilityadmin_telemetry_evaluation.id cd
+6.75.0 resource.aws_observabilityadmin_telemetry_evaluation_for_organization.id cd
+6.75.0 resource.aws_organizations_account.status cd
+6.75.0 resource.aws_osis_pipeline.id cd
+6.75.0 resource.aws_pinpoint_app.campaign_hook block old
+6.75.0 resource.aws_pinpoint_app.limits block old
+6.75.0 resource.aws_pinpoint_app.quiet_time block old
+6.75.0 resource.aws_pinpoint_email_channel old type
+6.75.0 resource.aws_pinpoint_email_template old type
+6.75.0 resource.aws_pinpoint_event_stream old type
+6.75.0 resource.aws_pinpointsmsvoicev2_account_default_protect_configuration.id cd
+6.75.0 resource.aws_rds_integration.id cd
+6.75.0 resource.aws_redshift_cluster.aqua_configuration_status ocd
+6.75.0 resource.aws_redshift_logging.id cd
+6.75.0 resource.aws_rekognition_stream_processor.stream_processor_arn cd
+6.75.0 resource.aws_resourceexplorer2_index.id cd
+6.75.0 resource.aws_resourceexplorer2_view.id cd
+6.75.0 resource.aws_route53_cidr_location.id cd
+6.75.0 resource.aws_s3_bucket.acceleration_status ocd
+6.75.0 resource.aws_s3_bucket.acl ocd
+6.75.0 resource.aws_s3_bucket.cors_rule block old
+6.75.0 resource.aws_s3_bucket.grant block old
+6.75.0 resource.aws_s3_bucket.lifecycle_rule block old
+6.75.0 resource.aws_s3_bucket.logging block old
+6.75.0 resource.aws_s3_bucket.object_lock_configuration block old
+6.75.0 resource.aws_s3_bucket.object_lock_configuration.object_lock_enabled od
+6.75.0 resource.aws_s3_bucket.object_lock_configuration.rule block old
+6.75.0 resource.aws_s3_bucket.policy ocd
+6.75.0 resource.aws_s3_bucket.replication_configuration block old
+6.75.0 resource.aws_s3_bucket.request_payer ocd
+6.75.0 resource.aws_s3_bucket.server_side_encryption_configuration block old
+6.75.0 resource.aws_s3_bucket.versioning block old
+6.75.0 resource.aws_s3_bucket.website block old
+6.75.0 resource.aws_s3_bucket.website_domain cd
+6.75.0 resource.aws_s3_bucket.website_endpoint cd
+6.75.0 resource.aws_s3_bucket_abac.expected_bucket_owner od
+6.75.0 resource.aws_s3_bucket_accelerate_configuration.expected_bucket_owner od
+6.75.0 resource.aws_s3_bucket_acl.access_control_policy.grant.grantee.display_name cd
+6.75.0 resource.aws_s3_bucket_acl.access_control_policy.owner.display_name ocd
+6.75.0 resource.aws_s3_bucket_acl.expected_bucket_owner od
+6.75.0 resource.aws_s3_bucket_cors_configuration.expected_bucket_owner od
+6.75.0 resource.aws_s3_bucket_lifecycle_configuration.expected_bucket_owner ocd
+6.75.0 resource.aws_s3_bucket_lifecycle_configuration.id cd
+6.75.0 resource.aws_s3_bucket_lifecycle_configuration.rule.prefix ocd
+6.75.0 resource.aws_s3_bucket_logging.expected_bucket_owner od
+6.75.0 resource.aws_s3_bucket_logging.target_grant.grantee.display_name cd
+6.75.0 resource.aws_s3_bucket_metadata_configuration.expected_bucket_owner od
+6.75.0 resource.aws_s3_bucket_object old type
+6.75.0 resource.aws_s3_bucket_object_lock_configuration.expected_bucket_owner od
+6.75.0 resource.aws_s3_bucket_replication_configuration.rule.prefix od
+6.75.0 resource.aws_s3_bucket_request_payment_configuration.expected_bucket_owner od
+6.75.0 resource.aws_s3_bucket_server_side_encryption_configuration.expected_bucket_owner od
+6.75.0 resource.aws_s3_bucket_versioning.expected_bucket_owner od
+6.75.0 resource.aws_s3_bucket_website_configuration.expected_bucket_owner od
+6.75.0 resource.aws_s3_directory_bucket.id cd
+6.75.0 resource.aws_savingsplans_savings_plan.offering_id cd
+6.75.0 resource.aws_secretsmanager_secret_version.arn cd
+6.75.0 resource.aws_securityhub_automation_rule.id cd
+6.75.0 resource.aws_securitylake_data_lake.id cd
+6.75.0 resource.aws_securitylake_subscriber_notification.endpoint_id cd
+6.75.0 resource.aws_service_discovery_service.health_check_custom_config.failure_threshold od
+6.75.0 resource.aws_servicequotas_auto_management.id cd
+6.75.0 resource.aws_servicequotas_template.region ocd
+6.75.0 resource.aws_shield_application_layer_automatic_response.id cd
+6.75.0 resource.aws_spot_instance_request.network_interface block old
+6.75.0 resource.aws_ssmcontacts_rotation.id cd
+6.75.0 resource.aws_ssmincidents_replication_set.region block old
+6.75.0 resource.aws_ssoadmin_application.application_arn cd
+6.75.0 resource.aws_ssoadmin_application.id cd
+6.75.0 resource.aws_ssoadmin_application_assignment_configuration.id cd
+6.75.0 resource.aws_ssoadmin_trusted_token_issuer.id cd
+6.75.0 resource.aws_wafv2_web_acl_rule.statement.managed_rule_group_statement.managed_rule_group_configs.login_path od
+6.75.0 resource.aws_wafv2_web_acl_rule.statement.managed_rule_group_statement.managed_rule_group_configs.password_field block old
+6.75.0 resource.aws_wafv2_web_acl_rule.statement.managed_rule_group_statement.managed_rule_group_configs.payload_type ocd
+6.75.0 resource.aws_wafv2_web_acl_rule.statement.managed_rule_group_statement.managed_rule_group_configs.username_field block old
+6.75.0 resource.aws_xray_trace_segment_destination.id cd
+# only the official way knows the settings of the provider; from the upgrade guides, not measured yet
+5.0.0 provider.aws type
+5.0.0 provider.aws.s3_force_path_style -
+5.0.0 provider.aws.shared_credentials_file -
+5.0.0 provider.aws.skip_get_ec2_platforms -
+6.0.0 provider.aws type
+6.0.0 provider.aws.endpoints.opsworks -
+6.0.0 provider.aws.endpoints.worklink -

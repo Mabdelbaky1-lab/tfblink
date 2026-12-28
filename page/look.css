@@ -1,0 +1,135 @@
+/* The look. Colours and sizes stand at the top, LOOK.md explains them. Logical sides only, so the page works from left to right and from right to left. */
+@font-face { font-family: Aly; font-weight: 400 900; font-display: swap; src: url(fonts/alyamama-latin.woff2) format("woff2") }
+@font-face { font-family: Aly; font-weight: 400 900; font-display: swap; src: url(fonts/alyamama-arabic.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC }
+@font-face { font-family: Fira; font-weight: 400; font-display: swap; src: url(fonts/FiraCode-Regular.woff2) format("woff2") }
+
+:root { color-scheme: light;
+  --page: #FFFFFF; --bank: #E3EEEB; --ink: #0E2B29; --quiet: #46605D; --edge: #A9C1BC; --wire: #22857A;
+  --box: #0F4A45; --boxink: #FFFFFF; --boxquiet: #C3DDD8; --boxedge: #6FA39B;
+  --break: #C4231A; --old: #855600; --look: #2B58C4; --skip: #566B68; --hit: #FBD9D3; --put: #C5E6DC; --focus: #2B58C4;
+  --seam: 88px; --side: clamp(16px, 3.4vw, 56px); --row: 25px; --text: 17px; --small: 15px; --code: 14.5px }
+:root[data-look=dark] { color-scheme: dark;
+  --page: #0F2422; --bank: #19362F; --bank: #193632; --ink: #EAF4F1; --quiet: #A9C2BD; --edge: #48696395; --edge: #486963; --wire: #55B8A9;
+  --box: #1D5B54; --boxink: #FFFFFF; --boxquiet: #CBE3DE; --boxedge: #7FB5AC;
+  --break: #FF9385; --old: #F2C262; --look: #A6BFFF; --skip: #A3B7B3; --hit: #6B2A24; --put: #1E5E50; --focus: #A6BFFF }
+
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 16px }
+body { margin: 0; background: var(--page); color: var(--ink); font: 430 var(--text)/1.5 Aly, Georgia, serif; font-variant-numeric: tabular-nums lining-nums }
+html[lang=ar] body { line-height: 1.75; font-family: Aly, "Geeza Pro", "Segoe UI", sans-serif }
+h1, h2, h3, p, ol, ul, pre, figure { margin: 0; padding: 0 }
+ol, ul { list-style: none }
+h1, h2, h3 { font-weight: 750; text-wrap: balance }
+h1 { font-size: clamp(30px, 3.2vw, 46px); line-height: 1.12; letter-spacing: -.015em }
+h2 { font-size: clamp(26px, 2.5vw, 36px); line-height: 1.2; letter-spacing: -.01em }
+h3 { font-size: 20px; line-height: 1.35 }
+html[lang=ar] :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.4 }
+html[lang=ar] h1 { font-size: clamp(28px, 2.9vw, 41px) }
+button, input, select { font: inherit; color: inherit }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px } a:hover { text-decoration-thickness: 2px }
+code, pre, .mono { font-family: Fira, ui-monospace, Menlo, Consolas, monospace; font-variant-ligatures: none; font-feature-settings: "calt" 0; font-size: .88em; letter-spacing: -.01em }
+code, .mono, pre { direction: ltr; unicode-bidi: isolate }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px }
+.box :focus-visible { outline-color: #FFF }
+#result:focus-visible, .change:focus-visible, .place:focus-visible { outline: none } /* only a place to read on from, nothing to press */
+[hidden] { display: none !important }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip-link { position: absolute; inset-inline-start: 8px; top: -80px; background: var(--box); color: var(--boxink); padding: 10px 16px; z-index: 9 } .skip-link:focus { top: 8px }
+.wide { max-width: 1392px; margin-inline: auto; padding-inline: var(--side) }
+.quiet { color: var(--quiet) } .small { font-size: var(--small) }
+
+.top { display: flex; align-items: center; gap: 4px 22px; min-height: 60px; flex-wrap: wrap }
+.brand { display: flex; align-items: center; gap: 9px; font-size: 23px; font-weight: 780; text-decoration: none; margin-inline-end: auto; letter-spacing: -.01em }
+.brand svg { width: 28px; height: 28px; flex: none }
+.top button { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px } .top button:hover { text-decoration-thickness: 2px }
+.top :is(a, button):not(.brand) { font-size: 16px; min-height: 32px; display: inline-flex; align-items: center }
+
+.ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 20px 56px; align-items: center; padding-block: 8px 22px }
+.ask .sub { font-size: 19px; margin-top: 16px; max-width: 58ch; text-wrap: pretty; color: var(--quiet) }
+.box { background: var(--box); color: var(--boxink); padding: 20px 24px 18px; border-radius: 6px; position: relative }
+.box h2 { font-size: 25px; margin-bottom: 12px }
+.box .line { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap }
+.box p { color: var(--boxquiet); font-size: var(--small); margin-top: 8px }
+.box label { display: block; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--boxedge); font-weight: 600 }
+.box form .line { margin-top: 7px; flex-wrap: nowrap }
+.box input[type=text] { flex: 1; min-width: 0; height: 42px; border: 1px solid var(--boxedge); border-radius: 4px; padding: 0 12px; background: #FFFFFF14; color: #FFF; font-family: Fira, monospace; font-size: 15px; direction: ltr }
+.box input::placeholder { color: var(--boxquiet); opacity: 1 }
+.big { background: #FFF; color: #0E2B29; border: 0; border-radius: 4px; height: 42px; padding: 0 18px; font-weight: 700; cursor: pointer; white-space: nowrap } .big:hover { background: #DDEEEA }
+.box .plain { background: none; border: 0; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+.over .box { outline: 4px solid var(--wire); outline-offset: 4px }
+.hot, .over .calm { display: none } .over .hot { display: inline } .over .ask > :first-child, .over .result { opacity: .3 }
+
+.note { color: var(--quiet); font-size: 16px } .again { margin-inline-start: 14px }
+.head { display: flex; flex-wrap: wrap; gap: 10px 40px; align-items: flex-end; justify-content: space-between; padding-bottom: 14px }
+.head > :first-child { flex: 1 1 480px; min-width: 0 }
+.tally { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 4px } .tally a { display: inline-flex; gap: 7px; align-items: center; text-decoration: none; min-height: 30px } .tally a:hover span { text-decoration: underline }
+.warn { flex-basis: 100%; font-size: 15px; color: var(--quiet); max-width: 62ch }
+.g { width: 17px; height: 17px; flex: none; color: var(--c) }
+.c-break { --c: var(--break) } .c-before { --c: var(--break) } .c-rule { --c: var(--ink) } .c-old { --c: var(--old) } .c-look { --c: var(--look) } .c-skip { --c: var(--skip) } .c-pass { --c: var(--wire) }
+.acts { display: flex; flex-wrap: wrap; gap: 8px }
+.act { border: 1px solid var(--edge); background: var(--page); border-radius: 4px; min-height: 42px; padding: 4px 15px; cursor: pointer; font-weight: 600; text-align: start; line-height: 1.25 } .act:hover { border-color: var(--ink) }
+.act small { display: block; font-weight: 430; font-size: 14px; color: var(--quiet) } .act.first { background: var(--ink); color: var(--page); border-color: var(--ink) } .act.first small { color: inherit }
+html[lang=ar] .act small { line-height: 1.5 }
+
+/* Two banks and the gap between them. The same three columns carry the picture and every piece of code below it. */
+.banks { display: grid; grid-template-columns: minmax(0, 1fr) var(--seam) minmax(0, 1fr); position: relative; background: linear-gradient(90deg, var(--bank) calc(50% - var(--seam) / 2), transparent 0 calc(50% + var(--seam) / 2), var(--bank) 0) }
+.vers > div { padding: 10px 16px 6px; grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px } .vers > div + div { grid-column: 3 }
+.vers label { font-weight: 700 } .vers .note { font-size: 15px }
+.pick { display: flex; gap: 12px; align-items: center; margin-top: 16px; font-weight: 700 } select { appearance: none; border: 1px solid var(--edge); border-radius: 4px; background: var(--page) linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 15px) 14px / 6px 6px no-repeat; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-position: calc(100% - 15px) 13px, calc(100% - 10px) 13px; background-size: 5px 5px; background-repeat: no-repeat; height: 34px; padding: 0 30px 0 11px; font-family: Fira, monospace; font-size: 16px; cursor: pointer; direction: ltr }
+.wires { position: relative; padding-block: 6px 12px } .wires ol { grid-column: 1 / -1 } .wires > svg { position: absolute; inset: 6px 0 12px 0; width: 100%; height: calc(100% - 18px); overflow: visible; pointer-events: none }
+[dir=rtl] .wires > svg { transform: scaleX(-1) }
+.wires li { display: grid; grid-template-columns: minmax(0, 1fr) var(--seam) minmax(0, 1fr); height: var(--row); align-items: center; position: relative; z-index: 1 }
+.wires li > * { background: var(--bank); justify-self: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 88% }
+.wires .file { padding-inline: 16px 10px; grid-column: 1; font-size: 14px; line-height: 1.5; color: var(--ink); text-decoration: none } a.file:hover { text-decoration: underline }
+.wires .hit .file { color: var(--c) } .wires .rest .file { color: var(--quiet); font-family: Aly; font-size: 15px; direction: inherit }
+.wires .what { grid-column: 3; margin-inline-start: 34px; padding-inline: 8px 10px; font-size: 15px; line-height: 1.5; color: var(--c); font-weight: 600 } .onlyphone { display: none !important } .wires li.many { height: 74px } .result.mine { padding-top: 14px } .wires .what code { font-weight: 400; font-size: 14px }
+.w { fill: none; stroke-width: 2.5; stroke: var(--wire); stroke-linecap: round } .w.thin { stroke-width: 1.2 } .w.cut { stroke: var(--break); stroke-width: 3.5 } .w.dots { stroke: var(--skip); stroke-dasharray: .1 7 } .knot { stroke: none; fill: var(--old) } .gate { fill: none; stroke: var(--ink); stroke-width: 4 } .ring { fill: var(--page); stroke: var(--look); stroke-width: 2.5 }
+@media (prefers-reduced-motion: no-preference) { .run .w { stroke-dasharray: 1; stroke-dashoffset: 1; animation: run .8s cubic-bezier(.3, .1, .2, 1) forwards } .run .w.dots { animation: none; stroke-dasharray: .1 7; stroke-dashoffset: 0 } .run :is(.knot, .ring, .gate) { opacity: 0; animation: show .2s .5s forwards } }
+@keyframes run { to { stroke-dashoffset: 0 } } @keyframes show { to { opacity: 1 } }
+.facts { padding-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px var(--seam); font-size: 16px; color: var(--quiet) }
+
+.group { padding-top: 44px } .group > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding-bottom: 6px } .group h2 { display: flex; align-items: baseline; gap: 10px; color: var(--c); font-size: 28px } .group h2 .g { width: 23px; height: 23px; align-self: center } .group header p { color: var(--quiet) }
+.scroll { overflow-x: auto } table { border-collapse: collapse; width: 100%; background: var(--bank); font-size: 15px } th, td { padding: 7px 14px; text-align: start; font-weight: 400; white-space: nowrap } thead th { font-weight: 650; border-bottom: 3px solid var(--page) } tbody tr + tr > * { border-top: 1px solid var(--page) } tbody th { color: var(--c); white-space: normal; overflow-wrap: anywhere; direction: ltr; min-width: 170px } [dir=rtl] tbody th { text-align: right } td.some { color: var(--c); font-weight: 650 } td.none { color: var(--quiet) } .more { margin-top: 10px }
+.change { padding-top: 14px } .change + .change { padding-top: 26px }
+.change > header { display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: baseline; justify-content: space-between; padding-bottom: 7px }
+.change h3 { font-weight: 650; display: flex; flex-wrap: wrap; gap: 0 11px; align-items: baseline } .change h3 .type { color: var(--quiet) } .change h3 code { overflow-wrap: anywhere } .change h3 > * { min-width: 0 }
+.marks { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: var(--small); color: var(--quiet) } .marks b { color: var(--ink); font-weight: 650 }
+.place { min-height: 62px } .place + .place { border-top: 1px solid var(--page) }
+.place > div { padding: 9px 16px 11px; min-width: 0 } .place > :first-child { grid-column: 1 } .place > :last-child { grid-column: 3 }
+.place .at { font-size: 13.5px; color: var(--quiet); display: block; text-align: start; overflow-wrap: anywhere }
+.place pre { font-size: var(--code); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; margin-top: 2px } .place mark { background: var(--hit); color: inherit; border-radius: 2px; padding: 1px 0 } .place .new mark { background: var(--put) }
+.c-old .place .was mark { background: none; box-shadow: inset 0 -2px var(--old) } .c-rule .place .was mark { background: none; box-shadow: inset 0 -2px var(--ink) } .c-look .place .was mark { background: none; box-shadow: inset 0 -2px var(--look) }
+.place .g { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%) }
+.place .do { padding-top: 0 } .change .tip { padding-top: 7px; max-width: 74ch }
+.place .new p { font-size: 16px; margin-top: 2px } .lab { display: none }
+.more { margin-top: 10px }
+.reasons li { background: var(--bank); padding: 10px 16px; margin-top: 2px } .reasons .at { font-size: 14px; color: var(--quiet); display: block; text-align: start; overflow-wrap: anywhere } 
+
+.say { background: var(--bank); padding: 34px clamp(18px, 3vw, 44px) 38px; border-inline-start: 8px solid var(--c, var(--look)) } .say p { margin-top: 8px; max-width: 66ch; font-size: 19px } .say .act { margin-top: 18px }
+.bar { height: 10px; background: var(--page); margin-top: 18px; max-width: 560px } .bar i { display: block; height: 100%; background: var(--wire) }
+
+.part { padding-top: 64px } .part > header { max-width: 70ch; padding-bottom: 16px } .part > header p { color: var(--quiet); font-size: 18px }
+.hist form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-bottom: 14px } .hist label { font-weight: 650 } .hist input { height: 42px; width: 270px; max-width: 100%; border: 1px solid var(--edge); border-radius: 4px; background: var(--page); padding: 0 12px; font-family: Fira, monospace; font-size: 15px; direction: ltr }
+.life { background: var(--bank); padding: 8px 16px 14px; position: relative; display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); overflow: hidden } .life .tick { position: relative; height: 30px } .life .tick span { position: absolute; top: 4px; font-size: 14px; transform: translateX(-50%) } [dir=rtl] .life .tick span { transform: translateX(50%) }
+.life li { display: contents } .life ol { display: contents } .life .nm { font-size: 14px; min-height: 30px; line-height: 1.25; display: flex; align-items: center; justify-self: start; overflow-wrap: anywhere } .life .track { position: relative; min-height: 30px } .life svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible } [dir=rtl] .life svg { transform: scaleX(-1) } .life .end { position: absolute; top: 3px; font-size: 15px; font-weight: 600; color: var(--c); padding-inline: 6px; background: var(--bank); white-space: nowrap }
+.life .rule { stroke: var(--page); stroke-width: 3 } .life .tick span { font-family: Fira, monospace }
+.setup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 32px } .setup > div { display: flex; flex-direction: column } .setup p { color: var(--quiet); padding: 4px 0 10px } .setup pre { background: var(--bank); padding: 14px 16px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; flex: 1; text-align: left } .setup .act { align-self: start; margin-top: 8px; min-height: 36px }
+.link { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer }
+.trialbar { background: var(--bank); font-size: 16px } .trialbar .wide { display: block; padding-block: 7px } .versions { display: flex; flex-wrap: wrap; gap: 4px 26px; padding-bottom: 18px } .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 2px } .types li { background: var(--bank); padding: 6px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: 15px; overflow-wrap: anywhere } .is-not { color: var(--quiet) } .is-in span { color: var(--wire); font-weight: 650 }
+.foot { margin-top: 72px; border-top: 8px solid var(--bank); padding-block: 22px 40px; font-size: var(--small); color: var(--quiet) } .foot p { max-width: 130ch; text-wrap: pretty }
+
+dialog { border: 0; padding: 22px 24px 24px; background: var(--page); color: var(--ink); width: min(860px, calc(100vw - 24px)); border-radius: 6px } dialog::backdrop { background: #0A1F1DCC } dialog canvas { width: 100%; height: auto; display: block; margin-block: 12px } dialog .line { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center } dialog label { display: flex; gap: 8px; align-items: center; margin-inline-end: auto; cursor: pointer } dialog input { width: 19px; height: 19px; accent-color: var(--wire) }
+
+@media (max-width: 1080px) { .wires .was { display: none } .wires .what { margin-inline-start: 28px; max-width: calc(100% - 32px) } .ask { grid-template-columns: minmax(0, 1fr) } .setup { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 720px) {
+  :root { --seam: 34px; --row: 46px; --code: 13.5px } .top { gap: 2px 18px; min-height: 52px } .brand { font-size: 21px } .top .far { display: none !important }
+  .box { padding: 16px } .ask { padding-top: 6px } .ask .sub { font-size: 17px; margin-top: 8px }
+  .vers > div { flex-direction: column; align-items: flex-start; padding: 8px 10px 4px } .vers .note { font-size: 14px; line-height: 1.35 } html[lang=ar] .vers .note { line-height: 1.6 }
+  .wires .file { padding-inline: 10px 6px; font-size: 12.5px; max-width: 92%; white-space: normal; overflow-wrap: anywhere; line-height: 1.3 } .wires .what { margin-inline-start: 12px; padding-inline: 4px; font-size: 14px; line-height: 1.3; white-space: normal; max-width: calc(100% - 14px) } .onlyphone { display: none !important } .wires li.many { height: 74px } .result.mine { padding-top: 14px } .wires .what code { font-size: 12.5px; overflow-wrap: anywhere } .wires .pass, .wires .was { display: none } .onlyphone { display: grid !important }
+  .facts { grid-template-columns: minmax(0, 1fr) } .box input[type=text] { font-size: 14px; padding: 0 9px } .box .big { padding: 0 14px }
+  .head { gap: 14px } .head > :first-child { flex-basis: 100% } .acts { width: 100% } .acts .act { flex: 1 1 40%; text-align: center } .acts .first { flex-basis: 100% } th, td { padding: 6px 9px } tbody th { min-width: 130px }
+  .place.banks { display: block; background: var(--bank) } .place > div { padding: 9px 12px } .place > :last-child { border-top: 3px solid var(--page) } .place .g { display: none } .lab { display: block; font-size: 14px; font-weight: 650 }
+  .life { grid-template-columns: minmax(0, 1fr); padding-inline: 12px } .life .corner { display: none } .life svg { overflow: hidden } .life .tick span { font-size: 12.5px } .life .nm { min-height: 26px; padding-top: 6px } .life .track { height: 24px } .life .end { top: 0; font-size: 14px }
+  .part { padding-top: 48px }
+}
+@media (forced-colors: active) { .w { stroke: CanvasText } .w.cut { stroke: Mark } .banks { border: 1px solid } .act, .big { border: 1px solid } }

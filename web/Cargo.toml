@@ -1,0 +1,13 @@
+[package]
+name = "tfblink-web"
+description = "The engine for a browser worker: a few exported functions, no imported one."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tfblink-core = { path = "../core" }

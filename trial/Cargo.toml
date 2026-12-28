@@ -1,0 +1,23 @@
+# ONLY FOR TRYING on a Mac without Rust's part for the web. Not a member of the project's workspace.
+[workspace]
+
+[package]
+name = "tfblink-web-trial"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "lib.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+tfblink-core = { path = "../core" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false

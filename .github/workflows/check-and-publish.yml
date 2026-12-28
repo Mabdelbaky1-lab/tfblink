@@ -1,0 +1,9 @@
+# Not written yet. The file is here because GitHub starts a workflow by hand only when a file of this name is on the main branch.
+name: check-and-publish
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  empty:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps: [{ run: 'echo "RESULT bad: this workflow is not written yet"' }]
