@@ -1,5 +1,5 @@
 variable "l" {
-  type    = list(string)
+  type    = list(any)
   default = []
 }
 resource "aws_vpc" "a" {

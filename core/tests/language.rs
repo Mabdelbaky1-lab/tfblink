@@ -26,7 +26,7 @@ variable "list" {
   }
 }
 variable "anything" {}
-variable "old_way" { type = "string" }
+variable "short" { type = list }
 locals {
   a      = { x = 1, "y" = 2, (var.anything) = 3 }
   b      = [for k, v in var.list : v.name if v.size > 1]
@@ -302,6 +302,13 @@ fn the_old_star() {
     assert_eq!(breaks(&net("aws_net.c.*.parts.0.pi")).len(), 1);
     assert_eq!(breaks(&net("aws_net.c.*.parts[0].ip")).len(), 1);
 }
+#[test]
+fn types_in_quotes() {
+    assert_eq!(breaks("variable \"l\" {\n  type = \"list\"\n}"), ["main.tf:2:10 quoted_type | A type stands without quotes: remove them around `list`."]);
+    let json = r#"{"variable":{"l":{"type":"list(string)"}},"output":{"o":{"value":"${var.l[0]}"}}}"#;
+    let j = ask(&mut session(&[("main.tf.json", json)]), r#"{"do":"check","version":"1.0.0"}"#);
+    assert_eq!(places(&j, "breaks"), [""; 0]);
+}
 /// `x["name"]` is the same as `x.name` for the objects of people, but not for blocks and modules (OpenTofu, `validate_traversal.go`, `parse_ref.go`).
 /// The official check has shown us this one in two of our own odd pieces.
 #[test]
@@ -314,7 +321,7 @@ fn names_in_brackets() {
         places(&ask(&mut s, r#"{"do":"check","version":"1.0.0"}"#), "breaks")
     };
     for (x, column) in
-        [(r#"aws_gate.g[0].rule[0]["port"]"#, 30), (r#"aws_gate.g[0]["name"]"#, 22), (r#"try(aws_gate.g[0]["name"], 1)"#, 26), (r#"module.m["a"]["n"]"#, 22)]
+        [(r#"aws_gate.g[0].rule[0]["port"]"#, 32), (r#"aws_gate.g[0]["name"]"#, 24), (r#"try(aws_gate.g[0]["name"], 1)"#, 28), (r#"module.m["a"]["n"]"#, 24)]
     {
         let l = code(x);
         assert!(l.len() == 1 && l[0].starts_with(&format!("main.tf:10:{column} dot_needed |")), "{x}: {l:?}");
