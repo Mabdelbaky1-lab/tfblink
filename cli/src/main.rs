@@ -211,7 +211,7 @@ fn run() -> Result<u8, Fault> {
     }
     let exit = j.number_at("exit") as u8;
     match j.get("text").and_then(Json::text) {
-        Some(t) => print(&signs(color(t)))?,
+        Some(t) => print(&if std::io::stdout().is_terminal() { signs(color(&folded(t, 100))) } else { t.to_string() })?,
         None if what == "patch" => {
             // First the files, then the answer: it says what really happened.
             let written = a.write && write_all(&j)?;
@@ -258,18 +258,43 @@ fn print(t: &str) -> Result<(), String> {
         _ => Ok(()),
     }
 }
+/// Long sentences go on under their beginning, so that the words at the left edge (`BREAKS`, `old`) stay easy to find. Commands stay whole.
+fn folded(t: &str, width: usize) -> String {
+    let fold = |l: &str| {
+        let indent = if l.starts_with("  - ") { 4 } else { 8 };
+        if l.chars().count() <= width || l.starts_with("  tfblink ") || l.starts_with("  by hand") {
+            return l.to_string();
+        }
+        let start = l.len() - l.trim_start().len();
+        let (mut o, mut at) = (l[..start].to_string(), start);
+        for (i, word) in l[start..].split(' ').enumerate() {
+            let n = word.chars().count();
+            if i > 0 && at + 1 + n > width && at > indent {
+                o.push_str(&format!("\n{}", " ".repeat(indent)));
+                at = indent;
+            } else if i > 0 {
+                o.push(' ');
+                at += 1;
+            }
+            o.push_str(word);
+            at += n;
+        }
+        o
+    };
+    t.split('\n').map(fold).collect::<Vec<_>>().join("\n")
+}
 /// The signs of the crossing for a terminal that says it cannot show them.
 fn signs(t: String) -> String {
     let set = ["LC_ALL", "LC_CTYPE", "LANG"].iter().filter_map(std::env::var_os).find(|v| !v.is_empty());
     let utf8 = set.is_none_or(|v| v.to_string_lossy().to_ascii_lowercase().replace('-', "").contains("utf8"));
-    if utf8 || cfg!(windows) || !std::io::stdout().is_terminal() {
+    if utf8 || cfg!(windows) {
         return t;
     }
     SIGNS.iter().zip(["-", ".", "o", "?", "+", "x"]).fold(t, |t, (sign, plain)| t.replace(sign, plain))
 }
 /// A little color, only for eyes: never into a file or a pipe, and not when NO_COLOR is set.
 fn color(t: &str) -> String {
-    if !std::io::stdout().is_terminal() || std::env::var_os("NO_COLOR").is_some() {
+    if std::env::var_os("NO_COLOR").is_some() {
         return t.to_string();
     }
     let paint = |l: &str| {
@@ -506,4 +531,32 @@ fn save(p: &Path, text: &str) -> std::io::Result<()> {
         let _ = fs::remove_file(&new);
     }
     done
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn long_sentences_are_folded_and_lose_nothing() {
+        let t = "BREAKS  a.tf:1:1\n        one two three four five\n  - six seven eight nine ten\nold     2 places: one two three four\n  tfblink patch 6.75.0 a/b --with-update\n";
+        assert_eq!(
+            folded(t, 20),
+            "BREAKS  a.tf:1:1\n        one two\n        three four\n        five\n  - six seven eight\n    nine ten\nold     2 places:\n        one two\n        three four\n  tfblink patch 6.75.0 a/b --with-update\n"
+        );
+        let words = |t: &str| t.split_whitespace().map(String::from).collect::<Vec<_>>();
+        assert_eq!(words(&folded(t, 12)), words(t));
+    }
+    #[test]
+    fn proposed_commands_can_be_typed() {
+        let a = Args { from: "5.100.0".into(), ..Args::default() };
+        let l = [PathBuf::from("live/net"), PathBuf::from("my net"), PathBuf::from("it's;x")];
+        let want = if cfg!(windows) {
+            " live/net \"my net\" \"it's;x\" --from 5.100.0"
+        } else {
+            " live/net 'my net' 'it'\\''s;x' --from 5.100.0"
+        };
+        assert_eq!(call(&a, &l), want);
+        assert_eq!(call(&a, &[PathBuf::from("a\u{1b}[31m")]), "");
+    }
 }

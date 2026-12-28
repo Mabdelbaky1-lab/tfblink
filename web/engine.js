@@ -1,5 +1,6 @@
 // The page's side of the engine.
-//   const engine = startEngine({ module, worker, lists, facts });   // bytes of engine.wasm, text of worker.js, bytes of lists.bin.gz, [bytes of the two .json]
+//   const engine = startEngine({ module, worker, lists, facts });   // bytes of engine.wasm, text of worker.js, bytes of lists.bin.gz, [bytes of the two .json];
+//                                                                   // instead of bytes also a promise of them
 //   await engine.ready;                                             // { lists: {...}, versions: [...] } or { error }
 //   const found = readDrop(event.dataTransfer);                     // at once, inside the drop event
 //   await engine.add(await found);                                  // or: engine.add(readInput(input.files)), engine.add([{ path, text }])
@@ -8,7 +9,7 @@
 // An entry of the list can also be { path, left }: a file that was not handed over, and why (large, closed, link, many). The answers name it.
 // Files are read here and handed to a worker of this page. Nothing in this file can send them anywhere.
 function startEngine({ module, worker, lists, facts }) {
-  const compiled = WebAssembly.compile(module);
+  const compiled = Promise.resolve(module).then((m) => WebAssembly.compile(m));
   // A worker from a blob address is bound by the rules (Content-Security-Policy) of this page: it cannot send anything either.
   const address = URL.createObjectURL(new Blob([worker], { type: 'text/javascript' }));
   const waiting = new Map(), last = { ms: 0, memory: 0 };
@@ -29,7 +30,7 @@ function startEngine({ module, worker, lists, facts }) {
       }
       ok?.(data.answer);
     };
-    return compiled.then((module) => send({ module, lists, facts }));
+    return Promise.all([compiled, lists, ...facts]).then(([module, lists, ...facts]) => send({ module, lists, facts }));
   }
   const engine = {
     last, // time and memory of the last answer
@@ -77,6 +78,7 @@ function isWanted({ path }) {
 const fitting = ({ path, file }) => file.size <= (/\.zip$/i.test(path) ? LARGEST_ZIP : LARGEST) ? { path, file } : { path, left: 'large' };
 // From a drop: files and folders. The entries have to be taken before the first await, afterwards the browser has emptied the list.
 // `count` hears how many files were seen so far; the list carries that number as `seen`.
+// (Everything is there when the folder is chosen with <input webkitdirectory>, or when the page has an address.)
 async function readDrop(transfer, count = () => {}) {
   let seen = 0, full = false;
   const done = (out) => Object.assign(out, { seen });
@@ -99,7 +101,7 @@ async function readDrop(transfer, count = () => {}) {
       out.push(file ? fitting({ path, file }) : { path, left: 'closed' });
     }
     for (const h of handles) if (h) await walk(h, h.name);
-    return done(out);
+    return Object.assign(done(out), { hides: true }); // names with signs like < or ? are left out by Chrome here, without a word; `hides` lets the page say so
   }
   const entries = [...transfer.items].filter((i) => i.kind === 'file').map((i) => i.webkitGetAsEntry?.() ?? i.getAsFile()).filter(Boolean);
   const out = [];

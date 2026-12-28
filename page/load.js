@@ -1,21 +1,37 @@
-// Gets the files of a project. drop() and files() never ask the network for anything. link() asks only the two addresses of GitHub below, and this
-// is the only file with a call to the network. The rule at the top of the page (connect-src) allows nothing else.
+// Gets the files of a project. drop(), files() and paste() of code never ask the network for anything. link() asks only the two addresses of GitHub
+// below, part() only for files that belong to this page. This is the only file with a call to the network, and the rule at the top of the page
+// (connect-src) allows nothing else.
 'use strict'
 const Load = (() => {
   const MAX = 800, API = 'https://api.github.com/repos/', RAW = 'https://raw.githubusercontent.com/'
   let stop = null, turn = 0
   const say = (key, w) => ({ view: 'say', key, with: w }), wanted = p => mayBeCode(p) && !/\.zip$/i.test(p) && !p.split('/').some((_, i, l) => i && isSkipped(l.slice(0, i).join('/')))
+  const plainPath = p => { try { return decodeURIComponent(p) } catch { return p } }
   // One folder around everything is no part of the project: the paths begin inside of it, so that a patch fits there.
   function inside(list) { const top = list[0]?.path.split('/')[0]; return list.length && list.every(f => f.path.startsWith(top + '/')) ? { name: top, files: list.map(f => ({ ...f, path: f.path.slice(top.length + 1) })) } : { name: list.length === 1 ? top.replace(/\.zip$/i, '') : '', files: list } }
-  async function local(list, seen, tell) { const p = inside(list), mine = turn; if (!list.length) return tell(say('none', { n: seen })); const r = await Check.run({ ...p, name: p.name || TEXTS[lang]['res.files'], seen, folder: !list.some(f => /\.zip$/i.test(f.path)) }); if (mine === turn) tell(r) }
+  async function local(list, seen, tell, hides) { const p = inside(list), mine = turn; if (!list.length) return tell(say('none', { n: seen })); const r = await Check.run({ ...p, name: p.name || TEXTS[lang]['res.files'], seen, folder: !list.some(f => /\.zip$/i.test(f.path)), hides }); if (mine === turn) tell(r) }
   function begin(tell) { const mine = ++turn; stop?.abort(); let done = false; return { ok: () => mine === turn, end: () => { done = true }, count: n => { if (!done && mine === turn) tell({ view: 'busy', key: 'read', with: { n } }) } } }
-  async function drop(data, tell) { const b = begin(tell); let last = performance.now(); const list = await readDrop(data, n => { if (performance.now() - last > 200) { last = performance.now(); b.count(n) } }); b.end(); if (b.ok()) await local(list, list.seen, tell) }
+  async function drop(data, tell) { const b = begin(tell); let last = performance.now(); const list = await readDrop(data, n => { if (performance.now() - last > 200) { last = performance.now(); b.count(n) } }); b.end(); if (b.ok()) await local(list, list.seen, tell, list.hides) }
   async function files(chosen, tell) { begin(tell).end(); await local(readInput(chosen), chosen.length, tell) }
 
-  async function link(typed, tell, ask = (u, o) => fetch(u, { ...o, credentials: 'omit', referrerPolicy: 'no-referrer' })) {
+  // Text from the one field. It says at once what it was; code and messages are answered here, a link only when somebody asked for it.
+  async function paste(typed, tell) {
+    const p = Paste.read(typed), back = r => tell({ ...r, typed })
+    if (p.kind === 'link') return link(typed, tell)
+    if (p.kind === 'empty' || p.kind === 'name') return
+    begin(tell).end(); const mine = turn, only = r => { if (mine === turn) back(r) }
+    if (p.kind === 'other') return only(say('text', { code: 'resource "aws_eip" "nat" {' })); if (typed.length > LARGEST) return only(say('unread', { list: TEXTS[lang]['paste.name'] }))
+    if (p.kind === 'message') return only(await Check.why(p.errors))
+    only(await Check.run({ name: '', piece: p.text, typed, seen: 1, files: p.json ? [{ path: 'piece.tf.json', text: p.text }, { path: 'piece.tf', text: '' }] : [{ path: 'piece.tf', text: p.text }] })) // the empty one says to the engine: only a piece
+  }
+  // The engine, the lists and the hints: inside the page (one file for working offline), or beside it (on the web).
+  const parts = new Map(), part = p => { if (!parts.has(p)) { const l = p.at ? fetch(p.at).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer() }).catch(e => { parts.delete(p); throw Object.assign(Error('part ' + p.at + ': ' + e.message), { part: true }) }) : Promise.resolve(p.text !== undefined ? new TextEncoder().encode(p.text).buffer : Uint8Array.from(atob(p.inside), c => c.charCodeAt(0)).buffer); l.catch(() => { }); parts.set(p, l) } return parts.get(p) }
+
+  async function link(typed, tell, asked = {}) {
+    const ask = (u, o) => fetch(u, { ...o, credentials: 'omit', referrerPolicy: 'no-referrer' })
     begin(tell).end(); const mine = turn, back = r => { if (mine === turn) tell({ ...r, typed }) }
-    const m = typed.trim().match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/(?:tree|blob)\/([^?#]+?))?\/?(?:[?#].*)?$/); if (!m) return back(say('site'))
-    const own = stop = new AbortController(), [, who, what, rest = ''] = m, parts = rest ? decodeURIComponent(rest).split('/') : [], ways = parts.length ? parts.slice(0, 3).map((_, i) => [parts.slice(0, i + 1).join('/'), parts.slice(i + 1).join('/')]) : [['HEAD', '']]
+    const m = Paste.read(typed).link?.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/(?:tree|blob)\/([^?#]+?))?\/?(?:[?#].*)?$/); if (!m) return back(say('site'))
+    const own = stop = new AbortController(), address = `github.com/${m[1]}/${m[2]}${m[3] ? '/tree/' + m[3].replace(/\/$/, '') : ''}`, [, who, what, rest = ''] = m, parts = rest ? plainPath(rest).split('/') : [], ways = parts.length ? parts.slice(0, 3).map((_, i) => [parts.slice(0, i + 1).join('/'), parts.slice(i + 1).join('/')]) : [['HEAD', '']]
     const get = async u => { const r = await ask(u, { signal: own.signal }); if (r.status === 403 || r.status === 429) { const s = +r.headers.get('x-ratelimit-reset'); throw s && r.headers.get('x-ratelimit-remaining') === '0' ? say('limit', { time: new Date(s * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) }) : say('wait') } if (!r.ok && r.status !== 404) throw say('wait'); return r }
     try {
       back({ view: 'busy', key: 'list', with: {}, part: 0 }); let tree, ref, folder
@@ -40,8 +56,8 @@ const Load = (() => {
         if (list.size > MAX) throw say('big', { n: list.size, max: MAX }); if (own.signal.aborted) return; const n = list.size - todo.length; back({ view: 'busy', key: 'load', with: { n, all: list.size }, part: n / list.size }) } }
       if (list.size > MAX) return back(say('big', { n: list.size, max: MAX })); if (!list.size) return back(say('none', { n: all.size }))
       while (todo.length) await Promise.all(Array.from({ length: 8 }, one))
-      const r = await Check.run({ name: what + (folder ? '/' + folder : ''), typed, seen: all.size, files: out.sort((a, b) => a.path < b.path ? -1 : 1) }); back(r)
-    } catch (e) { own.abort(); if (e.view) back(e); else if (e.name === 'AbortError') { if (mine === turn) tell(STATES.start) } else back(say('offline')) } finally { if (stop === own) stop = null }
+      const r = await Check.run({ name: what + (folder ? '/' + folder : ''), typed, link: address, seen: all.size, files: out.sort((a, b) => a.path < b.path ? -1 : 1) }, asked); back({ ...r, asked })
+    } catch (e) { own.abort(); if (e.view) back(e); else if (e.name === 'AbortError') { if (mine === turn) tell({ ...STATES.start, typed }) } else back(say('offline')) } finally { if (stop === own) stop = null }
   }
-  return { drop, files, link, stop: () => stop?.abort() }
+  return { drop, files, link, paste, part, stop: () => stop?.abort() }
 })()

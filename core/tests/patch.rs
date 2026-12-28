@@ -99,6 +99,11 @@ fn a_block_that_stands_there_already_takes_the_lines() {
     );
     becomes("  cpu_core_count = 4\n  cpu_options { amd_sev_snp = \"on\" }\n", "  cpu_options {\n    amd_sev_snp = \"on\"\n    core_count  = 4\n  }\n");
     becomes("  cpu_options {}\n  cpu_core_count = 4\n", "  cpu_options {\n    core_count = 4\n  }\n");
+    // Two holes with an empty line between them.
+    becomes(
+        "  cpu_options {\n    amd_sev_snp = \"on\"\n  }\n\n  cpu_core_count = 4\n\n  cpu_threads_per_core = 2\n",
+        "  cpu_options {\n    amd_sev_snp      = \"on\"\n    core_count       = 4\n    threads_per_core = 2\n  }\n",
+    );
     // The name is in it: a person has to say which value counts. The other line still goes.
     stays("  cpu_core_count = 4\n  cpu_options {\n    core_count = 2\n  }\n");
     becomes(

@@ -150,17 +150,26 @@ fn holes(text: &[u8], mut l: Vec<(usize, usize)>) -> Vec<Plain> {
         }
     }
     let empty = |a: usize, b: usize| a < b && text[a..b].iter().all(|c| c.is_ascii_whitespace());
-    for p in &mut out {
-        let (above, below) = (line_start(text, p.start.saturating_sub(1)), line_end(text, p.end));
-        if above < p.start && empty(above, p.start) {
-            if empty(p.end, below) {
-                p.end = below;
-            } else if text[p.end..below].trim_ascii().starts_with(b"}") {
-                p.start = above;
+    let mut i = 0;
+    while i < out.len() {
+        let (mut start, mut end) = (out[i].start, out[i].end);
+        let (above, below) = (line_start(text, start.saturating_sub(1)), line_end(text, end));
+        if above < start && empty(above, start) {
+            if empty(end, below) {
+                end = below;
+            } else if text[end..below].trim_ascii().starts_with(b"}") {
+                start = above;
             }
-        } else if text[above..p.start].trim_ascii().ends_with(b"{") && empty(p.end, below) {
-            p.end = below;
+        } else if text[above..start].trim_ascii().ends_with(b"{") && empty(end, below) {
+            end = below;
         }
+        if out.get(i + 1).is_some_and(|n| n.start <= end) {
+            // Only empty lines stood between the two: now they are one, with other neighbours.
+            out[i].end = out.remove(i + 1).end;
+            continue;
+        }
+        (out[i].start, out[i].end) = (start, end);
+        i += 1;
     }
     out
 }
