@@ -64,5 +64,5 @@ with tempfile.TemporaryDirectory() as d:
     os.makedirs(d + "/s"); text = 'resource "a" "b" {\n  x {\n    y = 1\n  }\n  dynamic "x" {\n    for_each = q\n    content {\n      k {\n      }\n      k {\n        wrong = 1\n      }\n    }\n  }\n  z = aws_a.b[*].wrong\n}\nmodule "m" {\n  source = "./m"\n  count  = 2\n}\noutput "o" {\n  value = var.a ? module.m[0].wrong : null\n}\n'
     open(d + "/s/a.tf", "w").write(text); l = text.split("\n"); assert siblings(l, 10) == [(1, 3), (7, 8)], siblings(l, 10)
     assert awake(d + "/s", "a.tf", 10) and open(d + "/s/a.tf").read().split("\n")[1:4] == [""] * 3 and "wrong = 1" in open(d + "/s/a.tf").read()
-    assert awake(d + "/s", "a.tf", 14) and "aws_a.b[0].wrong" in open(d + "/s/a.tf").read() and awake(d + "/s", "a.tf", 21) and "value = [module.m.wrong]" in open(d + "/s/a.tf").read() and "count" not in open(d + "/s/a.tf").read()
+    assert not awake(d + "/s", "a.tf", 14) and not awake(d + "/s", "a.tf", 21)  # a name behind [*] or a module with "count" may never be read: no proof
 print("%d faults" % fails); sys.exit(1 if fails else 0)

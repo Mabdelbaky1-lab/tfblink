@@ -9,8 +9,8 @@ Then COUNT planted mistakes in each project: a few at a time in different blocks
 ODD: a folder with small invented projects (proof/odd): code that looks strange and is right. The official check judges whether it is really right.
 
 A "false alarm" is a place that we call "breaks" and for which the official check has no error, also not when it is made to look: it passes by
-everything after a "dynamic" block that it cannot count yet, and names after "[*]" or "[each.key]". Then the earlier blocks are taken out, or the
-first member is asked for, and it is asked once more. Such a place is counted apart ("asleep"). Every project, piece and mistake ends in one of the
+every block after a "dynamic" block of the same name that it cannot count yet. Then the earlier blocks are taken out and it is asked once more. Such a
+place is counted apart ("asleep"). Names behind "[*]", "[each.key]" or a module with "count" get no second question: they may never be read. Every project, piece and mistake ends in one of the
 counts below; what could not be compared is counted too and never as agreement. The last line begins with RESULT.
 Ends with 1 for a false alarm, or when more than one of twenty projects or pieces could not be compared.
 """
@@ -81,9 +81,6 @@ def planted(root, name):
                 p = os.path.join(root, s["file"]); kept.setdefault(p, open(p, "rb").read())
                 t = open(p, "rb").read().decode("utf-8", "replace"); open(p, "wb").write((t[:s["at"]] + s["new"] + t[s["to"]:]).encode())
             if look_there:
-                for f in os.listdir(root if os.path.dirname(group[0]["file"]) == "" else os.path.join(root, os.path.dirname(group[0]["file"]))):
-                    p = os.path.join(root, os.path.dirname(group[0]["file"]), f)
-                    if os.path.isfile(p): kept.setdefault(p, open(p, "rb").read())
                 return T.validate(root) if awake(root, group[0]["file"], group[0]["line"] - 1) else []
             return both(root)
         finally:

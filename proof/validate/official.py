@@ -249,26 +249,10 @@ def siblings(l, i):
 
 
 def awake(root, file, i):
-    """Makes the official check look at line i: takes earlier blocks of the same name out, and asks for the first member where the code asks for all
-    of them or for one that is not known yet. The line keeps the name it asks for. Gives True when something changed."""
+    """Makes the official check look at line i: takes the earlier blocks of the same name out. The line itself and all that it reads stay as they are.
+    Gives True when something changed."""
     p = os.path.join(root, file); t = lines(p); had = list(t)
     for a, b in siblings(had, i): t[a:b + 1] = [""] * (b + 1 - a)
-    called = re.findall(r"\bmodule\.([\w-]+)", t[i])
-    t[i] = re.sub(r"\b((?:data\.)?aws_\w+\.\w+)\[[^\]]*(?:\[[^\]]*\][^\]]*)*\]", r"\1[0]", t[i])
-    if called:  # and an unknown condition keeps the errors of both sides for itself (hclsyntax/expression.go), so the outputs are asked for alone
-        t[i] = re.sub(r"\b(module\.[\w-]+)\[[^\]]*\]", r"\1", t[i]); m = re.match(r"(\s*[\w-]+\s*=\s*)", t[i])
-        if m and end_of(had, i) == i: t[i] = m[1] + "[" + ", ".join(re.findall(r"\bmodule\.[\w-]+\.\w+", t[i])) + "]"
-    if t != had:
-        with open(p, "w", encoding="utf-8") as f: f.write("\n".join(t))
-    changed = t != had
-    for f in code(os.path.dirname(p) or "."):  # a module that is there once is known, one that is there "count" times is not
-        q = os.path.join(os.path.dirname(p), f); t = lines(q); had = list(t)
-        for n, x in enumerate(had):
-            m = re.match(r'module\s+"([\w-]+)"', x)
-            if m and m[1] in called:
-                for y in range(n + 1, end_of(had, n)):
-                    if re.match(r"\s{1,4}(count|for_each)\s*=", had[y]): z = end_of(had, y); t[y:z + 1] = [""] * (z + 1 - y)
-        if t != had:
-            changed = True
-            with open(q, "w", encoding="utf-8") as g: g.write("\n".join(t))
-    return changed
+    if t == had: return False
+    with open(p, "w", encoding="utf-8") as f: f.write("\n".join(t))
+    return True

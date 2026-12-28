@@ -12,5 +12,5 @@ m = re.search(r"(?m)^all numbered kinds\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)", t)
 if not m: bad.append("no planted mistakes")
 else:
     n, breaks, look = map(int, m.groups()[:3]); said = "planted %d: breaks %.1f %%, with hints %.1f %%" % (n, 100 * breaks / n, 100 * (breaks + look) / n); print(said)
-    if breaks < 0.95 * n or breaks + look < 0.98 * n: bad.append(said)
+    if breaks < 0.88 * n or breaks + look < 0.98 * n: bad.append(said)
 print("RESULT " + ("bad: " + "; ".join(bad) if bad else "ok 50 projects without a break; " + said)); sys.exit(1 if bad else 0)

@@ -89,7 +89,7 @@ def one(name, commit, sub):
     official = [e for e in found.values() if where_own(e)]; d["in_modules_of_others"] = len(found) - len(official)
     # what the removal itself has brought (a needed name is missing now) is no finding
     official = [e for e in official if e["round"] == 1 or NAMES.search(e["summary"]) and not e["summary"].startswith(("Missing", "Insufficient"))]
-    places = {(p["file"], p["line"]): p for p in ours(before, root, own)}; hints = {(p["file"], p["line"]) for l in ("look", "old") for p in ours(before, root, own, l)}
+    places = {(p["file"], p["line"]): p for p in ours(before, root, own)}; hints = {(p["file"], p["line"]) for p in ours(before, root, own, "look")}
     theirs = {}
     for e in official: theirs.setdefault((e["file"], e["line"]), e)
     cleared = 0
@@ -102,7 +102,8 @@ def one(name, commit, sub):
     d["both"] = sorted(places.keys() & theirs.keys()); d["first_round"] = sum(theirs[k]["round"] == 1 for k in d["both"])
     d["only_we"] = ["%s:%d %s" % (k + (places[k]["text"],)) for k in sorted(places.keys() - theirs.keys())]
     rest = [theirs[k] for k in sorted(theirs.keys() - places.keys())]
-    d["missed_names"] = [show(e) + (" [we gave a hint]" if (e["file"], e["line"]) in hints else "") for e in rest if NAMES.search(e["summary"])]
+    d["only_a_hint"] = [show(e) for e in rest if (e["file"], e["line"]) in hints]; rest = [e for e in rest if (e["file"], e["line"]) not in hints]
+    d["missed_names"] = [show(e) for e in rest if NAMES.search(e["summary"])]
     d["missed_others"] = [show(e) for e in rest if not NAMES.search(e["summary"])]
     d["kinds"] = sorted(places[k].get("name") or places[k]["code"] for k in d["both"]); d["checked"] = [before["counts"]["names_checked"], before["counts"]["names"]]; d["lines"] = before["counts"]["lines"]
     d["other_folders"] = len([p for p in before["places"] if p["level"] == "breaks"]) - len(ours(before, root, own))
@@ -122,7 +123,7 @@ for l in open(projects, encoding="utf-8"):
     print("%-76s %s, official %d (%d rounds), both %d, only we %d, only official %d names and %d others, before %d, in others' modules %d; we %.2f s, init %.0f s, validate %.1f s" % (
         title, d["version_before"], len(d["both"]) + len(d["missed_names"]) + len(d["missed_others"]), d["rounds"], len(d["both"]), len(d["only_we"]), len(d["missed_names"]), len(d["missed_others"]), d["errors_before"], d["in_modules_of_others"], d["our_seconds"], d["init_seconds"], d["validate_seconds"]), flush=True)
     if d["errors_before"]: print("  wrong before the update: official %d, we name %d of them" % (d["errors_before"], d["before_both"]))
-    for k in ("only_we", "open_errors", "missed_names", "missed_others", "before_missed_names", "before_in_calls", "before_others"):
+    for k in ("only_we", "open_errors", "only_a_hint", "missed_names", "missed_others", "before_missed_names", "before_in_calls", "before_others"):
         for x in d[k]: print("  %s: %s" % (k.upper().replace("_", " "), x), flush=True)
 
 n = lambda k: sum(len(d[k]) for d in done)
@@ -132,6 +133,7 @@ print("\nplaces that both name, by name:"); print("".join("  %4d  %s\n" % (c, k)
 print("NOT COMPARED: %d" % len(unread)); print("".join("  %s\n" % x for x in unread), end="")
 print("\nprojects compared: %d; places that both name: %d in %d projects (%d of them in the first answer of the official check, %d after its first errors were taken out, %d after errors from before the update were taken out too)" % (len(done), n("both"), sum(bool(d["both"]) for d in done), sum(d["first_round"] for d in done), n("both") - sum(d["first_round"] + d["after_clearing"] for d in done), sum(d["after_clearing"] for d in done)))
 print("wrong already before the update: the official check names %d places in %d projects, we name %d of them; it alone: %d names, %d arguments of modules of others (%d of them we name when the modules are there, after init), %d others" % (sum(d["errors_before"] for d in done), sum(bool(d["errors_before"]) for d in done), sum(d["before_both"] for d in done), n("before_missed_names"), n("before_in_calls"), sum(d["calls_after_init"] for d in done), n("before_others")))
+print("the official check names it, we say \"look here yourself\": %d" % n("only_a_hint"))
 print("only we: %d; only the official check: %d names, %d others (values, files, rules); in modules of others, which are not there before init: %d in %d projects (after init we name such modules in %d projects); ours in folders that the official check was not asked about: %d" % (n("only_we"), n("missed_names"), n("missed_others"), sum(d["in_modules_of_others"] for d in done), sum(bool(d["in_modules_of_others"]) for d in done), sum(bool(d["foreign_after_init"]) for d in done), sum(d["other_folders"] for d in done)))
 print("seconds, the middle one: we %.3f; official: preparing with the download %.1f (measured %d times), preparing with the provider in a store %.1f, the check itself %.1f" % (middle("our_seconds"), middle("cold_init_seconds"), sum("cold_init_seconds" in d for d in done), middle("init_seconds"), middle("validate_seconds")))
 json.dump({"form": 1, "to": want, "projects": done, "not_compared": unread}, open(out, "w"), indent=1)
