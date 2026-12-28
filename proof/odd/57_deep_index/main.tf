@@ -22,7 +22,7 @@ resource "aws_cloudfront_distribution" "d" {
     allowed_methods        = ["GET", "HEAD"]
     cached_methods         = ["GET"]
     target_origin_id       = local.o
-    viewer_protocol_policy = "https-only"
+    viewer_protocol_policy = "allow-all"
   }
   restrictions {
     geo_restriction { restriction_type = "none" }

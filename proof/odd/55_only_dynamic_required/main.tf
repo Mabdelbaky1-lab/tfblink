@@ -1,5 +1,5 @@
 resource "aws_lb_listener" "l" {
-  load_balancer_arn = "arn:aws:elasticloadbalancing:eu-central-1:444455556666:loadbalancer/app/x/50dc6c495c0c9188"
+  load_balancer_arn = "arn:aws:elasticloadbalancing:eu-west-1:111122223333:loadbalancer/app/x/50dc6c495c0c9188"
   dynamic "default_action" {
     for_each = [1]
     content { type = "forward" }

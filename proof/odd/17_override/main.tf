@@ -4,4 +4,4 @@ resource "aws_instance" "a" {
   instance_type = var.size
   root_block_device { volume_size = 8 }
 }
-output "x" { value = "old" }
+output "x" { value = "" }

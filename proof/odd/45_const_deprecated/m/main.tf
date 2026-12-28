@@ -1,1 +1,1 @@
-output "anything" { value = 1 }
+output "anything" { value = "x" }
