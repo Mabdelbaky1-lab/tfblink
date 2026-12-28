@@ -1,17 +1,17 @@
-# Our own lists of names, read from the provider itself. It is not started as long as the project is private. The first run reads about 206 versions at 9 to 12 seconds each
+# Our own lists of names, read from the provider itself, every night. The first run reads about 206 versions at 9 to 12 seconds each
 # (measured with three versions on 28 December 2026: part "own" of compare.yml): about 45 minutes of machine time.
 # What it does: every version that OpenTofu's registry has and our store has not is read in two ways (lists/one.sh) and compared name by name. One difference,
 # one damaged version or one wrong answer to lists/truths.txt, and nothing is stored. The result is the folder "store" on the branch "lists" and an artifact with
 # the packed lists. The lists in data/ change only by a pull request that a person makes.
-# On the day when the project is public:  1. settings, variables: NIGHTLY = yes   2. take the # away before "schedule" and "cron"   3. start it once by hand.
+# To stop it: settings, variables: NIGHTLY = no. It is not started in a private project, and not in a copy of this one.
 # Every job is green; the last line of the job "end" is the true result. After a "bad" the next night tries again.
 name: lists
 on:
   workflow_dispatch:
     inputs:
       jobs: { description: "how many machines at the same time", default: "6" }
-  # schedule:
-  #   - cron: "17 2 * * *"
+  schedule:
+    - cron: "17 2 * * *" # every night, 02:17 UTC
 permissions: { contents: read }
 concurrency: { group: lists, cancel-in-progress: false }
 env:
