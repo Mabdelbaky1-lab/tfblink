@@ -61,7 +61,7 @@ code, .mono, pre { direction: ltr; unicode-bidi: isolate } p code, li code { ove
 .over .box { outline: 4px solid var(--wire); outline-offset: 4px }
 .hot, .over .calm { display: none } .over .hot { display: inline } .over .ask > :first-child, .over .result { opacity: .3 }
 
-.note { color: var(--quiet); font-size: 16px } .again { margin-inline-start: 14px; color: var(--ink); min-height: 24px }
+.note { color: var(--quiet); font-size: 16px } .again { color: var(--ink); min-height: 24px }
 .head { display: flex; flex-wrap: wrap; gap: 10px 40px; align-items: flex-end; justify-content: space-between; padding-bottom: 14px }
 .head > :first-child { flex: 1 1 480px; min-width: 0 }
 .tally { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 4px } .tally a { display: inline-flex; gap: 7px; align-items: center; text-decoration: none; min-height: 30px } .tally a:hover span { text-decoration: underline }
