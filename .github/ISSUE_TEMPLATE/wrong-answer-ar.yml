@@ -1,0 +1,40 @@
+name: النتيجة غير صحيحة
+description: قالت الأداة «سيتعطّل» والسطر يعمل، أو لم تقل شيئًا وتعطّل بعد التحديث.
+title: "نتيجة غير صحيحة: "
+labels: [wrong-answer]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        شكرًا لإبلاغنا. النتيجة الخاطئة أسوأ ما يمكن أن يحدث في هذه الأداة، لذلك نبدأ بها قبل أي شيء آخر.
+
+        **هذه الصفحة يراها الجميع. لا تضع فيها من فضلك أرقام حسابات حقيقية، ولا أسماء أو عناوين تخص شركتك.**
+  - type: textarea
+    id: code
+    attributes:
+      label: أصغر جزء من الكود تظهر فيه المشكلة
+      description: يكفي غالبًا مورد واحد، ولا بأس بأسماء من خيالك.
+      render: terraform
+    validations:
+      required: true
+  - type: textarea
+    id: ours
+    attributes:
+      label: ماذا تقول الأداة عنه؟
+      placeholder: "BREAKS  main.tf:3 ..."
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: official
+    attributes:
+      label: ماذا يقول terraform validate أو tofu validate مع الإصدار الجديد؟
+      description: اتركه فارغًا إن لم تجرّبه.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: من أي إصدار من مزوّد AWS إلى أي إصدار؟
+      placeholder: من 5.100.0 إلى 6.75.0
+    validations:
+      required: true

@@ -2,11 +2,14 @@
 
 # <img src="sign/sign.svg" width="34" align="top" alt=""> رمشة (<span dir="ltr">tfblink</span>)
 
-**أيّ أسطر Terraform لديك ستتعطّل حين تحدّث مزوّد AWS؟** اعرفها قبل التحديث، ومعها ما تكتبه بدلًا منها. بلا Terraform وبلا إضافة، ولا حاجة إلى الإنترنت. [Read in English](README.md)
+**أيّ أسطر Terraform في مشروعك ستتعطّل حين تحدّث مزوّد AWS؟** اعرفها قبل التحديث، ومعها ما تكتبه بدلًا منها. تعمل مع OpenTofu أيضًا. [Read in English](README.md)
 
-> **لم تصدر بعد.** القوائم بداخلها تجريبية: 6 إصدارات، والمحتوى الكامل لجزء من الأنواع فقط. وما ينقص يُذكر بالاسم ولا يُقال عنه إنه سليم.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="github/result-ar-dark.png">
+  <img src="github/result-ar-light.png" alt="مشروع وهمي في طريقه من الإصدار 5.100.0 إلى 6.75.0. كل خط يمثّل ملفًا. أربعة مواضع ستتعطّل: vpc أصبح domain في network/nat.tf، و log_group_name لم يعد موجودًا في network/logs.tf، وموضعان في tiles/server.tf.">
+</picture>
 
-داخل مشروعك:
+كل خط يمثّل ملفًا في طريقه إلى الإصدار الجديد، والخط المتدلّي يعني أن في الملف ما سيتعطّل. اكتب داخل مشروعك:
 
 <div dir="ltr">
 
@@ -16,58 +19,113 @@ tfblink upgrade 6
 
 </div>
 
-أو أفلِت مجلدك على الصفحة. يُقرأ داخل متصفحك، ولا يُرفع منه شيء.
+أو [افتح الصفحة](https://mabdelbaky1-lab.github.io/tfblink/?lang=ar) واسحب إليها مجلدك، أو الصق جزءًا من الكود أو رسالة خطأ. كل ذلك يُقرأ داخل متصفحك، ولا يُرفع منه شيء.
+
+**ما لا تستطيع معرفته:** هي تقارن الأسماء لا المعاني. القيم الافتراضية الجديدة وشروط القيم لا توجد في أي قائمة، وما تذكره الأدلة الرسمية عنها تجده تحت «راجعه بنفسك». وهي تغطي مزوّد AWS وحده. ولا تغني عن <code dir="ltr">terraform validate</code> أو <code dir="ltr">tofu validate</code>، لكنها تجيبك قبل أن تنزّل أي شيء، وتخبرك دائمًا بما لم تفحصه.
+
+> **WAITS-FOR:** هنا نتيجة المقارنة بالفحص الرسمي: كم مشروعًا عامًا قديمًا، وكم موضعًا وجده الاثنان، وكم موضعًا وجده أحدهما فقط، وكم استغرق كل منهما.
+
+## في 20 ثانية
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="github/result-ar-dark.png">
-  <img src="github/result-ar-light.png" alt="مشروع مُختلَق في طريقه من الإصدار 5.100.0 إلى 6.75.0. كل خط ملف. أربعة مواضع ستتعطّل: vpc أصبح domain في network/nat.tf، و log_group_name لم يعد موجودًا في network/logs.tf، وموضعان في tiles/server.tf.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="github/terminal.png">
+  <img src="film/film-ar.gif" alt="يُسحب مجلد إلى الصفحة، فتمتد ثمانية عشر خطًا ويتدلّى ثلاثة منها. وتحتها ما تكتبه بدلًا منها. ثم يُطبَّق ملف التعديلات، ويبقى في الطرفية موضع واحد يحتاج إلى قرار منك.">
 </picture>
 
-كل خط ملف في طريقه إلى الإصدار الجديد. والخط المتدلّي ينقطع هنا.
+## افحص كل طلب دمج
 
-## ما الذي تحصل عليه
+يفتح Renovate أو Dependabot طلب دمج عند صدور إصدار جديد. بهذا الملف ترى داخل الطلب ما سيتعطّل:
+
+<div dir="ltr">
+
+```yaml
+# .github/workflows/tfblink.yml
+name: tfblink
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Mabdelbaky1-lab/tfblink@v1
+        with:
+          to: "6"
+```
+
+</div>
+
+- تظهر العلامات بجانب الأسطر (يعرض GitHub عشرة أخطاء وعشرة تحذيرات لكل خطوة)، والتقرير كاملًا في ملخص التشغيل. ولا يفشل التشغيل إلا إذا وُجد ما سيتعطّل.
+- إذا حذفت السطر <code dir="ltr">to</code> فلن يُفحص إلا الإصدار المستخدم الآن.
+- يُؤخذ إصدارك الحالي من الفرع الذي سيُدمج فيه الطلب، لأن الطلب نفسه غيّر رقم الإصدار.
+- تكفيها صلاحية القراءة. وإذا أضفت <code dir="ltr">comment: true</code> وصلاحية <code dir="ltr">pull-requests: write</code> كتبت التقرير أيضًا في تعليق واحد داخل الطلب، وحدّثته مع كل تعديل.
+- بقية الخيارات في [action.yml](action.yml).
+
+## نزّل البرنامج
+
+ملف واحد والقوائم كلها بداخله، ولا يتصل بالإنترنت أبدًا.
 
 | | |
 |---|---|
-| **يتعطّل** | سيتوقف الإصدار الجديد هنا برسالة خطأ |
-| **قاعدة الإصدار** | القاعدة في شيفرتك لا تسمح بالإصدار الجديد |
-| **قديم** | ما زال يعمل، لكن المزوّد يعدّه مهجورًا (deprecated) |
-| **راجعه بنفسك** | تغيّر المعنى لا الاسم، ولا تستطيع أي قائمة أن تحسم هذا |
-| **لم يُفحص** | ما بقي خارج الفحص، والسبب. الأداة لا تخمّن |
+| **Linux** | [x64](https://github.com/Mabdelbaky1-lab/tfblink/releases/latest/download/tfblink-x86_64-unknown-linux-musl.tar.gz) أو [Arm](https://github.com/Mabdelbaky1-lab/tfblink/releases/latest/download/tfblink-aarch64-unknown-linux-musl.tar.gz) |
+| **macOS** | [معالج Apple](https://github.com/Mabdelbaky1-lab/tfblink/releases/latest/download/tfblink-aarch64-apple-darwin.tar.gz) أو [معالج Intel](https://github.com/Mabdelbaky1-lab/tfblink/releases/latest/download/tfblink-x86_64-apple-darwin.tar.gz) |
+| **Windows** | [x64](https://github.com/Mabdelbaky1-lab/tfblink/releases/latest/download/tfblink-x86_64-pc-windows-msvc.zip) أو [Arm](https://github.com/Mabdelbaky1-lab/tfblink/releases/latest/download/tfblink-aarch64-pc-windows-msvc.zip) |
+| **إن كان لديك Rust** | <code dir="ltr">cargo install --git https://github.com/Mabdelbaky1-lab/tfblink tfblink</code> |
+| **بلا إنترنت** | [الصفحة كلها في ملف واحد](https://github.com/Mabdelbaky1-lab/tfblink/releases/latest/download/tfblink-offline.html) يُفتح بنقرة مزدوجة |
 
-- **ملف تعديلات** لما يمكن للآلة أن تكتبه: <code dir="ltr">tfblink patch 6</code> يعرض ما يعمل اليوم أيضًا، و<code dir="ltr">--with-update</code> يضيف ما لا يعمل إلا مع الإصدار الجديد، و<code dir="ltr">--write</code> يغيّر الملفات
-- **أي إصدارين** في القوائم، والخطوات الصغيرة أيضًا: <code dir="ltr">tfblink upgrade 6.75.0 --from 6.20.0</code>
-- **الأسماء الخاطئة** في إصدارك الحالي، مع اقتراح الاسم الصحيح: <code dir="ltr">tfblink check</code>
-- **إلى أي إصدار تصل** بلا تعديل: <code dir="ltr">tfblink range</code>
-- **تاريخ مورد واحد**: <code dir="ltr">tfblink history aws_instance</code>
-- **للبرامج الأخرى**: <code dir="ltr">--format json</code> أو <code dir="ltr">github</code> (علامات بجانب الأسطر) أو <code dir="ltr">markdown</code> (تقرير) أو <code dir="ltr">sarif</code>
-- **أمام وكيل الذكاء الاصطناعي**: يخبره <code dir="ltr">tfblink check --strict --format json</code> بالأسماء التي اخترعها
+البرامج غير موقّعة من Apple أو Microsoft، لذلك سيظهر لك تحذير عند فتحها. وللتأكد من مصدر الملف: <code dir="ltr">gh attestation verify FILE --repo Mabdelbaky1-lab/tfblink</code>
+
+## ما الذي يمكنك أن تسأل عنه
+
+| | |
+|---|---|
+| <code dir="ltr">tfblink upgrade 6</code> | ما سيتعطّل، وما صار قديمًا، وما عليك مراجعته. بين أي إصدارين، حتى المتقاربين: <code dir="ltr">upgrade 6.75.0 --from 6.20.0</code> |
+| <code dir="ltr">tfblink patch 6</code> | يكتب التعديلات التي تعمل مع إصدارك الحالي أيضًا. ومع <code dir="ltr">--with-update</code> يضيف ما يحتاج إلى الإصدار الجديد، ويعدّل قاعدة الإصدار. يعرضها فقط، ولا يغيّر ملفاتك إلا مع <code dir="ltr">--write</code> |
+| <code dir="ltr">tfblink check</code> | الأسماء الخاطئة في إصدارك الحالي، مع اقتراح الاسم الصحيح |
+| <code dir="ltr">tfblink range</code> | إلى أي إصدار يمكنك الوصول دون تعديل |
+| <code dir="ltr">tfblink history aws_instance</code> | كل ما تغيّر في مورد واحد |
+
+![الأمر tfblink upgrade 6 على المشروع نفسه في الطرفية: المواضع التي ستتعطّل، وفي آخر الأسطر الجواب والأمر الذي يصلحها](github/terminal.png)
+
+- **رمز الخروج:** <code dir="ltr">0</code> لا شيء سيتعطّل، و<code dir="ltr">1</code> يوجد ما سيتعطّل، و<code dir="ltr">2</code> تعذّر الفحص، و<code dir="ltr">3</code> مع <code dir="ltr">--strict</code> فقط: لم يمكن فحص كل شيء.
+- **للبرامج الأخرى:** <code dir="ltr">--format</code> مع <code dir="ltr">json</code> أو <code dir="ltr">github</code> أو <code dir="ltr">markdown</code> أو <code dir="ltr">sarif</code>.
+- **مع وكيل الذكاء الاصطناعي:** يخبره <code dir="ltr">tfblink check --strict --format json</code> بالأسماء التي اخترعها.
+
+سطر الأوامر بالإنجليزية، والصفحة بالعربية والإنجليزية.
+
+## معنى المجموعات
+
+| | |
+|---|---|
+| **سيتعطّل** | سيتوقف الإصدار الجديد هنا برسالة خطأ |
+| **قاعدة الإصدار** | القاعدة في الكود لا تسمح بالإصدار الجديد |
+| **قديم** | ما زال يعمل، لكن المزوّد يعدّه مهجورًا (deprecated) |
+| **راجعه بنفسك** | تغيّر المعنى لا الاسم، ولا يمكن لأي قائمة أن تحسم هذا |
+| **لم يُفحص** | ما بقي خارج الفحص وسبب ذلك: وحدات من مكان آخر، أو مزوّدات أخرى، أو أسماء لا يمكن معرفتها من الكود وحده |
+
+أسوأ خطأ يمكن أن تقع فيه هذه الأداة أن تقول «سيتعطّل» عن شيء سليم. إن رأيت ذلك [فأخبرنا من فضلك](https://github.com/Mabdelbaky1-lab/tfblink/issues/new/choose).
 
 ## البناء
 
-تحتاج إلى Rust و Node فقط، ولا يُنزَّل شيء.
+تحتاج إلى Rust و Node فقط، دون أي حزم خارجية.
 
 <div dir="ltr">
 
 ```
-./build.sh      # dist/tfblink, dist/tfblink-offline.html
+rustup target add wasm32-unknown-unknown
+./build.sh
 ./check.sh
 ```
 
 </div>
 
-الملف <code dir="ltr">dist/tfblink-offline.html</code> هو الصفحة كلها في ملف واحد يُفتح بنقرة مزدوجة. أما الصفحة التي تُنشر للآخرين فتحتاج مرة واحدة إلى جزء الويب من Rust: <code dir="ltr">rustup target add wasm32-unknown-unknown</code>. وشرح المحرّك بالإنجليزية في [core/ENGINE.md](core/ENGINE.md).
-
-## ما لا تستطيع معرفته
-
-القائمة تعرف الأسماء لا المعاني. القيم الافتراضية الجديدة وقواعد القيم الجديدة لا توجد في أي قائمة. ما عُرف منها من الأدلة الرسمية تجده تحت «راجعه بنفسك». أما الوحدات التي تُحمّل من مكان آخر، والمزوّدات غير AWS، فتجدها تحت «لم يُفحص».
-
-لا تغني عن <code dir="ltr">terraform validate</code> أو <code dir="ltr">tofu validate</code>، لكنها تجيب قبل أن تنزّل أي شيء.
+السطر الأول تحتاجه مرة واحدة من أجل الصفحة. وتجد النتيجة في المجلد <code dir="ltr">dist</code>. وشرح المحرّك بالإنجليزية في [core/ENGINE.md](core/ENGINE.md).
 
 ## مصدر القوائم
 
-من [terraform-aws-schema](https://github.com/lonegunmanb/terraform-aws-schema) (رخصة MIT)، وهي مستخرجة من [مزوّد AWS](https://github.com/hashicorp/terraform-provider-aws) (رخصة MPL-2.0). والتنبيهات من أدلة الترقية الخاصة بالمزوّد.
+من [terraform-aws-schema](https://github.com/lonegunmanb/terraform-aws-schema) (رخصة MIT)، وهي مستخرجة من [مزوّد AWS](https://github.com/hashicorp/terraform-provider-aws) (رخصة MPL-2.0). أما التنبيهات فمن أدلة الترقية الخاصة بالمزوّد.
 
-رخصة MIT. ليست من صنع HashiCorp أو OpenTofu أو Amazon، ولا بموافقة منها. ساعدت أدوات الذكاء الاصطناعي في العمل.
+رخصة MIT. ليست من إنتاج HashiCorp أو OpenTofu أو Amazon، ولا معتمدة منها. ساعدت أدوات الذكاء الاصطناعي في العمل.
 
 </div>
