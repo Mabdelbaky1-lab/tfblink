@@ -21,6 +21,8 @@ odd = sys.argv[9] if len(sys.argv) > 9 else None
 tool, proof, lists, count, end = os.path.abspath(tool), os.path.abspath(proof), os.path.abspath(lists), int(count), time.monotonic() + 60 * float(minutes)
 os.makedirs(work, exist_ok=True); T = Official(work)
 alarms, hidden, unread, late = [], [], [], 0
+# right for newer versions of Terraform only: OpenTofu does not know the word, so it cannot judge this piece
+OTHER_LANGUAGE = {"04_action_trigger": "OpenTofu 1.13 has no actions"}
 kinds = {}  # kind -> planted, both, only a hint of ours, missed, only we, not compared
 
 
@@ -114,6 +116,7 @@ for p in projects:
 pieces = right = 0
 for e in sorted(os.scandir(odd), key=lambda e: e.name) if odd else []:
     if not e.is_dir(): continue
+    if e.name in OTHER_LANGUAGE: print("NOT ASKED odd/%s: %s" % (e.name, OTHER_LANGUAGE[e.name])); continue
     asked += 1; pieces += 1; folder = os.path.join(work, "odd", e.name)  # a copy, because init writes into the folder
     shutil.rmtree(folder, ignore_errors=True); shutil.copytree(e.path, folder)
     try: prepare(folder); errors, _, _ = both(folder, "odd/" + e.name); compared += 1; right += not errors

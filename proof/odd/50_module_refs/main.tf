@@ -8,7 +8,7 @@ module "c" {
   count  = 2
   n      = module.m[count.index == 0 ? "a" : "b"].n
 }
-output "a" { value = module.m["a"]["n"] }
+output "a" { value = module.m["a"].n }
 output "b" { value = module.c[1].v.id }
 output "c" { value = lookup(module.m, "a", null) }
 output "d" { value = { for k, v in module.m : k => v if v.n > 0 } }

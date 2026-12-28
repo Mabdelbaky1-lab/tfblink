@@ -30,5 +30,6 @@ elif what == "validate":
                 m = re.match(r"\s*(\w+)\s*=", l)
                 if kind and m and not l.startswith(" " * 4) and m[1] not in ("domain", "vpc", "tags", "ami", "instance_type", "cpu_core_count", "rest_api_id", "stage_name", "value", "count"): bad("Unsupported argument", "An argument named %s is not expected here." % m[1])
                 if six and mood != "blind" and "invoke_url" in l and "aws_api_gateway_deployment" not in broken: bad("Unsupported attribute", "This object has no attribute invoke_url.")
+    if any("stops_all" in d["detail"] for d in out): out = [d for d in out if "stops_all" in d["detail"]]  # an error that hides all others
     if mood == "strict": out = out[1:]
     print(json.dumps({"format_version": "1.0", "valid": not out, "error_count": len(out), "warning_count": 0, "diagnostics": out})); sys.exit(1 if out else 0)

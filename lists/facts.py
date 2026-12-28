@@ -14,17 +14,23 @@ versions = [s[0] for s in store.steps]; seen = {}
 
 def at(v, path):
     if v not in seen: seen[v] = store.one(v)
-    return find(seen[v], path)
+    x = find(seen[v], path)
+    if x or path.count(".") < 3: return x
+    # a key inside a value: "route" of aws_route_table is an argument with objects in it, no block
+    kind, name, *rest = path.split("."); b = seen[v].bodies[seen[v].things[kind][name]] if name in seen[v].things.get(kind, {}) else {}
+    a = b.get("a", {}).get(rest[0])
+    return "key " + a[0] if a and json.dumps(rest[-1]) + ":" in json.dumps(a[1]) else None
 
 
-def before(v): return next((x for x in reversed(versions) if number(x) < number(v)), None)
+def before(v): return next((x for x in reversed(versions) if number(x) < number(v) and x not in back), None)  # a version that was taken back is no "before"
 def after(v): return next((x for x in versions if number(x) >= number(v)), None)
 def old(x): return bool(x) and (x.endswith("old") or x == "old type" or not x.startswith(("block", "type")) and "d" in x)
 def only_read(x): return bool(x) and not x.startswith(("block", "type", "old")) and "c" in x and "o" not in x and "r" not in x
 def say(x, t): faults.append("%s: %s" % (x["id"], t))
 
 
-records = json.load(open(os.path.join(data, "replacements.json"), encoding="utf-8"))["replacements"]; h = json.load(open(os.path.join(data, "hints.json"), encoding="utf-8")); hints = h["hints"] + h.get("later", [])
+records = json.load(open(os.path.join(data, "replacements.json"), encoding="utf-8")); back = {x["version"] for x in records["withdrawn"]}
+records = records["replacements"]; h = json.load(open(os.path.join(data, "hints.json"), encoding="utf-8")); hints = h["hints"] + h.get("later", [])
 for x in records:
     base = x["in"] + "." + x["type"]; path = base + ("." + x["path"] if x["path"] else ""); note = x.get("note", "")
     if x["in"] == "provider" or x["type"] == "*" or "key" in note or "only the nested" in note: left += 1; continue
@@ -39,7 +45,7 @@ for x in records:
         now = at(versions[-1], path)
         if not now: say(x, "is not in " + versions[-1])
         elif x.get("list_shows") is not False and not old(now): say(x, "is not old in %s: %s" % (versions[-1], now))
-    if since and before(since) and number(since) > (5, 0, 0) and x.get("list_shows") is not False:
+    if since and before(since) and x.get("list_shows") is not False:
         p, q = at(before(since), path), at(after(since), path)
         if old(p): say(x, "was old already in " + before(since))
         if q and not old(q) and not gone: say(x, "is not old yet in %s: %s" % (after(since), q))
@@ -76,13 +82,14 @@ def walk(one, n, path, out):
 
 # what broke in each step: gone (types and names that could be written) and newly needed at the top
 print("names without a record (information, no fault):"); n = 0
-last = store.one(versions[0])
+last = store.one(versions[0]); last.things = {k: dict(x) for k, x in last.things.items()}
 for v, step in store.steps[1:]:
-    one = store.one(v)
+    one = last  # only what the step changes is looked at
     for l in step:
         p = l.split(" ")
         if p[1] not in ("resource", "data", "ephemeral"): continue
-        key = p[1] + "." + p[2]; was = last.things.get(p[1], {}).get(p[2])
+        key = p[1] + "." + p[2]; here = last.things.setdefault(p[1], {}); was = here.pop(p[2], None)
+        if p[0] == "+": here[p[2]] = int(p[3])
         if p[0] == "-":
             if not known(key, ""): print("  %-8s gone      %s" % (v, key)); n += 1
         elif was is not None:
@@ -91,7 +98,6 @@ for v, step in store.steps[1:]:
                 if q not in y and not any(q.startswith(r + ".") for r in x if r not in y) and not only_read(x[q]) and not known(key, q): print("  %-8s gone      %s.%s" % (v, key, q)); n += 1
             for q in y:
                 if "r" in y[q][:1] and "block" not in y[q] and q in x and "r" not in x[q][:1] and not known(key, q): print("  %-8s needed    %s.%s" % (v, key, q)); n += 1
-    last = one
 one = store.one(versions[-1]); total = 0
 for kind in ("resource", "data", "ephemeral"):
     for name, b in sorted(one.things.get(kind, {}).items()):

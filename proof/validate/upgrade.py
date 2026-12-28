@@ -10,12 +10,16 @@ For each one, in this order:
   3. the version rule is changed to VERSION by an override file in every folder that has one, and the official check is asked again
   4. one error can hide another one (the official check does not look at what depends on a broken resource). So the lines that it names are
      emptied and it is asked again, until nothing new comes. Line numbers stay as they are.
+  5. code that was wrong before the update hides places too. Where a place that we name is still open, the blocks with other errors are emptied
+     as well, never the block of the place itself, and it is asked again. Only an error about this very line counts, and only one that says the
+     argument, block, attribute or type does not exist.
+The errors of step 2 are compared as well: does our answer name what was wrong already?
 Compared are places: file and line, both directions. COLD: for so many projects the provider is downloaded again without a store, to measure the time.
 The last line begins with RESULT. Ends with 1 when we name a place that the official check never names, or miss a name.
 """
 import collections, json, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from official import NAMES, NoAnswer, Official, ask, end_of, fetch, folders, lines, ours, pin, show, version
+from official import NAMES, NoAnswer, Official, ask, block_of, end_of, fetch, folders, lines, ours, pin, show, version
 
 tool, work, want, minutes, cold, projects, out = sys.argv[1:8]
 tool, cold, end = os.path.abspath(tool), int(cold), time.monotonic() + 60 * float(minutes)
@@ -40,6 +44,22 @@ def repair(root, errors):
     return n
 
 
+def clear(root, errors, open_places):
+    """Empties whole blocks with errors, but no block in which one of our places is still open: there only the line itself. Gives the number."""
+    n = 0
+    for file, l in by_file(errors).items():
+        path = os.path.join(root, file)
+        if not file or not os.path.exists(path): continue
+        t = lines(path); had = list(t); ours_here = [line - 1 for f, line in open_places if f == file]
+        for e in l:
+            i = e["line"] - 1; a, b = block_of(had, i)
+            if any(a <= x <= b for x in ours_here): a, b = (i, end_of(had, i)) if re.match(r'\s*("?[\w-]+"?\s*=|\w+\s*\{|dynamic\s)', had[i]) and i > a else (0, -1)
+            if any(a <= x <= b for x in ours_here): continue
+            if any(x.strip() for x in t[a:b + 1]): t[a:b + 1] = [""] * (b + 1 - a); n += 1
+        with open(path, "w", encoding="utf-8") as f: f.write("\n".join(t))
+    return n
+
+
 def by_file(errors):
     o = collections.defaultdict(list)
     for e in errors: o[e["file"]].append(e)
@@ -57,7 +77,11 @@ def one(name, commit, sub):
     T.modules(root); where, foreign = folders(root); own = {f for f in where if f not in foreign}
     d["version_before"] = T.init(root)[1]
     if not d["version_before"].startswith("5."): raise NoAnswer("its own rule leads to %s, not to version 5" % d["version_before"])
-    old = {key(e) for e in T.validate(root)}; d["errors_before"] = len(old)
+    first = T.validate(root); old = {key(e) for e in first}; d["errors_before"] = len(old)
+    said = {(p["file"], p["line"]) for p in ours({"places": before["wrong_before"]}, root, own)} | {(p["file"], p["line"]) for l in ("breaks", "look") for p in ours(before, root, own, l)}
+    d["before_both"] = sum((e["file"], e["line"]) in said for e in first)
+    d["before_missed_names"] = [show(e) for e in first if (e["file"], e["line"]) not in said and NAMES.search(e["summary"]) and (os.path.dirname(e["file"]) or ".") in own]
+    d["before_others"] = [show(e) for e in first if (e["file"], e["line"]) not in said and not NAMES.search(e["summary"])]
     pin(root, want); measure = sum("cold_init_seconds" in x for x in done) < cold
     if measure: d["cold_init_seconds"], v = T.init(root, cache=False); shutil.rmtree(os.path.join(root, ".terraform", "providers"), ignore_errors=True)
     d["init_seconds"], v = T.init(root)
@@ -77,6 +101,13 @@ def one(name, commit, sub):
     places = {(p["file"], p["line"]): p for p in ours(before, root, own)}; hints = {(p["file"], p["line"]) for l in ("look", "old") for p in ours(before, root, own, l)}
     theirs = {}
     for e in official: theirs.setdefault((e["file"], e["line"]), e)
+    cleared = 0
+    while places.keys() - theirs.keys() and errors and cleared < 8 and clear(root, errors, places.keys() - theirs.keys()):
+        cleared += 1; errors = T.validate(root)
+        for e in errors:
+            k = (e["file"], e["line"])
+            if k in places and k not in theirs and re.match(r"Unsupported |Invalid (resource type|data source)", e["summary"]): theirs[k] = dict(e, round=100 + cleared)
+    d["cleared_rounds"] = cleared; d["after_clearing"] = sum(e["round"] > 100 for e in theirs.values()); d["open_errors"] = [show(e) for e in errors] if places.keys() - theirs.keys() else []
     d["both"] = sorted(places.keys() & theirs.keys()); d["first_round"] = sum(theirs[k]["round"] == 1 for k in d["both"])
     d["only_we"] = ["%s:%d %s" % (k + (places[k]["text"],)) for k in sorted(places.keys() - theirs.keys())]
     rest = [theirs[k] for k in sorted(theirs.keys() - places.keys())]
@@ -99,7 +130,8 @@ for l in open(projects, encoding="utf-8"):
     done.append(d)
     print("%-76s %s, official %d (%d rounds), both %d, only we %d, only official %d names and %d others, before %d, in others' modules %d; we %.2f s, init %.0f s, validate %.1f s" % (
         title, d["version_before"], len(d["both"]) + len(d["missed_names"]) + len(d["missed_others"]), d["rounds"], len(d["both"]), len(d["only_we"]), len(d["missed_names"]), len(d["missed_others"]), d["errors_before"], d["in_modules_of_others"], d["our_seconds"], d["init_seconds"], d["validate_seconds"]), flush=True)
-    for k in ("only_we", "missed_names", "missed_others"):
+    if d["errors_before"]: print("  wrong before the update: official %d, we name %d of them" % (d["errors_before"], d["before_both"]))
+    for k in ("only_we", "open_errors", "missed_names", "missed_others", "before_missed_names", "before_others"):
         for x in d[k]: print("  %s: %s" % (k.upper().replace("_", " "), x), flush=True)
 
 n = lambda k: sum(len(d[k]) for d in done)
@@ -107,10 +139,11 @@ middle = lambda k: sorted(d[k] for d in done if k in d)[len([d for d in done if 
 kinds = collections.Counter(k for d in done for k in d["kinds"])
 print("\nplaces that both name, by name:"); print("".join("  %4d  %s\n" % (c, k) for k, c in kinds.most_common()), end="")
 print("NOT COMPARED: %d" % len(unread)); print("".join("  %s\n" % x for x in unread), end="")
-print("\nprojects compared: %d; places that both name: %d in %d projects (%d of them in the first answer of the official check, the others after the first ones were taken out)" % (len(done), n("both"), sum(bool(d["both"]) for d in done), sum(d["first_round"] for d in done)))
+print("\nprojects compared: %d; places that both name: %d in %d projects (%d of them in the first answer of the official check, %d after its first errors were taken out, %d after errors from before the update were taken out too)" % (len(done), n("both"), sum(bool(d["both"]) for d in done), sum(d["first_round"] for d in done), n("both") - sum(d["first_round"] + d["after_clearing"] for d in done), sum(d["after_clearing"] for d in done)))
+print("wrong already before the update: the official check names %d places in %d projects, we name %d of them; it alone: %d names, %d others" % (sum(d["errors_before"] for d in done), sum(bool(d["errors_before"]) for d in done), sum(d["before_both"] for d in done), n("before_missed_names"), n("before_others")))
 print("only we: %d; only the official check: %d names, %d others (values, files, rules); in modules of others, which are not there before init: %d; ours in folders that the official check was not asked about: %d" % (n("only_we"), n("missed_names"), n("missed_others"), sum(d["in_modules_of_others"] for d in done), sum(d["other_folders"] for d in done)))
 print("seconds, the middle one: we %.3f; official: preparing with the download %.1f (measured %d times), preparing with the provider in a store %.1f, the check itself %.1f" % (middle("our_seconds"), middle("cold_init_seconds"), sum("cold_init_seconds" in d for d in done), middle("init_seconds"), middle("validate_seconds")))
 json.dump({"form": 1, "to": want, "projects": done, "not_compared": unread}, open(out, "w"), indent=1)
-bad = [t for c, t in ((n("only_we"), "%d places that only we name" % n("only_we")), (n("missed_names"), "%d names that we miss" % n("missed_names")), (not done, "nothing was compared")) if c]
+bad = [t for c, t in ((n("only_we"), "%d places that only we name" % n("only_we")), (n("missed_names"), "%d names that we miss" % n("missed_names")), (n("before_missed_names"), "%d names wrong before the update that we miss" % n("before_missed_names")), (not done, "nothing was compared")) if c]
 print("\nRESULT %s; %d projects compared, %d not, %d places that both name" % ("bad: " + ", ".join(bad) if bad else "ok", len(done), len(unread), n("both")))
 sys.exit(1 if bad else 0)

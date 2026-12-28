@@ -3,7 +3,7 @@ provider "aws" {
   version                  = "~> 6.0"
   shared_config_files      = ["x"]
   skip_metadata_api_check  = "true"
-  assume_role { role_arn = "x" }
+  assume_role { role_arn = "arn:aws:iam::111122223333:role/x" }
   default_tags { tags = { a = "b" } }
   endpoints { s3 = "http://localhost:4566" }
   ignore_tags { keys = ["x"] }

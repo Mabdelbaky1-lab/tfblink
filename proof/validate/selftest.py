@@ -11,6 +11,7 @@ PROJECTS = {
                       "net/net.tf": 'resource "aws_eip" "n" {\n  domain = "vpc"\n}\n', "examples/old/main.tf": 'resource "aws_eip" "old" {\n  vpc = true\n}\n'},
     "invented/five": {"main.tf": RULE % "5.0" + 'module "net" {\n  source = "./net"\n}\nresource "aws_api_gateway_deployment" "d" {\n  rest_api_id = "x"\n  stage_name  = "a"\n}\noutput "url" {\n  value = aws_api_gateway_deployment.d.invoke_url\n}\n',
                       "net/net.tf": 'resource "aws_eip" "n" {\n  vpc = true\n}\n', "unused/x.tf": 'resource "aws_eip" "old" {\n  vpc = true\n}\n'},
+    "invented/wrong": {"main.tf": RULE % "5.0" + 'resource "aws_instance" "w" {\n  ami           = "x"\n  instance_type = "t3.micro"\n  stops_all     = 1\n}\nresource "aws_eip" "a" {\n  vpc = true\n}\n'},
     "invented/unready": {"main.tf": RULE % "5.0" + 'resource "aws_eip" "a" {\n  vpc = true\n}\n', "broken-init": ""},
 }
 fails = 0
@@ -46,6 +47,7 @@ with tempfile.TemporaryDirectory() as d:
     expect("a project that cannot be prepared is named", compare("", write("n.txt", "invented/calm", "invented/unready")), "code 1", r"NOT COMPARED: 1\n  invented/unready: tofu init failed: Error: this one", r"1 of 3 projects")
     expect("a break that the official check does not know is a false alarm", compare("blind", write("f.txt", "invented/five")), "code 1", r"FALSE ALARMS: 3\n  invented/five main.tf:14", "RESULT bad: 3 false alarms")
     expect("before and after an update", upgrade("", "invented/five"), "code 0", r"places that both name: 3 in 1 projects \(2 of them in the first", r"only we: 0; only the official check: 0 names", "RESULT ok; 1 projects compared", r"measured 1 times")
+    expect("an error from before that hides a place is taken out", upgrade("", "invented/wrong"), "code 0", r"both name: 1 in 1 projects \(0 of them in the first .* 0 after its .* 1 after errors from before", "names 1 places in 1 projects, we name 1", "RESULT ok")
     expect("the official check says less than we", upgrade("strict", "invented/five"), "code 1", r"RESULT bad: \d places that only we name")
     expect("an official check that dies", upgrade("lazy", "invented/five"), "code 1", "RESULT bad: nothing was compared", "gave no answer")
     # the override file keeps the names of a module's providers

@@ -14,7 +14,7 @@ resource "aws_cloudfront_distribution" "d" {
     custom_origin_config {
       http_port              = 80
       https_port             = 443
-      origin_protocol_policy = "x"
+      origin_protocol_policy = "https-only"
       origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
@@ -22,7 +22,7 @@ resource "aws_cloudfront_distribution" "d" {
     allowed_methods        = ["GET", "HEAD"]
     cached_methods         = ["GET"]
     target_origin_id       = local.o
-    viewer_protocol_policy = "x"
+    viewer_protocol_policy = "allow-all"
   }
   restrictions {
     geo_restriction { restriction_type = "none" }
