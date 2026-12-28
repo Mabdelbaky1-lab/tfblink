@@ -42,7 +42,7 @@ Sources: OpenTofu, MPL-2.0, read on 28 December 2026 (commit 4a6a490e): `evaluat
 
 `check`, `upgrade TO`, `range`, `patch TO [--with-update] [--write]`, `history NAME`, `versions`. A folder, a `.zip`, or `-` for a piece of code from standard input.
 
-`--format text | json | github | markdown | sarif`. `github` writes notes beside the lines (GitHub shows 10 errors and 10 warnings of one step (C, from memory), so breaks come first). `markdown` is the report for a comment or for `$GITHUB_STEP_SUMMARY`.
+`--format text | json | github | markdown | sarif`. `github` writes notes beside the lines (GitHub shows 10 errors and 10 warnings of one step (R), so breaks come first). `markdown` is the report for a comment or for `$GITHUB_STEP_SUMMARY`.
 
 A terminal shows the end first, so the text ends with the answer: how many places break, and the commands to type next. Above it stand one line with a sign for each file, the places (broken ones last), and above these the notes and what was not checked. `patch` writes the diff to standard output and everything else beside it.
 
@@ -158,6 +158,8 @@ One file for all versions; its exact form stands at the top of `core/src/lists/w
 
 Three states for each type and version, because this is where false alarms would come from: **not there** (only when the list of the version is complete), **there, content unknown**, **no answer**. `tfblink-pack` refuses a "complete" list with too few types; this caught a cut off file during the work (M).
 
+All 193 versions that the public project has (4.67.0 and 5.3.0 to 6.75.0, 2,476 types) take 257,651 bytes packed. Opening them takes 5 ms, unpacking one version 9 ms (M, on GitHub's computers).
+
 **From the store to the product, one line:** `tfblink-pack data/lists.bin --store FOLDER --date ... --source ... && gzip -9n data/lists.bin`
 
 ## 7. Proofs
@@ -171,8 +173,21 @@ Three states for each type and version, because this is where false alarms would
 | random damage in code, JSON, lists, .zip, questions | 0 stops in more than 100,000 cases |
 | the same questions to program and module, 925 files | the same answers, letter by letter |
 
-Released projects that many people use are taken as right, so every `breaks` there is looked at by hand. `proof/validate` asks the official check
-(`tofu validate`) instead; it runs on GitHub's computers (`.github/workflows/compare.yml`).
+Released projects that many people use are taken as right, so every `breaks` there is looked at by hand.
+
+**The official check** (`proof/validate`, workflow `truth`) runs on GitHub's computers, because OpenTofu, the provider and the complete lists are only there. Run 52216067706, 28 December 2026, OpenTofu 1.13.13, provider 6.75.0, all 193 versions (M):
+
+| Question | Result |
+|---|---|
+| 84 public projects whose rule allows only version 5: our answer before the update, `tofu validate` after it | 134 places, the same on both sides. 95 stood in its first answer; 13 came up after its first errors were taken out, 26 after errors from before the update were taken out |
+| 12 more projects | could not be compared: OpenTofu could not prepare them |
+| 21 places in public modules and 67 odd pieces of right code | no `breaks` that the official check accepts |
+| 300 planted mistakes | 289 seen by both, 7 by the official check only after a second question (it passes by blocks behind a `dynamic` of the same name), 3 only `look` with us, 1 not comparable, 0 missed |
+| the patch for three projects, then `tofu fmt` | nothing to change |
+| 50 public projects with the complete lists | 0 breaks; 114,700 of 129,295 names checked |
+| 701 files | `check` 0.19 s, `upgrade` from 5.100.0 0.34 s, `patch` 0.65 s, `range` 0.38 s |
+
+The 84 projects were found by a text search for names that the upgrade guide calls gone, so this says little about rare names. In one of them six more places stood inside modules of others; they are visible only after `init`.
 
 **What it cannot see**:
 
