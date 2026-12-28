@@ -53,7 +53,7 @@ const Paste = (() => {
   }
 
   // Marks around code that a chat or a page has put there.
-  const bare = t => t.replace(/\r\n?/g, '\n').replace(/^\ufeff/, '').replace(/^\s*```[\w-]*\n([\s\S]*?)\n?```\s*$/, '$1')
+  const bare = t => t.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').replace(/[\u200b\u2060]/g, '').replace(/^\ufeff/, '').replace(/^\s*```[\w-]*\n([\s\S]*?)\n?```\s*$/, '$1')
   function read(typed) {
     const t = typed.trim(), one = !/\s/.test(t); if (!t) return { kind: 'empty' }
     if (one && /^(resource\.|data\.|ephemeral\.)?aws_\w+(\.[\w-]+)*$/.test(t)) return { kind: 'name', name: t.match(/^(?:data\.|ephemeral\.)?(?:resource\.)?aws_\w+/)[0].replace('resource.', '') }
