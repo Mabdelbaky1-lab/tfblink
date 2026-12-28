@@ -19,7 +19,7 @@ tfblink upgrade 6
 
 </div>
 
-أو [افتح الصفحة](https://mabdelbaky1-lab.github.io/tfblink/?lang=ar) واسحب إليها مجلدك، أو الصق جزءًا من الكود أو رسالة خطأ. كل ذلك يُقرأ داخل متصفحك، ولا يُرفع منه شيء. وللمشاريع العامة يمكنك إرسال رابط يفتح على النتيجة مباشرة: <code dir="ltr">https://mabdelbaky1-lab.github.io/tfblink/?project=github.com/OWNER/PROJECT</code>
+أو [افتح الصفحة](https://mabdelbaky1-lab.github.io/tfblink/?lang=ar) واسحب إليها مجلدك، أو الصق جزءًا من الكود أو رسالة خطأ. كل ذلك يُقرأ داخل متصفحك، ولا يُرفع منه شيء. وللمشاريع العامة يمكنك إرسال رابط يفتح على النتيجة مباشرة: <code dir="ltr">mabdelbaky1-lab.github.io/tfblink/?project=github.com/OWNER/PROJECT</code>
 
 **ما لا تستطيع معرفته:** هي تقارن الأسماء لا المعاني. القيم الافتراضية الجديدة وشروط القيم لا توجد في أي قائمة، وما تذكره الأدلة الرسمية عنها تجده تحت «راجعه بنفسك». وهي تغطي مزوّد AWS وحده. ولا تغني عن <code dir="ltr">terraform validate</code> أو <code dir="ltr">tofu validate</code>، لكنها تجيبك قبل أن تنزّل أي شيء، وتخبرك دائمًا بما لم تفحصه.
 

@@ -13,7 +13,7 @@ Each line is one file on its way to the new version. A line that hangs down brea
 tfblink upgrade 6
 ```
 
-Or [open the page](https://mabdelbaky1-lab.github.io/tfblink/) and drop your folder, or paste a piece of code or an error message. It is read in your browser, nothing is uploaded. For a public project the address can carry the question: `https://mabdelbaky1-lab.github.io/tfblink/?project=github.com/OWNER/PROJECT`.
+Or [open the page](https://mabdelbaky1-lab.github.io/tfblink/) and drop your folder, or paste a piece of code or an error message. It is read in your browser, nothing is uploaded. For a public project the address can carry the question: `mabdelbaky1-lab.github.io/tfblink/?project=github.com/OWNER/PROJECT`.
 
 **What it cannot know:** it compares names, not meanings. New defaults and rules for values are in no list; what the official guides say about them stands under "Look here yourself". It covers the AWS provider only. It does not replace `terraform validate` or `tofu validate`: it answers before you have downloaded anything, and it always says how much it did not check.
 
