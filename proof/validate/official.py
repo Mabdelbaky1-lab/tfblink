@@ -212,13 +212,21 @@ def clear(root, errors, open_places):
         for data, t, name in re.findall(r"\b(data\.)?([a-z]\w+)\.([\w-]+)", e["summary"] + " " + e["detail"]):
             want_ = ("data" if data else "resource", t, name); at = [(f, i) for f in code(root) for i, x in enumerate(lines(os.path.join(root, f))) if head(x) == want_]
             if want_ not in keep and at: errors = errors + [{"file": at[0][0], "line": at[0][1] + 1}]; break
+    # a value that a rule of the module refuses: the rule goes, not the call, else the module would not be looked at any more
+    for m in [m for m in (re.search(r"validation rule at ([^\s:]+):(\d+)", e.get("detail", "")) for e in errors) if m and os.path.exists(os.path.join(root, m[1]))]:
+        t = lines(os.path.join(root, m[1])); i = int(m[2]) - 1
+        if re.match(r"\s*validation\s*\{", t[i]):
+            b = end_of(t, i); t[i:b + 1] = [""] * (b + 1 - i); n += 1
+            with open(os.path.join(root, m[1]), "w", encoding="utf-8") as f: f.write("\n".join(t))
+    errors = [e for e in errors if "validation rule at" not in e.get("detail", "")]
     for file, l in by_file(errors).items():
         path = os.path.join(root, file)
         if not file or not os.path.exists(path): continue
         t = lines(path); had = list(t); ours_here = [line - 1 for f, line in open_places if f == file]
         for e in l:
             i = e["line"] - 1; a, b = block_of(had, i)
-            if any(a <= x <= b for x in ours_here) or head(had[a]) in keep or e.get("summary", "") in ("Unsupported argument", "Unsupported block type"): a, b = (i, end_of(had, i)) if re.match(r'\s*("?[\w-]+"?\s*=|\w+\s*\{|dynamic\s)', had[i]) and i > a else (0, -1)
+            called = re.match(r"module\s", had[a]) and any(os.path.dirname(f) != os.path.dirname(file) for f, _ in open_places)
+            if any(a <= x <= b for x in ours_here) or head(had[a]) in keep or called or e.get("summary", "") in ("Unsupported argument", "Unsupported block type"): a, b = (i, end_of(had, i)) if re.match(r'\s*("?[\w-]+"?\s*=|\w+\s*\{|dynamic\s|(data\.)?[\w-]+\.[\w-]+(\.[\w-]+|\[[^\]]*\])*\s*,?\s*(#.*)?$)', had[i]) and i > a else (0, -1)
             if any(a <= x <= b for x in ours_here): continue
             if any(x.strip() for x in t[a:b + 1]): t[a:b + 1] = [""] * (b + 1 - a); n += 1
         with open(path, "w", encoding="utf-8") as f: f.write("\n".join(t))

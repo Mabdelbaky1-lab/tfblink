@@ -55,6 +55,11 @@ with tempfile.TemporaryDirectory() as d:
     # the override file keeps the names of a module's providers
     os.makedirs(d + "/p"); open(d + "/p/v.tf", "w").write('terraform {\n  required_providers {\n    aws = {\n      source = "hashicorp/aws"\n      version = "~> 5.0"\n      configuration_aliases = [ aws.a,\n aws.b ]\n    }\n  }\n}\n')
     pin(d + "/p", "6.75.0"); expect("aliases stay", open(d + "/p/zz_pin_override.tf").read(), r'version = "6.75.0"', r"configuration_aliases = \[ aws.a,\n aws.b \]")
+    from official import clear
+    os.makedirs(d + "/c/m"); open(d + "/c/a.tf", "w").write('module "m" {\n  source = "./m"\n  e      = "x"\n}\nresource "aws_a" "d" {\n  depends_on = [\n    aws_b.gone,\n  ]\n}\noutput "u" {\n  value = aws_a.d.wrong\n}\n')
+    open(d + "/c/m/v.tf", "w").write('variable "e" {\n  validation {\n    condition = false\n  }\n}\n')
+    assert clear(d + "/c", [{"file": "a.tf", "line": 7, "summary": "Reference to undeclared resource", "detail": ""}, {"file": "a.tf", "line": 1, "summary": "Invalid value for variable", "detail": "This was checked by the validation rule at m/v.tf:2,3-13."}], {("a.tf", 11)}) == 2
+    assert open(d + "/c/a.tf").read().split("\n")[4:9] == ['resource "aws_a" "d" {', "  depends_on = [", "", "  ]", "}"] and "validation" not in open(d + "/c/m/v.tf").read() and "module" in open(d + "/c/a.tf").read()
     l = 'a = {\n  b = "}"\n}\nc = <<-EOT\n  }}\n  EOT\nd = 1'.split("\n"); assert [end_of(l, i) for i in (0, 3, 6)] == [2, 5, 6]
     os.makedirs(d + "/s"); text = 'resource "a" "b" {\n  x {\n    y = 1\n  }\n  dynamic "x" {\n    for_each = q\n    content {\n      k {\n      }\n      k {\n        wrong = 1\n      }\n    }\n  }\n  z = aws_a.b[*].wrong\n}\nmodule "m" {\n  source = "./m"\n  count  = 2\n}\noutput "o" {\n  value = var.a ? module.m[0].wrong : null\n}\n'
     open(d + "/s/a.tf", "w").write(text); l = text.split("\n"); assert siblings(l, 10) == [(1, 3), (7, 8)], siblings(l, 10)
