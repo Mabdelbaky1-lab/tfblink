@@ -12,7 +12,8 @@ For each one, in this order:
      emptied and it is asked again, until nothing new comes. Line numbers stay as they are.
   5. code that was wrong before the update hides places too. Where a place that we name is still open, the blocks with other errors are emptied
      as well, never the block of the place itself, and it is asked again. Only an error about this very line counts, and only one that says the
-     argument, block, attribute or type does not exist.
+     argument, block, attribute or type does not exist. In a project with such errors this goes on until nothing is left to empty, also when all
+     our places are found: a name that only the official check knows must not stay hidden either.
 The errors of step 2 are compared as well: does our answer name what was wrong already?
 Compared are places: file and line, both directions. COLD: for so many projects the provider is downloaded again without a store, to measure the time.
 The last line begins with RESULT. Ends with 1 when we name a place that the official check never names, or miss a name.
@@ -65,8 +66,9 @@ def one(name, commit, sub):
     if not d["version_before"].startswith("5."): raise NoAnswer("its own rule leads to %s, not to version 5" % d["version_before"])
     first = T.validate(root); old = {key(e) for e in first}; d["errors_before"] = len(old)
     said = {(p["file"], p["line"]) for l in ("breaks", "look") for p in ours(before, root, own, l) + ours({"places": before["wrong_before"]}, root, own, l)}
-    # named: the same line, or a line inside a block that we name as a whole
-    named = lambda e: any(f == e["file"] and (n == e["line"] or n < e["line"] <= end_of(lines(os.path.join(root, f)), n - 1) + 1) for f, n in said)
+    # named: the same line, or a line inside a block that we name as a whole. Measured now, before any line is emptied
+    spans = [(f, n, end_of(lines(os.path.join(root, f)), n - 1) + 1) for f, n in said]
+    named = lambda e: any(f == e["file"] and (n == e["line"] or n < e["line"] <= last) for f, n, last in spans)
     d["before_both"] = sum(map(named, first)); left = [e for e in first if not named(e)]
     d["before_in_calls"] = [show(e) for e in left if calls_others(root, e)]; left = [e for e in left if not calls_others(root, e)]
     d["before_missed_names"] = [show(e) for e in left if NAMES.search(e["summary"]) and (os.path.dirname(e["file"]) or ".") in own]
@@ -92,18 +94,21 @@ def one(name, commit, sub):
     places = {(p["file"], p["line"]): p for p in ours(before, root, own)}; hints = {(p["file"], p["line"]) for p in ours(before, root, own, "look")}
     theirs = {}
     for e in official: theirs.setdefault((e["file"], e["line"]), e)
-    cleared = 0
-    while places.keys() - theirs.keys() and errors and cleared < 8 and clear(root, errors, places.keys() - theirs.keys()):
+    cleared = 0; late = {}
+    while (old or places.keys() - theirs.keys()) and errors and cleared < 12 and clear(root, errors, places.keys() - theirs.keys()):
         cleared += 1; errors = T.validate(root)
         for e in errors:
             k = (e["file"], e["line"])
-            if k in places and k not in theirs and re.match(r"Unsupported |Invalid (resource type|data source)", e["summary"]): theirs[k] = dict(e, round=100 + cleared)
-    d["cleared_rounds"] = cleared; d["after_clearing"] = sum(e["round"] > 100 for e in theirs.values()); d["open_errors"] = [show(e) for e in errors] if places.keys() - theirs.keys() else []
+            if k in theirs or not re.match(r"Unsupported |Invalid (resource type|data source)", e["summary"]): continue
+            if k in places: theirs[k] = dict(e, round=100 + cleared)
+            elif key(e) not in old and where_own(e) and not named(e) and not calls_others(root, e): late[k] = e
+    d["left_after_clearing"] = len(errors)
+    d["cleared_rounds"] = cleared; d["after_clearing"] = sum(e["round"] > 100 for e in theirs.values()); d["open_errors"] = [show(e) for e in errors] if old or places.keys() - theirs.keys() else []
     d["both"] = sorted(places.keys() & theirs.keys()); d["first_round"] = sum(theirs[k]["round"] == 1 for k in d["both"])
     d["only_we"] = ["%s:%d %s" % (k + (places[k]["text"],)) for k in sorted(places.keys() - theirs.keys())]
     rest = [theirs[k] for k in sorted(theirs.keys() - places.keys())]
     d["only_a_hint"] = [show(e) for e in rest if (e["file"], e["line"]) in hints]; rest = [e for e in rest if (e["file"], e["line"]) not in hints]
-    d["missed_names"] = [show(e) for e in rest if NAMES.search(e["summary"])]
+    d["missed_names"] = [show(e) for e in rest if NAMES.search(e["summary"])] + [show(late[k]) for k in sorted(late)]
     d["missed_others"] = [show(e) for e in rest if not NAMES.search(e["summary"])]
     d["kinds"] = sorted(places[k].get("name") or places[k]["code"] for k in d["both"]); d["checked"] = [before["counts"]["names_checked"], before["counts"]["names"]]; d["lines"] = before["counts"]["lines"]
     d["other_folders"] = len([p for p in before["places"] if p["level"] == "breaks"]) - len(ours(before, root, own))
@@ -133,6 +138,7 @@ print("\nplaces that both name, by name:"); print("".join("  %4d  %s\n" % (c, k)
 print("NOT COMPARED: %d" % len(unread)); print("".join("  %s\n" % x for x in unread), end="")
 print("\nprojects compared: %d; places that both name: %d in %d projects (%d of them in the first answer of the official check, %d after its first errors were taken out, %d after errors from before the update were taken out too)" % (len(done), n("both"), sum(bool(d["both"]) for d in done), sum(d["first_round"] for d in done), n("both") - sum(d["first_round"] + d["after_clearing"] for d in done), sum(d["after_clearing"] for d in done)))
 print("wrong already before the update: the official check names %d places in %d projects, we name %d of them; it alone: %d names, %d arguments of modules of others (%d of them we name when the modules are there, after init), %d others" % (sum(d["errors_before"] for d in done), sum(bool(d["errors_before"]) for d in done), sum(d["before_both"] for d in done), n("before_missed_names"), n("before_in_calls"), sum(d["calls_after_init"] for d in done), n("before_others")))
+print("projects with errors from before the update: %d, emptied until the official check had nothing left to say in %d of them" % (sum(bool(d["errors_before"]) for d in done), sum(bool(d["errors_before"]) and not d["left_after_clearing"] for d in done)))
 print("the official check names it, we say \"look here yourself\": %d" % n("only_a_hint"))
 print("only we: %d; only the official check: %d names, %d others (values, files, rules); in modules of others, which are not there before init: %d in %d projects (after init we name such modules in %d projects); ours in folders that the official check was not asked about: %d" % (n("only_we"), n("missed_names"), n("missed_others"), sum(d["in_modules_of_others"] for d in done), sum(bool(d["in_modules_of_others"]) for d in done), sum(bool(d["foreign_after_init"]) for d in done), sum(d["other_folders"] for d in done)))
 print("seconds, the middle one: we %.3f; official: preparing with the download %.1f (measured %d times), preparing with the provider in a store %.1f, the check itself %.1f" % (middle("our_seconds"), middle("cold_init_seconds"), sum("cold_init_seconds" in d for d in done), middle("init_seconds"), middle("validate_seconds")))
