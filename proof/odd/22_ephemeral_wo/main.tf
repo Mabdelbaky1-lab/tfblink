@@ -15,7 +15,7 @@ resource "aws_db_instance" "d" {
   password_wo_version = 1
 }
 locals { j = jsondecode(ephemeral.aws_secretsmanager_secret_version.s.secret_string) }
-output "o" {
-  value     = var.tok
-  ephemeral = true
+module "m" {
+  source = "./m"
+  tok    = var.tok
 }

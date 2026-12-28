@@ -26,7 +26,7 @@ variable "list" {
   }
 }
 variable "anything" {}
-variable "old_way" { type = "string" }
+variable "short" { type = list }
 locals {
   a      = { x = 1, "y" = 2, (var.anything) = 3 }
   b      = [for k, v in var.list : v.name if v.size > 1]
@@ -301,4 +301,85 @@ fn the_old_star() {
     }
     assert_eq!(breaks(&net("aws_net.c.*.parts.0.pi")).len(), 1);
     assert_eq!(breaks(&net("aws_net.c.*.parts[0].ip")).len(), 1);
+}
+#[test]
+fn types_in_quotes() {
+    assert_eq!(breaks("variable \"l\" {\n  type = \"list\"\n}"), ["main.tf:2:10 quoted_type | A type stands without quotes: remove them around `list`."]);
+    let json = r#"{"variable":{"l":{"type":"list(string)"}},"output":{"o":{"value":"${var.l[0]}"}}}"#;
+    let j = ask(&mut session(&[("main.tf.json", json)]), r#"{"do":"check","version":"1.0.0"}"#);
+    assert_eq!(places(&j, "breaks"), [""; 0]);
+}
+/// `x["name"]` is the same as `x.name` for the objects of people, but not for blocks and modules (OpenTofu, `validate_traversal.go`, `parse_ref.go`).
+/// The official check has shown us this one in two of our own odd pieces.
+#[test]
+fn names_in_brackets() {
+    let code = |x: &str| {
+        let mut s = session(&[
+            ("main.tf", &format!("resource \"aws_gate\" \"g\" {{\n  count = 2\n  rule {{ port = 1 }}\n}}\nmodule \"m\" {{\n  source   = \"./m\"\n  for_each = {{ a = 1 }}\n}}\noutput \"o\" {{\n  value = {x}\n}}")),
+            ("m/main.tf", "output \"n\" { value = 1 }"),
+        ]);
+        places(&ask(&mut s, r#"{"do":"check","version":"1.0.0"}"#), "breaks")
+    };
+    for (x, column) in
+        [(r#"aws_gate.g[0].rule[0]["port"]"#, 32), (r#"aws_gate.g[0]["name"]"#, 24), (r#"try(aws_gate.g[0]["name"], 1)"#, 28), (r#"module.m["a"]["n"]"#, 24)]
+    {
+        let l = code(x);
+        assert!(l.len() == 1 && l[0].starts_with(&format!("main.tf:10:{column} dot_needed |")), "{x}: {l:?}");
+    }
+    // Calculated keys are read later, and there both forms work. So do the values of attributes.
+    for x in [
+        r#"aws_gate.g[length("a")]["name"]"#,
+        r#"[for r in aws_gate.g[0].rule : r["port"]]"#,
+        r#"module.m[lower("A")]["n"]"#,
+        r#"{ for k, v in module.m : k => v["n"] }"#,
+        r#"aws_gate.g[0].nested[0]["key"]"#,
+        r#"aws_gate.g[0].rule[length("a")]["port"]"#,
+    ] {
+        assert_eq!(code(x), [""; 0], "{x}");
+    }
+}
+/// Behind `[*]`, a calculated key or an output of a repeated module OpenTofu finds a wrong name only while calculating (HCL, `SplatExpr` and
+/// `ConditionalExpr`; the official check calls such code valid). With `count = 0` nobody ever calculates it, so it breaks only where that
+/// cannot be.
+#[test]
+fn names_that_are_read_only_while_calculating() {
+    let levels = |x: &str| {
+        let code = format!(
+            "variable \"n\" {{ type = number }}\nresource \"aws_net\" \"two\" {{\n  count = 2\n  name  = \"x\"\n}}\nresource \"aws_net\" \"n\" {{\n  count = var.n\n  name  = \"x\"\n}}\nresource \"aws_net\" \"e\" {{\n  for_each = {{ a = 1 }}\n  name     = \"x\"\n}}\nmodule \"m\" {{\n  source = \"./m\"\n  count  = var.n\n}}\nmodule \"one\" {{ source = \"./m\" }}\nlocals {{ nets = aws_net.n }}\n{x}"
+        );
+        let j = ask(&mut session(&[("main.tf", &code), ("m/m.tf", "output \"id\" { value = 1 }")]), r#"{"do":"check","version":"1.0.0"}"#);
+        (places(&j, "breaks").len(), places(&j, "look"))
+    };
+    let out = |v: &str| format!("output \"o\" {{ value = {v} }}");
+    let each = |v: &str| format!("resource \"aws_net\" \"o\" {{\n  for_each = {{ a = 1 }}\n  name     = {v}\n}}");
+    // Surely calculated, or found without calculating.
+    for x in [
+        out("aws_net.two[*].nam"),
+        out("aws_net.n[0].nam"),
+        out("aws_net.n[var.n].nam"),
+        out("module.m[0].di"),
+        out("module.one.di"),
+        out("var.n > 0 ? aws_net.n[0].nam : \"\""),
+        out("var.n > 0 ? module.one.di : 1"),
+        each("aws_net.n[0].nam"),
+        out("[for i in [1] : aws_net.n[0].nam]"),
+    ] {
+        let (n, look) = levels(&x);
+        assert_eq!((n, look.len()), (1, 0), "{x} {look:?}");
+    }
+    // Perhaps never.
+    for x in [
+        out("aws_net.n[*].nam"),
+        out("aws_net.n.*.nam"),
+        out("one(aws_net.n[*].nam)"),
+        out("local.nets[*].nam"),
+        out("module.m[*].di"),
+        out("var.n > 0 ? module.m[0].di : 1"),
+        out("var.n > 0 ? aws_net.two[var.n].nam : \"\""),
+        out("[for i in [1] : aws_net.two[i].nam]"),
+        each("aws_net.e[each.key].nam"),
+    ] {
+        let (n, look) = levels(&x);
+        assert!(n == 0 && look.len() == 1 && look[0].contains("This matters only when this part is really used."), "{x} {n} {look:?}");
+    }
 }

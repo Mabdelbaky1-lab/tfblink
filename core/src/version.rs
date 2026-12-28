@@ -90,14 +90,15 @@ impl Rule {
 }
 
 /// `6`, `6.20`, `6.20.0`, `latest` or `newest`: the newest known version that fits.
-pub fn find(wish: &str, known: &[Version]) -> Option<Version> {
+/// `withdrawn`: versions that were taken back, each with the one to take instead.
+pub fn find(wish: &str, known: &[Version], withdrawn: &[(Version, Version)]) -> Option<Version> {
     if matches!(wish.trim(), "latest" | "newest") {
         return known.last().copied();
     }
     let (v, count) = parts(wish)?;
     let fits = |k: &&Version| k.0 == v.0 && (count < 2 || k.1 == v.1) && (count < 3 || k.2 == v.2);
     // Only somebody who writes all three numbers gets a version that was taken back.
-    known.iter().rev().filter(fits).find(|k| count == 3 || withdrawn(**k).is_none()).copied()
+    known.iter().rev().filter(fits).find(|k| count == 3 || instead_of(**k, withdrawn).is_none()).copied()
 }
 /// `5.0.0 to 6.75.0`, or `6.75.0`.
 pub fn span_text(a: Version, b: Version) -> String {
@@ -108,9 +109,53 @@ pub fn span_text(a: Version, b: Version) -> String {
     }
 }
 
-/// Versions that their makers took back, and the one to take instead.
-/// Source: CHANGELOG.md of github.com/hashicorp/terraform-provider-aws, read on 28 December 2026.
-pub const WITHDRAWN: [(Version, Version); 2] = [(Version(6, 1, 0), Version(6, 2, 0)), (Version(6, 57, 0), Version(6, 57, 1))];
-pub fn withdrawn(v: Version) -> Option<Version> {
-    WITHDRAWN.iter().find(|w| w.0 == v).map(|w| w.1)
+/// The version to take instead of one that was taken back.
+pub fn instead_of(v: Version, withdrawn: &[(Version, Version)]) -> Option<Version> {
+    withdrawn.iter().find(|w| w.0 == v).map(|w| w.1)
+}
+
+/// The same rule, opened for the step to `to`: `~> 5.80` becomes `~> 6.0`, `>= 5.0, < 6.0` becomes `>= 5.0, < 7.0`.
+/// `floor`: the code needs at least this version from now on, so the lower end goes up to it. Spaces and the number of parts stay as they
+/// are written. None for every other form: there a person has to say what is meant.
+pub fn opened(rule: &str, to: Version, floor: Option<Version>) -> Option<String> {
+    let l: Vec<(&str, &str)> = rule.split(',').map(|p| p.split_at(p.find(|c: char| c.is_ascii_digit()).unwrap_or(p.len()))).collect();
+    let short = |v: Version| if v.2 == 0 { format!("{}.{}", v.0, v.1) } else { format!("{v}") };
+    let new = match l.as_slice() {
+        [(sign, n)] if sign.trim() == "~>" => {
+            let (old, count) = parts(n)?;
+            let low = floor.unwrap_or_default().max(Version(to.0, 0, 0));
+            if old.0 >= to.0 || count > 2 || low.2 > 0 {
+                return None;
+            }
+            let low = if count == 1 && low.1 == 0 { format!("{}", low.0) } else { short(low) };
+            format!("{sign}{}", n.replacen(n.trim(), &low, 1))
+        }
+        [a, b] => {
+            let ends = |x: &(&str, &str), sign: &str| x.0.trim() == sign;
+            let upper = if ends(a, ">=") && ends(b, "<") {
+                1
+            } else if ends(a, "<") && ends(b, ">=") {
+                0
+            } else {
+                return None;
+            };
+            let (end, count) = parts(l[upper].1)?;
+            let (low, _) = parts(l[1 - upper].1)?;
+            if end.0 > to.0 || end.1 > 0 || end.2 > 0 || low >= end {
+                return None;
+            }
+            let write = |i: usize| {
+                let (sign, n) = l[i];
+                let new = if i == upper {
+                    format!("{}{}", to.0 + 1, ".0".repeat(count - 1))
+                } else {
+                    floor.filter(|f| *f > low).map_or(n.trim().into(), short)
+                };
+                format!("{sign}{}", n.replacen(n.trim(), &new, 1))
+            };
+            format!("{},{}", write(0), write(1))
+        }
+        _ => return None,
+    };
+    Rule::read(&new)?.allows(to).then_some(new)
 }

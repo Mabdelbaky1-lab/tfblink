@@ -57,6 +57,7 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("ignored_key", "`{0}` is not known in `{1}`. It is ignored without any message.", "`{0}` غير معروف في `{1}`، وسيُتجاهل دون أي رسالة."),
     ("declared_twice", "The {0} `{1}` is declared twice; the first one stands in `{2}`.", "{0} `{1}` مُصرَّح به مرتين، والأول في `{2}`."),
     ("labels", "The block `{0}` needs {1} names in quotes after it, but {2} stand there.", "الكتلة `{0}` تحتاج إلى {1} من الأسماء بين علامتي اقتباس بعدها، والمكتوب {2}."),
+    ("quoted_type", "A type stands without quotes: remove them around `{0}`.", "النوع يُكتب بلا علامتي اقتباس: احذفهما من حول `{0}`."),
     ("bad_type", "`{0}` is not a type.", "`{0}` ليس نوعًا معروفًا."),
     ("no_function", "The provider has no function `{0}`.", "المزوّد لا يملك دالة باسم `{0}`."),
     // references
@@ -64,6 +65,7 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("list_needs_index", "`{0}` is a list, so `.{1}` needs a number before it: `{0}[0].{1}`.", "`{0}` قائمة، لذا يلزم رقم قبل `.{1}`: `{0}[0].{1}`."),
     ("set_without_index", "`{0}` is a set. Its members have no numbers or names.", "`{0}` مجموعة، وعناصرها بلا أرقام ولا أسماء."),
     ("no_index_here", "`{0}` is a single object, not a list: remove the brackets after it.", "`{0}` كائن واحد وليس قائمة: احذف الأقواس التي بعده."),
+    ("dot_needed", "Behind `{0}` a name needs a dot, not brackets: write `.{1}`.", "بعد `{0}` يُكتب الاسم بنقطة لا بين أقواس: اكتب `.{1}`."),
     ("no_parts", "`{0}` is {1}, so nothing can follow it.", "`{0}` {1}، فلا يمكن أن يتبعه شيء."),
     ("needs_index_count", "`{0}` has `count`, so it needs a number: `{0}[0]` or `{0}[*]`.", "`{0}` يستخدم `count`، لذا يلزمه رقم: `{0}[0]` أو `{0}[*]`."),
     ("needs_index_each", "`{0}` has `for_each`, so it needs a key: `{0}[\"...\"]` or `{0}[each.key]`.", "`{0}` يستخدم `for_each`، لذا يلزمه مفتاح: `{0}[\"...\"]` أو `{0}[each.key]`."),

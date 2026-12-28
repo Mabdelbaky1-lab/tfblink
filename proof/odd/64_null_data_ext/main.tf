@@ -1,7 +1,7 @@
 data "external" "e" { program = ["x"] }
 data "terraform_remote_state" "r" {
   backend = "s3"
-  config  = { bucket = "x" }
+  config  = { bucket = "x", key = "x", region = "eu-west-1" }
 }
 resource "null_resource" "n" { triggers = { a = data.external.e.result.a } }
 resource "aws_vpc" "v" { cidr_block = data.terraform_remote_state.r.outputs.vpc.cidr }

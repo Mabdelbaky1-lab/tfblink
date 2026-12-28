@@ -1,14 +1,19 @@
 //! Writes the new names into the code, but only where the meaning surely stays the same:
 //! the replacement is marked as safe, the new name exists in the new version, it does not stand there already, and a second
 //! check of the changed text finds nothing new. Everything else is left for a person.
+//! Together with the update the version rule is written too.
+mod write;
+
+pub use write::columns_of;
+
 use crate::{
     check::*,
-    facts::{Do, Facts, How},
+    facts::{Do, Facts, How, Replacement},
     lists::Known,
-    project::{role, Choice, File, Project, Role},
+    project::{dotted, role, Choice, File, Project, Role},
     syntax::*,
     upgrade::*,
-    version::Version,
+    version::{opened, Version},
 };
 use alloc::{
     collections::{BTreeMap, BTreeSet},
@@ -24,6 +29,8 @@ struct Edit {
     start: usize,
     end: usize,
     new: String,
+    /// The line goes into a block beside it.
+    into: Option<write::Move>,
 }
 pub struct Changed {
     pub path: String,
@@ -41,6 +48,8 @@ pub struct Patch {
     pub later: Vec<Finding>,
     /// How many of `done` already work with the version of today.
     pub now: usize,
+    /// How many of `done` are version rules and no names.
+    pub rules: usize,
     /// The version of today, when all folders have the same one.
     pub from: Option<Version>,
 }
@@ -49,7 +58,7 @@ pub struct Patch {
 pub fn new_name(facts: &Facts, a: &About) -> Option<String> {
     let r = facts.replacement(a.thing, &a.name, &a.path, if a.read { How::Read } else { How::Set })?;
     match &r.todo {
-        Do::Rename(to) | Do::Value(to, _) => Some(sibling(&a.path, to)),
+        Do::Rename(to) | Do::Value(to, _) | Do::Into(to) => Some(sibling(&a.path, to)),
         _ => None,
     }
 }
@@ -79,7 +88,7 @@ pub fn works_today(room: &Room, f: &Finding, roots: &[Root]) -> bool {
             _ => false,
         };
         match &r.todo {
-            Do::Rename(new) | Do::Value(new, _) => r.to_since.is_none_or(|t| t <= *v) && exists(new),
+            Do::Rename(new) | Do::Value(new, _) | Do::Into(new) => r.to_since.is_none_or(|t| t <= *v) && exists(new),
             // A line that will have no effect can still have one today.
             Do::Remove => r.no_effect.or(r.old_since).is_some_and(|t| t <= *v),
             _ => false,
@@ -92,8 +101,8 @@ impl Room<'_> {
     /// them the project must not have more faults with the version of today than before.
     pub fn patch(&self, given: Option<Version>, to: Version, with_update: bool) -> Patch {
         let a = self.upgrade(given, to);
-        let work: Vec<(Finding, Option<Vec<Edit>>)> =
-            a.findings.iter().filter(|f| matches!(f.level, Level::Breaks | Level::Old)).map(|f| (f.clone(), edits(self, f, to))).collect();
+        let mut work: Vec<(Finding, Option<Vec<Edit>>)> =
+            a.findings.iter().filter(|f| f.level != Level::Look || gone(f) && edits(self, f, to).is_some()).map(|f| (f.clone(), edits(self, f, to))).collect();
         let mut wanted: Vec<usize> = (0..work.len()).filter(|i| work[*i].1.is_some()).collect();
         let was = keys(&a, true);
         // Second check: first with all changes, and when that finds something new, one after the other.
@@ -124,7 +133,16 @@ impl Room<'_> {
         let today = today(&a.roots).unwrap_or_default();
         let mut p = Patch { from: today.first().copied().filter(|_| today.len() == 1), now: now.len(), ..Patch::default() };
         let safe = wanted.clone();
-        if !with_update {
+        if with_update {
+            // Now it is known which changes need the new version, so the rules can say it.
+            let late: Vec<&Finding> = wanted.iter().filter(|i| !now.contains(i)).map(|i| &work[*i].0).collect();
+            let rules: Vec<(usize, Option<Vec<Edit>>)> = wanted
+                .iter()
+                .filter(|i| work[**i].0.level == Level::Rule)
+                .map(|i| (*i, rule(self, &work[*i].0, to, self.floor(&work[*i].0, &late, &today, to))))
+                .collect();
+            rules.into_iter().filter(|r| r.1.is_some()).for_each(|(i, e)| work[i].1 = e);
+        } else {
             wanted = now;
         }
         for (i, new) in self.apply(&work, &wanted) {
@@ -141,27 +159,33 @@ impl Room<'_> {
             };
             to.push(f);
         }
+        p.rules = p.done.iter().filter(|f| f.level == Level::Rule).count();
         p
+    }
+    /// The version that the code needs after these changes, seen from one version rule: `late` are the changes that do not work today, and
+    /// only those count that lie in the folder of the rule or in what it calls.
+    fn floor(&self, rule: &Finding, late: &[&Finding], today: &BTreeSet<Version>, to: Version) -> Option<Version> {
+        let home = |f: &Finding| self.project.modules.iter().position(|m| m.files.contains(&(f.span.file as usize)));
+        let mut reach = BTreeSet::new();
+        self.project.reach(home(rule)?, &mut reach);
+        let needs = |f: &&&Finding| {
+            let a = f.about.as_ref()?;
+            let r = self.facts.replacement(a.thing, &a.name, &a.path, if a.read { How::Read } else { How::Set })?;
+            // A name that exists today and is late for another reason says nothing about the version.
+            match r.to_since {
+                Some(v) if today.first().is_none_or(|t| v > *t) => Some(v),
+                _ if today.is_empty() => None,
+                _ => Some(Version(to.0, 0, 0)),
+            }
+        };
+        late.iter().filter(|f| home(f).is_some_and(|m| reach.contains(&m))).filter_map(|f| needs(&f)).max()
     }
     fn apply(&self, work: &[(Finding, Option<Vec<Edit>>)], which: &[usize]) -> BTreeMap<u32, Vec<u8>> {
         let mut all: Vec<Edit> = which.iter().filter_map(|i| work[*i].1.clone()).flatten().collect();
         all.sort();
         all.dedup();
-        let mut out = BTreeMap::new();
-        for file in all.iter().map(|e| e.file).collect::<BTreeSet<_>>() {
-            let old = &self.project.files[file as usize].text;
-            let (mut new, mut at) = (Vec::with_capacity(old.len()), 0);
-            for e in all.iter().filter(|e| e.file == file) {
-                if e.start >= at {
-                    new.extend_from_slice(&old[at..e.start]);
-                    new.extend_from_slice(e.new.as_bytes());
-                    at = e.end;
-                }
-            }
-            new.extend_from_slice(&old[at..]);
-            out.insert(file, new);
-        }
-        out
+        let one = |l: &[Edit]| (l[0].file, write::apply(&self.project.files[l[0].file as usize].text, l));
+        all.chunk_by(|a, b| a.file == b.file).map(one).collect()
     }
     /// What is wrong with the version of today, by kind and without the lines.
     fn faults_today(&self, roots: &[Root]) -> BTreeMap<(String, String), usize> {
@@ -193,16 +217,45 @@ impl Room<'_> {
         now.iter().all(|(k, n)| was.get(k).is_some_and(|w| n <= w)) && now.values().sum::<usize>() < was.values().sum()
     }
 }
+/// A name that is gone at a place that perhaps nobody ever calculates (`aws_x.y[*].name`): no break, but it can be changed all the same.
+fn gone(f: &Finding) -> bool {
+    f.level == Level::Look && f.about.is_some() && matches!(f.what.code, "no_argument" | "no_block" | "no_attribute")
+}
 /// What is wrong (and with `old`: what is old) in each file, without the lines, because they can move.
 fn keys(a: &Answer, old: bool) -> BTreeMap<(String, String), usize> {
     let mut l = BTreeMap::new();
-    for f in a.findings.iter().chain(&a.before).filter(|f| f.level == Level::Breaks || old && f.level == Level::Old || f.what.code == "ignored_key") {
+    for f in a
+        .findings
+        .iter()
+        .chain(&a.before)
+        .filter(|f| f.level == Level::Breaks || old && matches!(f.level, Level::Old | Level::Rule) || f.what.code == "ignored_key" || gone(f))
+    {
         *l.entry((f.span.file.to_string(), format!("{} {:?}", f.what.code, f.what.args))).or_insert(0) += 1;
     }
     l
 }
 
+/// A folder outside of what the person named: others may use it too, so nothing is written there.
+fn outside(room: &Room, file: u32) -> bool {
+    room.project.modules.iter().any(|m| m.added && m.files.contains(&(file as usize)))
+}
+/// The version rule, opened for the new version.
+fn rule(room: &Room, f: &Finding, to: Version, floor: Option<Version>) -> Option<Vec<Edit>> {
+    let file = &room.project.files[f.span.file as usize];
+    let old = f.what.args.first().filter(|_| f.what.code == "rule_excludes")?;
+    let (start, end) = (f.span.start as usize, f.span.end as usize);
+    if file.text.get(start..end)? != format!("\"{old}\"").as_bytes()
+        || !matches!(role(&file.path), Some(Role::Code { json: false, .. }))
+        || outside(room, f.span.file)
+    {
+        return None;
+    }
+    Some(vec![Edit { file: f.span.file, start, end, new: format!("\"{}\"", opened(old, to, floor)?), into: None }])
+}
 fn edits(room: &Room, f: &Finding, to: Version) -> Option<Vec<Edit>> {
+    if f.level == Level::Rule {
+        return rule(room, f, to, None);
+    }
     let a = f.about.as_ref()?;
     let r = room.facts.replacement(a.thing, &a.name, &a.path, if a.read { How::Read } else { How::Set })?;
     if !r.safe || r.to_since.is_some_and(|v| v > to) {
@@ -227,18 +280,18 @@ fn edits(room: &Room, f: &Finding, to: Version) -> Option<Vec<Edit>> {
         Some(Known::Shape(s)) => has_path(room.lists, s, &sibling(&a.path, new)),
         _ => false,
     };
-    // A folder outside of what the person named: others may use it too.
-    if room.project.modules.iter().any(|m| m.added && m.files.contains(&(f.span.file as usize))) {
+    if outside(room, f.span.file) {
         return None;
     }
-    let edit = |start: usize, end: usize, new: &str| Edit { file: f.span.file, start, end, new: new.to_string() };
+    let edit = |start: usize, end: usize, new: &str| Edit { file: f.span.file, start, end, new: new.to_string(), into: None };
     if a.read {
         return match &r.todo {
             Do::Rename(new) if exists(new) => Some(vec![edit(start, end, new)]),
             _ => None,
         };
     }
-    let body = room.project.modules.iter().find(|m| m.files.contains(&(f.span.file as usize)))?.blocks.iter().find_map(|b| body_with(&b.body, f.span))?;
+    let blocks = &room.project.modules.iter().find(|m| m.files.contains(&(f.span.file as usize)))?.blocks;
+    let (top, body) = blocks.iter().find_map(|b| Some((b, body_with(&b.body, f.span)?)))?;
     // Both names side by side: a person has to decide which value counts.
     let taken =
         |new: &str| body.attr(new).is_some() || body.block(new).is_some() || body.blocks.iter().any(|b| &*b.kind.text == "dynamic" && b.label(0) == new);
@@ -249,6 +302,10 @@ fn edits(room: &Room, f: &Finding, to: Version) -> Option<Vec<Edit>> {
             let have = core::str::from_utf8(text.get(v.start as usize..v.end as usize)?).ok()?;
             let (_, to) = values.iter().find(|x| x.0 == have || format!("\"{}\"", x.0) == have)?;
             Some(vec![name_edit(text, f.span, new), edit(v.start as usize, v.end as usize, to)])
+        }
+        Do::Into(new) if exists(new) => {
+            let (block, name) = new.split_once('.')?;
+            Some(vec![into(room, f, text, top, body, block, name, r)?])
         }
         Do::Remove => {
             let v = body.attrs.iter().find(|x| x.name.span == f.span)?.value.span;
@@ -272,7 +329,55 @@ fn name_edit(text: &[u8], name: Span, new: &str) -> Edit {
         let width = (end - start + spaces).max(new.len() + 1);
         new.push_str(&" ".repeat(width - new.len()));
     }
-    Edit { file: name.file, start, end: stop, new }
+    Edit { file: name.file, start, end: stop, new, into: None }
+}
+/// Moves the line of an argument into a block beside it. None where a person has to do it.
+#[allow(clippy::too_many_arguments)]
+fn into(room: &Room, f: &Finding, text: &[u8], top: &Block, body: &Body, block: &str, name: &str, r: &Replacement) -> Option<Edit> {
+    let a = body.attrs.iter().find(|x| x.name.span == f.span)?;
+    // With an override file the parts of one block stand in two files, and there a new block would push the other one out.
+    let spans = body.attrs.iter().map(|x| x.name.span).chain(body.blocks.iter().map(|x| x.kind.span));
+    if spans.into_iter().any(|s| s.file != f.span.file) || body.blocks.iter().any(|b| &*b.kind.text == "dynamic" && b.label(0) == block) {
+        return None;
+    }
+    // `ignore_changes = [cpu_core_count]`: moved alone, the value would count again.
+    let first = r.path.split('.').next().unwrap_or("");
+    let ignored = top.body.blocks.iter().filter(|b| &*b.kind.text == "lifecycle").filter_map(|b| b.body.attr("ignore_changes"));
+    let names = |e: &Expr| dotted(e).is_some_and(|d| d.split(['.', '[']).next() == Some(first));
+    if ignored.into_iter().any(|a| if let Kind::List(l) = &a.value.kind { l.iter().any(names) } else { false }) {
+        return None;
+    }
+    let mut there = body.blocks.iter().filter(|b| &*b.kind.text == block);
+    let old = there.next();
+    if there.next().is_some() || old.is_some_and(|b| b.body.attr(name).is_some()) {
+        return None;
+    }
+    if !r.with.is_empty() {
+        let new = room.facts.replacement(r.thing, &r.name, &r.with, How::Set).and_then(|w| if let Do::Into(t) = &w.todo { t.split_once('.') } else { None });
+        let inside = new.is_some_and(|n| n.0 == block && old.is_some_and(|b| b.body.attr(n.1).is_some()));
+        if body.attr(r.with.rsplit('.').next().unwrap_or("")).is_none() && !inside {
+            return None;
+        }
+    }
+    let there = match old {
+        None => None,
+        Some(b) => {
+            let (from, close) = (b.kind.span.end as usize, b.span.end as usize - 1);
+            let open = from + text[from..close].iter().position(|c| !c.is_ascii_whitespace())?;
+            // The closing bracket has a line of its own, or everything stands in one line.
+            let alone = text[write::line_start(text, close)..close].iter().all(|c| c.is_ascii_whitespace());
+            if text[open] != b'{' || text[close] != b'}' || !alone && text[open..close].contains(&b'\n') {
+                return None;
+            }
+            Some((open, close))
+        }
+    };
+    let (note, above) = write::whole_line(text, f.span, a.value.span)?;
+    let home = body.attrs.iter().map(|x| x.name.span.start).min()? as usize;
+    let into =
+        write::Move { home, block: block.into(), name: name.into(), value: (a.value.span.start as usize, a.value.span.end as usize), note, above, there };
+    let start = f.span.start as usize;
+    Some(Edit { file: f.span.file, start: write::line_start(text, start), end: write::line_end(text, start), new: String::new(), into: Some(into) })
 }
 fn body_with(b: &Body, name: Span) -> Option<&Body> {
     if b.attrs.iter().any(|a| a.name.span == name) || b.blocks.iter().any(|x| x.kind.span == name) {
@@ -305,6 +410,11 @@ pub fn diff(files: &[Changed]) -> String {
                     _ => false,
                 })
                 .unwrap_or((a.len() - i, b.len() - k));
+            // An empty line at the end of both parts did not change.
+            let (mut di, mut dk) = (di, dk);
+            while di > 0 && dk > 0 && a[i + di - 1] == b[k + dk - 1] {
+                (di, dk) = (di - 1, dk - 1);
+            }
             a[i..i + di].iter().for_each(|l| ops.push(('-', l)));
             b[k..k + dk].iter().for_each(|l| ops.push(('+', l)));
             (i, k) = (i + di, k + dk);

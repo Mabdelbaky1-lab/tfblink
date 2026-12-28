@@ -1,0 +1,1 @@
+output "anything" { value = "x" }

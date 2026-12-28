@@ -8,4 +8,4 @@ locals {
   f = -(1 + 2) * 3
   g = 1 < 2 == true
 }
-resource "aws_vpc" "a" { cidr_block = "10.0.0.0/${local.a}" }
+resource "aws_vpc" "a" { cidr_block = "10.0.0.0/${local.d + 15}" }

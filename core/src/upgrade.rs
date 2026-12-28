@@ -90,7 +90,7 @@ impl Answer {
     pub fn exit(&self, strict: bool) -> i32 {
         if self.count(Level::Breaks) + self.before.len() > 0 {
             1
-        } else if self.names == 0 && self.names_skipped > 0 || self.files == 0 {
+        } else if self.names == 0 || self.files == 0 {
             2
         } else if strict && (self.names_skipped > 0 || !self.skips.is_empty() || self.unknown_names() > 0) {
             3
@@ -112,7 +112,7 @@ impl Room<'_> {
         self.project
             .roots()
             .into_iter()
-            .map(|module| Root { module, from: self.project.choose(module, &self.lists.provider, given, step, self.known()), to: None })
+            .map(|module| Root { module, from: self.project.choose(module, &self.lists.provider, given, step, self.known(), &self.facts.withdrawn), to: None })
             .collect()
     }
     fn against(&self, c: &Choice) -> Against {
@@ -222,6 +222,12 @@ impl Room<'_> {
         a.skips.dedup();
         reads
     }
+    /// The files with code of the person that this answer is about, in the order of their paths.
+    pub fn own_files(&self, a: &Answer) -> Vec<u32> {
+        let modules: BTreeSet<usize> = a.seen.keys().map(|k| k.0).collect();
+        // The files of the project are sorted by path.
+        modules.iter().flat_map(|m| &self.project.modules[*m].files).map(|f| *f as u32).collect::<BTreeSet<_>>().into_iter().collect()
+    }
     /// The numbers of each folder, in the order of `roots`.
     pub fn tally(&self, a: &Answer) -> Vec<Tally> {
         let mut home = BTreeMap::new();
@@ -294,7 +300,7 @@ impl Room<'_> {
     fn withdrawn(&self, a: &mut Answer) {
         for r in a.roots.clone() {
             if let Choice::Known(v, How::Lock(at)) | Choice::NoList(v, How::Lock(at)) = &r.from {
-                if let Some(new) = version::withdrawn(*v) {
+                if let Some(new) = version::instead_of(*v, &self.facts.withdrawn) {
                     a.findings.push(Finding {
                         span: *at,
                         level: Level::Look,
@@ -305,7 +311,7 @@ impl Room<'_> {
                 }
             }
         }
-        if let Some((v, new)) = a.roots.iter().find_map(|r| r.to).and_then(|v| Some((v, version::withdrawn(v)?))) {
+        if let Some((v, new)) = a.roots.iter().find_map(|r| r.to).and_then(|v| Some((v, version::instead_of(v, &self.facts.withdrawn)?))) {
             let t = |lang| words::text("withdrawn", &[v.to_string(), new.to_string()], lang);
             a.general.push(General { text: format!("{}\n{}", t(Lang::En), t(Lang::Ar)), source: String::new(), since: v });
         }
@@ -494,6 +500,33 @@ impl Room<'_> {
         }
     }
 
+    /// Every word that stands anywhere in the files: more than the names that are used, never less.
+    fn words(&self) -> BTreeSet<&[u8]> {
+        let word = |c: &u8| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-');
+        self.project.files.iter().flat_map(|f| f.text.split(move |c| !word(c))).filter(|w| !w.is_empty()).collect()
+    }
+    /// The versions at which one type changes in a way that this code can notice: a name that stands in it, or something that is needed now.
+    fn turns(&self, thing: Thing, name: &str, words: &BTreeSet<&[u8]>, points: &mut BTreeSet<usize>) {
+        let mut last = None;
+        for (i, now) in self.lists.changes(thing, name) {
+            let mut seen = true;
+            if let (Some(Known::Shape(a)), Known::Shape(b)) = (last, now) {
+                seen = false;
+                compare(self.lists, a, b, "", &mut |what, path, _| {
+                    seen |= match what {
+                        "old" | "not_old" => false,
+                        "came_required" | "required" => true,
+                        _ => path.rsplit('.').next().is_some_and(|n| words.contains(n.as_bytes())),
+                    }
+                });
+            }
+            if seen {
+                points.insert(i);
+            }
+            last = Some(now);
+        }
+    }
+
     /// Question 3: up to which version does the code stay right without a change, and from which one on?
     pub fn range(&self, given: Option<Version>) -> Range {
         let roots = self.roots(given, None);
@@ -508,11 +541,14 @@ impl Room<'_> {
         }
         let mut jobs: BTreeSet<usize> = BTreeSet::new();
         roots.iter().for_each(|r| self.project.reach(r.module, &mut jobs));
-        for b in jobs.iter().flat_map(|m| &self.project.modules[*m].blocks) {
-            if let Some(t) = Thing::from_word(&b.kind.text) {
-                points.extend(self.lists.changes(t, b.label(0)).iter().map(|c| c.0));
-            }
-        }
+        let types: BTreeSet<(Thing, &str)> = jobs
+            .iter()
+            .flat_map(|m| &self.project.modules[*m].blocks)
+            .flat_map(|b| core::iter::once(b).chain(&b.body.blocks))
+            .filter_map(|b| Some((Thing::from_word(&b.kind.text)?, b.label(0))))
+            .collect();
+        let words = self.words();
+        types.iter().for_each(|(t, name)| self.turns(*t, name, &words, &mut points));
         points.extend(self.lists.changes(Thing::Provider, "aws").iter().map(|c| c.0));
         let at = |v: usize| {
             let mut a = Answer::default();

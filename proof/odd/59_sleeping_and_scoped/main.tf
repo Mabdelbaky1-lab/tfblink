@@ -7,4 +7,4 @@ locals {
   f = [for self in ["q"] : upper(self)]
   g = [for aws_vpc in [{ id = 1 }] : aws_vpc.id]
 }
-resource "aws_vpc" "v" { cidr_block = local.b[0] }
+resource "aws_vpc" "v" { cidr_block = "10.0.${local.b[0]}.0/24" }
