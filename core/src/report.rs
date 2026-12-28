@@ -546,7 +546,13 @@ fn next_steps(room: &Room, a: &Answer, to: Version, call: &str) -> String {
         rows.push(("by hand".into(), format!("{at}{more}")));
     }
     if rows.is_empty() {
-        return String::new();
+        // Nothing to write. What no list can show is still open.
+        let open = a.names > 0 && a.count(Level::Breaks) + a.before.len() == 0;
+        return if open {
+            format!("Next: update to {to}, then `tofu plan`. It shows what no list can.\n")
+        } else {
+            String::new()
+        };
     }
     let width = rows.iter().map(|r| r.0.chars().count()).max().unwrap_or(0);
     let mut o = "Next:\n".to_string();

@@ -124,6 +124,8 @@ fn the_other_forms() {
             && t.contains("\n3 places break in 3.0.0. Also: 1 version rule to change, 1 old name, 3 places to look at.\nNext:\n"),
         "{t}"
     );
+    let fine = ask(&mut session(&[("main.tf", "resource \"aws_net\" \"n\" { name = \"x\" }")]), r#"{"do":"upgrade","from":"2","to":"3","form":"text"}"#);
+    assert!(fine.text_at("text").ends_with("\nNext: update to 3.0.0, then `tofu plan`. It shows what no list can.\n"), "{}", fine.text_at("text"));
     let mut s = session(&[("a,b:c%.tf", "output \"o\" { value = var.x }")]);
     let g = ask(&mut s, r#"{"do":"check","form":"github"}"#).text_at("text").to_string();
     assert!(g.starts_with("::error file=a%2Cb%3Ac%25.tf,line=1,endLine=1,col=26,endColumn=27,title=Breaks::There is no variable `x` in this module.\n"), "{g}");
