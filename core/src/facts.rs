@@ -23,6 +23,8 @@ pub enum Do {
     Rename(String),
     /// A new name, and for each old value (as it stands in the code) the new one.
     Value(String, Vec<(String, String)>),
+    /// The same value as an argument of a block beside it: `cpu_options.core_count`.
+    Into(String),
     /// The line has no effect any more.
     Remove,
     /// Another type takes over.
@@ -48,6 +50,8 @@ pub struct Replacement {
     /// The lists do not mark this name as old, although it is.
     pub list_is_silent: bool,
     pub safe: bool,
+    /// The patch writes this only where that name (the old or the new one) stands beside it, because alone it did nothing.
+    pub with: String,
     pub text: [String; 2],
     pub source: String,
 }
@@ -81,6 +85,8 @@ pub struct Hint {
 pub struct Facts {
     pub replacements: Vec<Replacement>,
     pub hints: Vec<Hint>,
+    /// Versions that their makers took back, and the one to take instead.
+    pub withdrawn: Vec<(Version, Version)>,
     /// Records that could not be used, with the reason.
     pub refused: Vec<String>,
 }
@@ -102,6 +108,12 @@ impl Facts {
             match replacement(r) {
                 Ok(l) => self.replacements.extend(l),
                 Err(why) => self.refused.push(format!("replacement {} ({}): {why}", i + 1, r.text_at("id"))),
+            }
+        }
+        for w in j.get("withdrawn").map_or(&[][..], Json::items) {
+            match (Version::read(w.text_at("version")), Version::read(w.text_at("take"))) {
+                (Some(v), Some(take)) => self.withdrawn.push((v, take)),
+                _ => self.refused.push(format!("withdrawn {}: no version", w.text_at("version"))),
             }
         }
         let hints = [j.get("hints"), j.get("later")];
@@ -129,6 +141,11 @@ fn replacement(j: &Json) -> Result<Vec<Replacement>, String> {
             let l = j.get("values").map_or(&[][..], Json::members);
             Do::Value(to()?, l.iter().map(|(k, _, v)| (k.to_string(), v.text().unwrap_or("").to_string())).collect())
         }
+        "into" => match to()? {
+            // One block, one argument: deeper ones are not written yet.
+            t if t.split('.').filter(|p| !p.is_empty()).count() == 2 && t.matches('.').count() == 1 => Do::Into(t),
+            t => return Err(format!("\"to\" is not a block and an argument: {t}")),
+        },
         "remove" => Do::Remove,
         "move" => Do::Move(to()?),
         "say" => Do::Say,
@@ -158,6 +175,7 @@ fn replacement(j: &Json) -> Result<Vec<Replacement>, String> {
         no_effect: if j.yes("no_effect") { Version::read(j.text_at("gone_since")) } else { None },
         list_is_silent: j.get("list_shows").is_some() && !j.yes("list_shows"),
         safe: j.yes("safe"),
+        with: j.text_at("with").to_string(),
         text,
         source: j.text_at("source").to_string(),
     }])

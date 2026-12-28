@@ -221,6 +221,7 @@ pub fn finding_json(room: &Room, f: &Finding, to: Option<(Version, &[Root])>, la
             let (way, to) = match &r.todo {
                 Do::Rename(t) => ("rename", t.as_str()),
                 Do::Value(t, _) => ("value", t.as_str()),
+                Do::Into(t) => ("into", t.as_str()),
                 Do::Move(t) => ("move", t.as_str()),
                 Do::Remove => ("remove", ""),
                 Do::Say => ("say", ""),
@@ -232,12 +233,12 @@ pub fn finding_json(room: &Room, f: &Finding, to: Option<(Version, &[Root])>, la
         } else if let Some(h) = room.facts.hints.iter().find(|h| f.what.code.starts_with("hint") && h.text[0] == f.what.args[0]) {
             w.key("read_more").text(&h.source);
         }
-        if let Some((to, roots)) = to {
-            let can = patch::can_change(room, f, to);
-            w.key("patch").yes(can);
-            if can {
-                w.key("patch_when").text(if patch::works_today(room, f, roots) { "now" } else { "update" });
-            }
+    }
+    if let (Some((to, roots)), true) = (to, f.about.is_some() || f.level == Level::Rule) {
+        let can = patch::can_change(room, f, to);
+        w.key("patch").yes(can);
+        if can {
+            w.key("patch_when").text(if patch::works_today(room, f, roots) { "now" } else { "update" });
         }
     }
     w.close('}');
@@ -286,6 +287,7 @@ pub fn answer_json(room: &Room, a: &Answer, what: &str, strict: bool, lang: Lang
         ("wrong_before", a.before.len()),
         ("patch", patches.0),
         ("patch_now", patches.1),
+        ("patch_rules", patches.2),
         ("files", a.files),
         ("lines", a.lines),
         ("names", a.names + a.names_skipped),
@@ -331,11 +333,11 @@ pub fn answer_json(room: &Room, a: &Answer, what: &str, strict: bool, lang: Lang
     w.key("exit").number(a.exit(strict) as usize).close('}');
     w.out
 }
-/// How many places the patch can change, and how many of them already work with the version of today.
-fn patches(room: &Room, a: &Answer) -> (usize, usize) {
-    let Some(to) = a.roots.first().and_then(|r| r.to) else { return (0, 0) };
-    let can: Vec<&Finding> = a.findings.iter().filter(|f| patch::can_change(room, f, to)).collect();
-    (can.len(), can.iter().filter(|f| patch::works_today(room, f, &a.roots)).count())
+/// How many places the patch can change, how many of them already work with the version of today, and how many version rules it can open.
+fn patches(room: &Room, a: &Answer) -> (usize, usize, usize) {
+    let Some(to) = a.roots.first().and_then(|r| r.to) else { return (0, 0, 0) };
+    let (rules, can): (Vec<&Finding>, Vec<_>) = a.findings.iter().filter(|f| patch::can_change(room, f, to)).partition(|f| f.level == Level::Rule);
+    (can.len(), can.iter().filter(|f| patch::works_today(room, f, &a.roots)).count(), rules.len())
 }
 fn general_text(g: &General, lang: Lang) -> &str {
     let (en, ar) = g.text.split_once('\n').unwrap_or((&g.text, &g.text));
@@ -370,8 +372,12 @@ pub fn thousands(n: usize) -> String {
     }
     out
 }
-/// English only: for the command line, and for copying from the page. `all`: do not put equal places together.
-pub fn answer_text(room: &Room, a: &Answer, all: bool) -> String {
+/// English only: for the command line, and for copying from the page. `all`: do not put equal places together. `call`: folders and options
+/// that belong behind a command which this text proposes.
+///
+/// A terminal shows the end first, so the end is the answer: how many places break, and what to do next. Above it stand the places, the
+/// broken ones last, and above these the rest.
+pub fn answer_text(room: &Room, a: &Answer, all: bool, call: &str) -> String {
     let mut o = String::new();
     let up = a.roots.first().and_then(|r| r.to);
     let mut versions: BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -417,12 +423,26 @@ pub fn answer_text(room: &Room, a: &Answer, all: bool) -> String {
         let (l, c) = f.place(s.start);
         format!("{}:{l}:{c}", words::clean(&f.path))
     };
-    for level in [Level::Breaks, Level::Rule, Level::Old, Level::Look] {
+    // What was not checked. What no list can show is always the last entry.
+    o.push_str("Not checked:\n");
+    for r in reasons(&a.skips, Lang::En) {
+        o.push_str(&if r.names > 0 {
+            format!("  - {} ({})\n", r.text, many(r.names, "name", "names"))
+        } else {
+            format!("  - {}\n", r.text)
+        });
+    }
+    o.push_str(&format!("  - {}\n\n", words::text("never", &[], Lang::En)));
+
+    for g in &a.general {
+        o.push_str(&format!("note    {}\n", general_text(g, Lang::En)));
+    }
+    for level in [Level::Look, Level::Old, Level::Rule] {
         // The same sentence at several places: once, with the places below.
         let mut groups: Vec<(String, Vec<Span>)> = Vec::new();
         for f in a.findings.iter().filter(|f| f.level == level) {
             let t = sentence(f, Lang::En);
-            match groups.iter_mut().find(|g| !all && level != Level::Breaks && g.0 == t) {
+            match groups.iter_mut().find(|g| !all && g.0 == t) {
                 Some(g) => g.1.push(f.span),
                 None => groups.push((t, alloc::vec![f.span])),
             }
@@ -439,15 +459,15 @@ pub fn answer_text(room: &Room, a: &Answer, all: bool) -> String {
             }
         }
     }
-    for g in &a.general {
-        o.push_str(&format!("note    {}\n", general_text(g, Lang::En)));
-    }
     if !a.before.is_empty() {
-        o.push_str(&format!("\n{} wrong before this step and after it:\n", many(a.before.len(), "place is", "places are")));
+        o.push_str(&format!("{} wrong before this step and after it:\n", many(a.before.len(), "place is", "places are")));
         a.before.iter().take(if all { usize::MAX } else { 5 }).for_each(|f| o.push_str(&format!("        {}  {}\n", place(f.span), sentence(f, Lang::En))));
         if !all && a.before.len() > 5 {
             o.push_str(&format!("        and {} more (--all shows them)\n", a.before.len() - 5));
         }
+    }
+    for f in a.findings.iter().filter(|f| f.level == Level::Breaks) {
+        o.push_str(&format!("{}  {}\n        {}\n", title(Level::Breaks), place(f.span), sentence(f, Lang::En)));
     }
     if !a.findings.is_empty() || !a.before.is_empty() || !a.general.is_empty() {
         o.push('\n');
@@ -455,7 +475,9 @@ pub fn answer_text(room: &Room, a: &Answer, all: bool) -> String {
     if a.roots.len() > 1 {
         o.push_str(&folders_text(room, a));
     }
-    let v = verdict(a);
+    o.push_str(&crossing(room, a));
+    o.push_str(&checked_text(a, Lang::En));
+    o.push_str("\n\n");
     let extra: Vec<String> = [
         (Level::Rule, "version rule to change", "version rules to change"),
         (Level::Old, "old name", "old names"),
@@ -465,38 +487,119 @@ pub fn answer_text(room: &Room, a: &Answer, all: bool) -> String {
     .filter(|x| a.count(x.0) > 0)
     .map(|x| many(a.count(x.0), x.1, x.2))
     .collect();
-    o.push_str(&words::say(&v, Lang::En));
+    o.push_str(&match (a.count(Level::Breaks), up) {
+        (0, _) => words::say(&verdict(a), Lang::En),
+        (n, Some(to)) => format!("{} in {to}.", many(n, "place breaks", "places break")),
+        (n, None) => format!("{} wrong.", many(n, "place is", "places are")),
+    });
     if !extra.is_empty() {
-        o.push_str(&format!(" {}.", extra.join(", ")));
+        o.push_str(&format!(" Also: {}.", extra.join(", ")));
     }
     o.push('\n');
     if let Some(to) = up {
-        let (n, now) = patches(room, a);
-        if now > 0 {
-            o.push_str(&format!("{} can be changed for you today: tfblink patch {to}\n", many(now, "place", "places")));
-        }
-        if n > now {
-            let what = if now > 0 { many(n - now, "more place", "more places") } else { many(n, "place", "places") };
-            o.push_str(&format!("{what} can be changed for you together with the update: tfblink patch {to} --with-update\n"));
-        }
+        o.push_str(&next_steps(room, a, to, call));
     }
-    o.push_str(&checked_text(a, Lang::En));
-    o.push('\n');
-    let l = reasons(&a.skips, Lang::En);
-    if !l.is_empty() {
-        o.push_str("Not checked:\n");
-        l.iter().for_each(|r| {
-            o.push_str(&if r.names > 0 {
-                format!("  - {} ({})\n", r.text, many(r.names, "name", "names"))
-            } else {
-                format!("  - {}\n", r.text)
-            })
-        });
-    }
-    o.push_str(&words::text("never", &[], Lang::En));
-    o.push('\n');
     o
 }
+/// What to do now, with the commands as they have to be typed.
+fn next_steps(room: &Room, a: &Answer, to: Version, call: &str) -> String {
+    let (n, now, rules) = patches(room, a);
+    let files = |f: &Finding| &room.project.files[f.span.file as usize];
+    let by_hand: Vec<&Finding> = [Level::Breaks, Level::Old, Level::Rule]
+        .iter()
+        .flat_map(|l| a.findings.iter().filter(move |f| f.level == *l))
+        .chain(&a.before)
+        .filter(|f| !patch::can_change(room, f, to) || a.before.contains(f))
+        .collect();
+    let mut rows: Vec<(String, String)> = Vec::new();
+    let patch = format!("tfblink patch {to}{call}");
+    if now > 0 {
+        let today = if a.roots.windows(2).all(|r| how_text(&r[0].from, Lang::En).0 == how_text(&r[1].from, Lang::En).0) {
+            a.roots.first().and_then(|r| how_text(&r.from, Lang::En).0).map_or("today".into(), |v| format!("with {v}"))
+        } else {
+            "today".into()
+        };
+        rows.push((patch.clone(), format!("{}, before the update: they work {today} too", many(now, "place", "places"))));
+        if now == 1 {
+            rows[0].1 = format!("1 place, before the update: it works {today} too");
+        }
+    }
+    if n > now || rules > 0 {
+        let rule = match rules {
+            0 => String::new(),
+            1 => "the version rule".into(),
+            _ => format!("{rules} version rules"),
+        };
+        let names = if now > 0 && n > now { format!("all {n} places") } else { many(n, "place", "places") };
+        let what = match (n > now, rules > 0) {
+            (true, true) => format!("{names} and {rule}"),
+            (true, false) => names,
+            _ if now > 0 => format!("the same and {rule}"),
+            _ => rule,
+        };
+        rows.push((format!("{patch} --with-update"), format!("{what}, together with the update")));
+    }
+    let shown = !rows.is_empty();
+    if let Some(first) = by_hand.first() {
+        let more = if by_hand.len() > 1 { format!(" and {} more", by_hand.len() - 1) } else { String::new() };
+        let at = format!("{}:{}", words::clean(&files(first).path), files(first).place(first.span.start).0);
+        rows.push(("by hand".into(), format!("{at}{more}")));
+    }
+    if rows.is_empty() {
+        return String::new();
+    }
+    let width = rows.iter().map(|r| r.0.chars().count()).max().unwrap_or(0);
+    let mut o = "Next:\n".to_string();
+    if width <= 60 {
+        rows.iter().for_each(|(what, why)| o.push_str(&format!("  {what}{}   {why}\n", " ".repeat(width - what.chars().count()))));
+    } else {
+        rows.iter().for_each(|(what, why)| o.push_str(&format!("  {what}\n      {why}\n")));
+    }
+    if shown {
+        o.push_str("The patch is only shown; --write changes the files.\n");
+    }
+    o
+}
+/// All files in one line, as on the page: one sign for each, or for each folder when there are many files.
+fn crossing(room: &Room, a: &Answer) -> String {
+    let path = |f: u32| room.project.files[f as usize].path.as_str();
+    let folder = |p: &str| p.rsplit_once('/').map_or("", |x| x.0).to_string();
+    let files = room.own_files(a);
+    // The worst sign wins. A line without a gap only where everything was checked.
+    let all_open = a.skips.iter().any(|s| s.span.is_none() && s.names > 0);
+    let mut worst: BTreeMap<u32, usize> = files.iter().map(|f| (*f, if all_open { 1 } else { 0 })).collect();
+    let mut raise = |s: Span, n: usize| {
+        if let Some(w) = worst.get_mut(&s.file) {
+            *w = n.max(*w);
+        }
+    };
+    a.skips.iter().filter_map(|s| s.span).for_each(|s| raise(s, 1));
+    for f in a.findings.iter().chain(&a.before) {
+        raise(f.span, [Level::Look, Level::Old, Level::Rule, Level::Breaks].iter().position(|l| *l == f.level).unwrap_or(0) + 2);
+    }
+    let (signs, what): (Vec<usize>, String) = if files.len() <= 60 {
+        (files.iter().map(|f| worst[f]).collect(), many(files.len(), "file", "files"))
+    } else {
+        let mut folders: BTreeMap<String, usize> = BTreeMap::new();
+        for f in &files {
+            let w = folders.entry(folder(path(*f))).or_default();
+            *w = worst[f].max(*w);
+        }
+        (folders.values().copied().collect(), many(folders.len(), "folder", "folders"))
+    };
+    if signs.len() < 2 || signs.len() > 60 {
+        return String::new();
+    }
+    let key: Vec<String> = [(5, "breaks"), (4, "rule"), (3, "old"), (2, "look"), (1, "not checked")]
+        .iter()
+        .filter(|k| signs.contains(&k.0))
+        .map(|k| format!("{} {}", SIGNS[k.0], k.1))
+        .collect();
+    let line: String = signs.iter().map(|s| SIGNS[*s]).collect();
+    format!("{}\n", format!("{what}  {line}   {}", key.join("  ")).trim_end())
+}
+/// Nothing found, not checked, look, old, version rule, breaks: a wire that runs through, or what stops it.
+pub const SIGNS: [&str; 6] = ["\u{2500}", "\u{b7}", "\u{25cb}", "\u{25c6}", "\u{253c}", "\u{256e}"];
 
 /// One line for each folder: which of them can go today?
 fn folders_text(room: &Room, a: &Answer) -> String {
@@ -542,7 +645,10 @@ fn plain(t: &str) -> String {
 /// step, so the most important ones come first and the last line says how many there are.
 pub fn answer_github(room: &Room, a: &Answer) -> String {
     let mut o = String::new();
-    for f in &a.findings_by_weight() {
+    let (breaks, rest): (Vec<Finding>, Vec<Finding>) = a.findings_by_weight().into_iter().partition(|f| f.level == Level::Breaks);
+    // Places that were wrong before make the run red too, so they have to be seen beside their lines.
+    let all = breaks.iter().map(|f| (f, false)).chain(a.before.iter().map(|f| (f, true))).chain(rest.iter().map(|f| (f, false)));
+    for (f, before) in all {
         let word = match f.level {
             Level::Breaks => "error",
             Level::Rule | Level::Old => "warning",
@@ -553,6 +659,7 @@ pub fn answer_github(room: &Room, a: &Answer) -> String {
         let path = plain(&file.path).replace(':', "%3A").replace(',', "%2C");
         let columns = if el == l { format!(",col={c},endColumn={ec}") } else { String::new() };
         let head = match f.level {
+            _ if before => "Wrong already",
             Level::Breaks => "Breaks",
             Level::Rule => "Version rule",
             Level::Old => "Deprecated",
@@ -745,28 +852,24 @@ pub fn range_json(room: &Room, r: &Range, lang: Lang) -> String {
         .close('}');
     w.out
 }
+/// As above: the answer stands at the end.
 pub fn range_text(room: &Room, r: &Range) -> String {
-    let mut o = String::new();
+    let mut o = String::from("Not checked:\n");
     let place = |f: &Finding| {
         let file = &room.project.files[f.span.file as usize];
         format!("        {}:{}  {}\n", words::clean(&file.path), file.place(f.span.start).0, sentence(f, Lang::En))
     };
-    o.push_str(&if r.unsure.is_empty() {
-        format!("This code fits the AWS provider {} to {} without a change.\n", r.lowest, r.highest)
-    } else {
-        format!("Nothing was found that breaks from {} to {}, but this is not sure.\n", r.lowest, r.highest)
-    });
-    if let Some((v, a)) = &r.next {
-        o.push_str(&format!("\nFrom {v} on, {}:\n", many(a.findings.len(), "place breaks", "places break")));
-        a.findings.iter().take(10).for_each(|f| o.push_str(&place(f)));
-    } else {
-        o.push_str("That is the newest version in the lists.\n");
+    for x in reasons(&r.now.skips, Lang::En) {
+        o.push_str(&format!("  - {}\n", x.text));
     }
+    o.push_str("  - New default values and new meanings are not in the lists. For these, see: tfblink upgrade\n");
     if let Some((v, a)) = &r.before {
         o.push_str(&format!("\nUp to {v}, {}:\n", many(a.findings.len(), "place does not fit", "places do not fit")));
         a.findings.iter().take(10).for_each(|f| o.push_str(&place(f)));
-    } else {
-        o.push_str("Nothing older than that is in the lists.\n");
+    }
+    if let Some((v, a)) = &r.next {
+        o.push_str(&format!("\nFrom {v} on, {}:\n", many(a.findings.len(), "place breaks", "places break")));
+        a.findings.iter().take(10).for_each(|f| o.push_str(&place(f)));
     }
     if !r.unsure.is_empty() {
         o.push_str(&format!("\n{}\n", words::text("range_unsure", &[members(&r.unsure, 6, Lang::En)], Lang::En)));
@@ -779,11 +882,18 @@ pub fn range_text(room: &Room, r: &Range) -> String {
         o.push('\n');
         r.open_rules.iter().take(10).for_each(|f| o.push_str(place(f).trim_start()));
     }
-    o.push_str(&format!("\n{}\n", checked_text(&r.now, Lang::En)));
-    for x in reasons(&r.now.skips, Lang::En) {
-        o.push_str(&format!("  - not checked: {}\n", x.text));
-    }
-    o.push_str("New default values and new meanings are not in the lists. For these, see: tfblink upgrade\n");
+    o.push_str(&format!("\n{}\n\n", checked_text(&r.now, Lang::En)));
+    let ends = match (&r.before, &r.next) {
+        (None, None) => " These are the oldest and the newest version in the lists.",
+        (None, _) => " Nothing older is in the lists.",
+        (_, None) => " Nothing newer is in the lists.",
+        _ => "",
+    };
+    o.push_str(&if r.unsure.is_empty() {
+        format!("This code fits the AWS provider {} to {} without a change.{ends}\n", r.lowest, r.highest)
+    } else {
+        format!("Nothing was found that breaks from {} to {}, but this is not sure.{ends}\n", r.lowest, r.highest)
+    });
     o
 }
 
@@ -838,22 +948,30 @@ pub fn patch_json(room: &Room, p: &Patch, to: Version, lang: Lang) -> String {
     let mut w = Writer::default();
     let from = p.from.map_or(String::new(), |v| v.to_string());
     w.open('{').key("do").text("patch").key("tool").text(TOOL).key("from").text(&from).key("to").text(&to.to_string());
-    w.key("changed").number(p.done.len()).key("changed_now").number(p.now.min(p.done.len())).key("files").open('[');
+    // Names and rules are counted apart: "6 of 8 places" means names.
+    let (names, now) = (p.done.len() - p.rules, p.now.min(p.done.len() - p.rules));
+    w.key("changed").number(names).key("changed_now").number(now).key("changed_rules").number(p.rules).key("files").open('[');
     for f in &p.files {
         w.open('{').key("file").text(&f.path).key("text").text(&String::from_utf8_lossy(&f.new)).close('}');
     }
     w.close(']');
     // Lines before the first `---` are read by nobody but people: Git and `patch` skip them.
-    let late = p.done.len() - p.now.min(p.done.len());
+    let late = names - now;
+    let rules = if p.rules == 1 { "the version rule".to_string() } else { format!("{} version rules", p.rules) };
     let mut diff = String::new();
     if late > 0 {
         let today = if from.is_empty() { "the version of today".to_string() } else { from };
-        let (of, verb) = if p.done.len() == 1 {
-            ("The change in this patch".to_string(), "works")
-        } else {
-            (format!("{late} of the {} changes in this patch", p.done.len()), "work")
+        let (of, verb) = match (names, p.rules) {
+            (1, 0) => ("The change in this patch".to_string(), "works"),
+            (1, _) => (format!("The change in this patch and {rules}"), "work"),
+            (_, 0) => (format!("{late} of the {names} changes in this patch"), "work"),
+            _ => (format!("{late} of the {names} changes in this patch and {rules}"), "work"),
         };
         diff = format!("# {of} {verb} only together with version {to} of the AWS provider, not with {today}.\n");
+    } else if p.rules > 0 {
+        let rules = rules.replacen("the ", "", 1);
+        let (rules, verb) = if p.rules == 1 { (format!("The {rules}"), "belongs") } else { (format!("The {rules}"), "belong") };
+        diff = format!("# {rules} in this patch {verb} to the update to version {to} of the AWS provider.\n");
     }
     w.key("diff").text(&(diff + &patch::diff(&p.files)));
     for (key, l) in [("done", &p.done), ("later", &p.later), ("left", &p.left)] {

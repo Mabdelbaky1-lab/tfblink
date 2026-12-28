@@ -11,6 +11,7 @@ use tfblink_core::{
     api::Session,
     json::{self, Json, Writer},
     project::{role, PIECE},
+    report::SIGNS,
 };
 
 /// All lists, inside the program.
@@ -192,9 +193,10 @@ fn run() -> Result<u8, Fault> {
     if !matches!(what, "patch" | "versions") {
         q.key("form").text(form);
     }
-    q.close('}');
+    let given: Vec<PathBuf> = words.map(PathBuf::from).collect();
+    let call = call(&a, &given);
+    q.key("call").text(&call).close('}');
     if !matches!(what, "history" | "versions") {
-        let given: Vec<PathBuf> = words.map(PathBuf::from).collect();
         let folders = if given.is_empty() { vec![PathBuf::from(".")] } else { given };
         for f in &folders {
             take(&mut s, f)?;
@@ -209,14 +211,14 @@ fn run() -> Result<u8, Fault> {
     }
     let exit = j.number_at("exit") as u8;
     match j.get("text").and_then(Json::text) {
-        Some(t) => print(&color(t))?,
+        Some(t) => print(&signs(color(t)))?,
         None if what == "patch" => {
             // First the files, then the answer: it says what really happened.
             let written = a.write && write_all(&j)?;
             if form == "json" {
                 print(&format!("{},\"written\":{written}}}\n", &answer[..answer.len() - 1]))?;
             } else {
-                patch(&j, a.write)?;
+                patch(&j, a.write, &call)?;
             }
         }
         None if what == "versions" && form == "text" => print(&versions(&j))?,
@@ -224,12 +226,46 @@ fn run() -> Result<u8, Fault> {
     }
     Ok(exit)
 }
+/// Folders and options as they were typed, for the commands that an answer proposes.
+fn call(a: &Args, folders: &[PathBuf]) -> String {
+    let quoted = |t: &str| {
+        let plain = !t.is_empty() && t.chars().all(|c| c.is_alphanumeric() || "/\\._-:+=@".contains(c));
+        // Inside of these quotes nothing has a meaning, only the quote itself; Windows knows no other ones.
+        match (plain, cfg!(windows)) {
+            (true, _) => t.to_string(),
+            (_, true) => format!("\"{t}\""),
+            _ => format!("'{}'", t.replace('\'', "'\\''")),
+        }
+    };
+    let mut o = String::new();
+    folders.iter().for_each(|f| o.push_str(&format!(" {}", quoted(&f.to_string_lossy()))));
+    for (name, value) in [("--from", &a.from), ("--lists", &a.lists)] {
+        if !value.is_empty() {
+            o.push_str(&format!(" {name} {}", quoted(value)));
+        }
+    }
+    // A sign that steers the terminal has no place in a proposal.
+    if o.chars().any(char::is_control) {
+        String::new()
+    } else {
+        o
+    }
+}
 /// A closed pipe (`| head`) is no fault.
 fn print(t: &str) -> Result<(), String> {
     match std::io::stdout().lock().write_all(t.as_bytes()) {
         Err(e) if e.kind() != std::io::ErrorKind::BrokenPipe => Err(e.to_string()),
         _ => Ok(()),
     }
+}
+/// The signs of the crossing for a terminal that says it cannot show them.
+fn signs(t: String) -> String {
+    let set = ["LC_ALL", "LC_CTYPE", "LANG"].iter().filter_map(std::env::var_os).find(|v| !v.is_empty());
+    let utf8 = set.is_none_or(|v| v.to_string_lossy().to_ascii_lowercase().replace('-', "").contains("utf8"));
+    if utf8 || cfg!(windows) || !std::io::stdout().is_terminal() {
+        return t;
+    }
+    SIGNS.iter().zip(["-", ".", "o", "?", "+", "x"]).fold(t, |t, (sign, plain)| t.replace(sign, plain))
 }
 /// A little color, only for eyes: never into a file or a pipe, and not when NO_COLOR is set.
 fn color(t: &str) -> String {
@@ -241,6 +277,20 @@ fn color(t: &str) -> String {
             if let Some(rest) = l.strip_prefix(word) {
                 return format!("\x1b[{c}m{word}\x1b[0m{rest}");
             }
+        }
+        // The answer itself: `4 places break in 6.75.0.`
+        let break_ = [" places break in ", " place breaks in ", " places are wrong.", " place is wrong."].iter().any(|w| l.contains(w));
+        if break_ && l.starts_with(|c: char| c.is_ascii_digit()) {
+            let end = l.find(". ").map_or(l.len(), |i| i + 1);
+            return format!("\x1b[31;1m{}\x1b[0m{}", &l[..end], &l[end..]);
+        }
+        if l.starts_with("  tfblink ") {
+            let end = l[2..].find("   ").map_or(l.len(), |i| i + 2);
+            return format!("\x1b[1m{}\x1b[0m{}", &l[..end], &l[end..]);
+        }
+        if l.starts_with(|c: char| c.is_ascii_digit()) && SIGNS.iter().any(|s| l.contains(s)) {
+            let colors = ["2", "2", "36", "33", "35;1", "31;1"];
+            return SIGNS.iter().zip(colors).fold(l.to_string(), |l, (s, c)| l.replace(s, &format!("\x1b[{c}m{s}\x1b[0m")));
         }
         l.to_string()
     };
@@ -387,38 +437,58 @@ fn write_all(j: &Json) -> Result<bool, Fault> {
     }
     Ok(!files.is_empty())
 }
-fn patch(j: &Json, write: bool) -> Result<(), String> {
+/// The patch goes to standard output, everything for people beside it. What was done stands at the end.
+fn patch(j: &Json, write: bool, call: &str) -> Result<(), String> {
     let list = |k: &str| j.get(k).map_or(&[][..], Json::items);
     let places = |n: usize| format!("{n} {}", if n == 1 { "place" } else { "places" });
-    let (done, later, left, now) = (list("done").len(), list("later"), list("left"), j.number_at("changed_now") as usize);
+    let number = |k: &str| j.number_at(k) as usize;
+    let (names, now, rules, later, left) = (number("changed"), number("changed_now"), number("changed_rules"), list("later"), list("left"));
     let (to, from) = (j.text_at("to"), j.text_at("from"));
     let today = if from.is_empty() { "the version of today" } else { from };
     // The warning stands above the patch, not below it.
-    if done > now {
-        eprintln!("{} of these changes work only together with version {to}. With {today} they break: update the provider in the same step.", done - now);
-    } else if done > 0 {
+    if names > now {
+        eprintln!("{} of these changes work only together with version {to}. With {today} they break: update the provider in the same step.", names - now);
+    } else if rules > 0 {
+        eprintln!("The version rule changes too: update the provider in the same step.");
+    } else if names > 0 {
         eprintln!("These changes already work with {today}, so they can go in before the update.");
     }
     if !write {
         print(j.text_at("diff"))?;
     }
-    let files = list("files").len();
-    let what = if write { "changed" } else { "to change; --write does it" };
-    eprintln!("{} in {files} {} {what}.", places(done), if files == 1 { "file" } else { "files" });
-    if !later.is_empty() {
-        eprintln!(
-            "{} more {} can be changed only together with the update to {to}: --with-update adds them.",
-            later.len(),
-            if later.len() == 1 { "place" } else { "places" }
-        );
+    if !left.is_empty() {
+        eprintln!("{} left for you:", if left.len() == 1 { "1 place is".into() } else { format!("{} places are", left.len()) });
     }
-    eprintln!(
-        "{} left for you{}",
-        if left.len() == 1 { "1 place is".into() } else { format!("{} places are", left.len()) },
-        if left.is_empty() { "." } else { ":" }
-    );
     for l in left {
-        eprintln!("{}  {}:{}  {}", if l.text_at("level") == "breaks" { "breaks" } else { "old   " }, l.text_at("file"), l.number_at("line"), l.text_at("text"));
+        let level = match l.text_at("level") {
+            "breaks" => "breaks",
+            "rule" => "rule  ",
+            _ => "old   ",
+        };
+        eprintln!("{level}  {}:{}  {}", l.text_at("file"), l.number_at("line"), l.text_at("text"));
+    }
+    let files = list("files").len();
+    let rule = match rules {
+        0 => String::new(),
+        1 => " and the version rule".into(),
+        n => format!(" and {n} version rules"),
+    };
+    let what = if write { "changed" } else { "to change; --write does it" };
+    eprintln!("{}{rule} in {files} {} {what}.", places(names), if files == 1 { "file" } else { "files" });
+    if !later.is_empty() {
+        let names = later.iter().filter(|l| l.text_at("level") != "rule").count();
+        let more = if number("changed") == 0 { places(names) } else { places(names).replacen(' ', " more ", 1) };
+        let rule = match (names, later.len() - names) {
+            (0, 1) => "The version rule".to_string(),
+            (0, n) => format!("{n} version rules"),
+            (_, 0) => more,
+            (_, 1) => format!("{more} and the version rule"),
+            (_, n) => format!("{more} and {n} version rules"),
+        };
+        eprintln!("{rule} can be changed only together with the update: tfblink patch {to}{call} --with-update");
+    }
+    if write && rules > 0 {
+        eprintln!("Next: tofu init -upgrade, then tofu plan. What no list can show stands there.");
     }
     Ok(())
 }

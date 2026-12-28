@@ -2,6 +2,7 @@
 //!   tfblink-proof plant LISTS VERSION COUNT FOLDER...    one mistake at a time in real code: how many are found?
 //!   tfblink-proof variants LISTS VERSION COUNT FOLDER    the same mistakes as JSON lines {kind, file, text}, for the official check
 //!   tfblink-proof damage LISTS SECONDS FOLDER...         random damage in code, lists, .zip and questions: does it ever stop?
+//!   tfblink-proof columns LISTS FOLDER...            do we see the columns of `fmt` where code is formatted? The patch keeps them.
 //!   tfblink-proof speed LISTS VERSION FOLDER...          times of the parts
 //! Every folder is one project of its own.
 use std::{
@@ -24,6 +25,22 @@ fn walk(d: &Path, out: &mut Texts) {
             out.push((p.to_string_lossy().into_owned(), fs::read(&p).unwrap()));
         }
     }
+}
+/// Public projects are formatted almost everywhere, so nearly every group of lines has to look right to us.
+fn columns(folders: &[String]) {
+    let (mut all, mut good) = (0, 0);
+    for d in folders {
+        let mut l = Texts::new();
+        walk(Path::new(d), &mut l);
+        for (p, t) in l.iter().filter(|x| matches!(role(&x.0), Some(Role::Code { json: false, .. }))) {
+            let (n, g) = tfblink_core::patch::columns_of(t);
+            (all, good) = (all + n, good + g);
+            if n - g > 3 {
+                println!("  {} of {n} groups are not in columns: {p}", n - g);
+            }
+        }
+    }
+    println!("{good} of {all} groups of lines stand in the columns of fmt");
 }
 struct Random(u64);
 impl Random {
@@ -505,6 +522,7 @@ fn main() {
         "plant" => plant(&Lists::open(&bytes).unwrap(), Version::read(&a[2]).unwrap(), a[3].parse().unwrap(), &a[4..]),
         "variants" => variants(&Lists::open(&bytes).unwrap(), Version::read(&a[2]).unwrap(), a[3].parse().unwrap(), &a[4..]),
         "damage" => damage(&bytes, a[2].parse().unwrap(), &a[3..]),
+        "columns" => columns(&a[2..]),
         "speed" => speed(&bytes, Version::read(&a[2]).unwrap(), &a[3..]),
         x => panic!("{x} is not known"),
     }
