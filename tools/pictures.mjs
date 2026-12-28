@@ -1,7 +1,7 @@
 // All still pictures, from the real page and the real command:   node tools/pictures.mjs [result] [link] [terminal]      after build.sh
 //   github/result-LANG-LOOK.png     the invented project harbour-map: two languages, light and dark
 //   github/link-LANG.png            1200 x 630: what others see when somebody sends the address
-//   github/terminal.png             the command on the same project, as it is on the screen
+//   github/terminal.png             the command on the same project: the end of its answer, as it stands on the screen
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import { here, sleep, start, work } from './chrome.mjs'
@@ -20,12 +20,12 @@ await start(async ({ open, js, cdp }) => {
     save(`link-${lang}.png`, await js("(() => { const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const d = cardData(STATES.start, false); d.head = word('ask.h1'); d.who = ''; d.way = plain('link.line'); d.foot = ''; Card.draw(c, d); return c.toDataURL('image/png').split(',')[1] })()"))
   }
   if (on('terminal')) {
-    fs.writeFileSync(work + 'terminal.html', screen([{ typed: `${name} upgrade 6`, ...run(['upgrade', '6']) }])); await open('', 1100, 800, 1.5, false, 'target/work/terminal.html')
+    fs.writeFileSync(work + 'terminal.html', screen(run(['upgrade', '6']), 'BREAKS')); await open('', 1100, 800, 1.5, false, 'target/work/terminal.html')
     save('terminal.png', await photo(await js("(() => { const r = document.querySelector('main').getBoundingClientRect(); return { x: 0, y: 0, width: r.width, height: r.height } })()")))
   }
 })
 /** The command as if a person had typed it: with a real terminal behind it, so with its colours. */
 function run(words) {
   const exe = here + 'dist/' + name, long = process.platform === 'darwin' ? ['-q', '/dev/null', exe, ...words] : ['-qec', [exe, ...words].join(' '), '/dev/null'], env = { ...process.env, TERM: 'xterm-256color', COLUMNS: '100' }; delete env.NO_COLOR
-  try { return { text: execFileSync('/usr/bin/script', long, { cwd: here + 'harbour-map', env, stdio: ['ignore', 'pipe', 'ignore'] }).toString() } } catch (e) { return { text: e.stdout.toString() } }
+  try { return execFileSync('/usr/bin/script', long, { cwd: here + 'harbour-map', env, stdio: ['ignore', 'pipe', 'ignore'] }).toString() } catch (e) { return e.stdout.toString() }
 }

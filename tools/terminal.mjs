@@ -12,4 +12,5 @@ export function lines(text) {
   }).join(''))
 }
 export const LOOK = "@font-face{font-family:Fira;src:url(../../page/fonts/FiraCode-Regular.woff2)}body{margin:0;background:#0F2422}main{box-sizing:border-box;width:max-content;padding:26px 30px;background:#0F2422;color:#EAF4F1;font:16px/1.45 Fira,monospace;font-variant-ligatures:none;font-feature-settings:'calt' 0}pre{margin:0;font:inherit;width:100ch;white-space:pre-wrap;overflow-wrap:break-word}b{color:#fff;font-weight:400}"
-export const screen = list => `<!DOCTYPE html><meta charset="utf-8"><style>${LOOK}</style><main>${list.map(({ typed, text }) => `<pre><b>$ ${safe(typed)}</b>\n\n${lines(text).join('\n')}</pre>`).join('<br>')}</main>`
+/** What stands on the screen when the command has ended: everything from the first line that begins with `from`. */
+export const screen = (text, from) => { const l = lines(text), at = l.findIndex(x => x.replace(/<[^>]*>/g, '').startsWith(from)); return `<!DOCTYPE html><meta charset="utf-8"><style>${LOOK}</style><main><pre>${l.slice(Math.max(0, at)).join('\n')}\n<b>$ </b></pre></main>` }
