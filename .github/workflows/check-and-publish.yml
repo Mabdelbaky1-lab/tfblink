@@ -105,7 +105,7 @@ jobs:
             head -8 "$REPORT" "$REPORT2"
             for one in "$ROBOT" "$NOBASE"; do [ "$one" = "failure 4" ] || { echo "BAD  not 'failure 4' but '$one'"; return 1; }; done
             grep -q 'AWS provider 5.100.0 to 6.75.0' "$REPORT" || { echo "BAD  the version of today did not come from the base branch"; return 1; }
-            grep -q 'no-such-branch could not be read' "$REPORT2" || { echo "BAD  the report does not say that the base branch is missing"; return 1; }
+            grep -q 'no-such-branch could not be read.* asks for version 6 already' "$REPORT2" || { echo "BAD  the report does not say that the base branch is missing"; return 1; }
           }
           export -f try; tools/step.sh action 2 bash -c try
       - if: always()

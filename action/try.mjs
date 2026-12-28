@@ -66,7 +66,7 @@ const EIP = 'resource "aws_eip" "a" {\n  vpc = true\n}\n', rule = r => `terrafor
   for (const [base, what] of [['gone', 'the base branch cannot be read'], ['', 'no pull request']]) {
     const b = await action(p, { to: '6', base })
     check(b.code === 1 && b.breaks === '4' && !/wrong before/i.test(b.summary), what + ': still 4 places, nothing is called wrong already', JSON.stringify(b))
-    check(base ? /branch gone could not be read/.test(b.summary) : /asks for version 6 already/.test(b.summary), what + ': and the report says so', b.summary.slice(0, 500))
+    check(/asks for version 6 already/.test(b.summary) && /branch gone could not be read/.test(b.summary) === !!base, what + ': and the report says so', b.summary.slice(0, 500))
   }
   const c = await action(p, {})
   check(c.code === 1 && c.breaks === '4', 'without "to" the version in use is checked', JSON.stringify(c))

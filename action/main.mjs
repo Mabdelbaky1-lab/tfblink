@@ -175,7 +175,7 @@ async function main() {
     return 0
   }
   const arrived = now.roots.find(r => r.how_code === 'arrived')
-  if (!note && arrived) note = `${arrived.folder ? arrived.folder + ': ' : ''}${arrived.how[0].toUpperCase()}${arrived.how.slice(1)}.`
+  if (arrived) note += (note && ' ') + `${arrived.folder ? arrived.folder + ': ' : ''}${arrived.how[0].toUpperCase()}${arrived.how.slice(1)}.`
   const marks = ask(place, [...words, ...strict, '--format', 'github'])
   console.log(marks.out)
   const report = ask(place, [...words, '--format', 'markdown']).out.replace(/\n(?=\n)/, () => note ? `\n\n${note.replace(/[<@`]/g, '')}\n` : '\n') // below the headline

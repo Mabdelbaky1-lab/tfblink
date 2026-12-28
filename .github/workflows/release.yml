@@ -90,6 +90,9 @@ jobs:
       - run: tools/step.sh as-the-action 3 tools/pack.sh action files
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: release, path: files, retention-days: 7 }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: result-draft, path: out, retention-days: 7 }
       - if: ${{ !github.event.repository.private && github.ref_type == 'tag' }}
         run: test "$(ls files | wc -l)" = 8
       - if: ${{ !github.event.repository.private && github.ref_type == 'tag' }}
@@ -119,7 +122,7 @@ jobs:
       - env: { DRAFT: "${{ needs.draft.result }}" }
         run: |
           T=x86_64-unknown-linux-musl; mkdir -p out; [ "$DRAFT" = success ] && word=ok || word=bad; echo "RESULT $word: draft" > out/draft.result
-          tools/step.sh --all rust build "rust-$T" "build-$T" "try-$T" "pack-$T" draft
+          tools/step.sh --all rust build "rust-$T" "build-$T" "try-$T" "pack-$T" as-the-action draft
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: result, path: out/result.txt, retention-days: 30 }
 
