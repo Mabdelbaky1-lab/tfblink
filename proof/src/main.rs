@@ -1,7 +1,7 @@
 //! Attacks the engine.
 //!   tfblink-proof plant LISTS VERSION COUNT FOLDER...    one mistake at a time in real code: how many are found?
 //!   tfblink-proof variants LISTS VERSION COUNT FOLDER    the same mistakes as JSON lines {kind, file, text}, for the official check
-//!   tfblink-proof damage LISTS SECONDS FOLDER...         random damage in code, lists, .zip and questions: does it ever stop?
+//!   tfblink-proof damage LISTS SECONDS FOLDER...         random damage in code, lists, .zip and questions: does it ever stop? (cargo run --profile strict)
 //!   tfblink-proof patches LISTS SECONDS FACTS FOLDER... mixed and damaged code: is it still code after the patch, with every comment in it?
 //!   tfblink-proof columns LISTS FOLDER...            do we see the columns of `fmt` where code is formatted? The patch keeps them.
 //!   tfblink-proof speed LISTS VERSION FOLDER...          times of the parts
@@ -320,6 +320,10 @@ fn keys(l: &[Finding]) -> Keys {
 }
 
 fn damage(lists: &[u8], seconds: u64, folders: &[String]) {
+    if cfg!(panic = "abort") {
+        eprintln!("In this build a stop cannot be caught: cargo run --offline --profile strict -p tfblink-proof -- damage ...");
+        std::process::exit(2);
+    }
     std::panic::set_hook(Box::new(|_| {}));
     let mut t = vec![];
     folders.iter().for_each(|f| walk(Path::new(f), &mut t));
