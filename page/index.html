@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="CSP">
 <meta name="referrer" content="no-referrer">
-<title>tfblink</title>
-<meta name="description" content="">
+<title>TITLE</title>
+<meta name="description" content="ABOUT">
 <link rel="icon" href="ICON">
-<style>/*CSS*/</style>
+<!--HEAD-->
+<!--LOOK-->
 </head>
 <body>
 <noscript><div style="padding:24px;font-size:19px"><b>This page needs JavaScript.</b> The check runs inside your browser. Without it, use the small program: it needs no browser.<br><span lang="ar" dir="rtl"><b>تحتاج هذه الصفحة إلى JavaScript.</b> يجري الفحص داخل متصفحك. من دونه استخدم البرنامج الصغير، فهو لا يحتاج إلى متصفح.</span></div></noscript>
+<div id="old" style="display:none;padding:24px;font-size:19px"><b>This page could not start.</b> Your browser is probably too old for it. Update it, or use the small program: it needs no browser.<br><span lang="ar" dir="rtl" style="display:block"><b>تعذّر تشغيل هذه الصفحة.</b> الأرجح أن متصفحك قديم. حدّثه أو استخدم البرنامج الصغير، فهو لا يحتاج إلى متصفح.</span></div>
 <div id="app"></div>
+<script>window.onerror = function () { if (!document.getElementById('app').firstChild) document.getElementById('old').style.display = 'block' }</script>
 <!--SCRIPTS-->
 </body>
 </html>
