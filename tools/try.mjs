@@ -58,7 +58,7 @@ await start(async c => { try {
   // one resource, and what the trial knows
   await open('', 1440, 900); await type('#res', 'aws_eip'); await click('.hist form .act'); await until("/vpc/.test(document.getElementById('history').innerText)", 'aws_eip'); check(/vpc[\s\S]*is gone/.test(await js("document.getElementById('history').innerText")), 'one resource: vpc is gone in 6.0.0'); await js("document.getElementById('history').scrollIntoView()"); await pic('one-en')
   await type('#res', 'aws_instanc'); await click('.hist form .act'); await until("/Did you mean/.test(document.getElementById('history').innerText)", 'a near name'); check(true, 'one resource: a near name is offered')
-  await type('#tri', 'aws_eks'); await js("document.getElementById('trial').scrollIntoView()"); await pic('trial-en'); check(/inside|only the name/.test(await js("document.getElementById('trial').innerText")), 'the trial says what is inside')
+  if (await js("!!document.querySelector('#tri')")) { await type('#tri', 'aws_eks'); await js("document.getElementById('trial').scrollIntoView()"); await pic('trial-en'); check(/inside|only the name/.test(await js("document.getElementById('trial').innerText")), 'the trial says what is inside') } // not in a release
   // a large folder: BIG=FOLDER
   if (process.env.BIG) { await open('lang=en', 1440, 900); const a = Date.now(); await drop(process.env.BIG); await until(mine, 'the large folder', 60000); console.log('     large folder:', Date.now() - a, 'ms until the answer stands there;', await js("document.querySelector('.facts').innerText")); await same(process.env.BIG, 'the large folder'); await pic('big-en', true) }
   // links
