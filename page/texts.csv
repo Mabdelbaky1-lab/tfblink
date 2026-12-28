@@ -31,7 +31,7 @@ ans.break.few,,{n} مواضع ستتعطّل في {to},the answer
 ans.break.many,,{n} موضعًا سيتعطّل في {to},the answer
 ans.break.other,{n} places break in {to},{n} موضع سيتعطّل في {to},the answer
 ans.none,Nothing we could check breaks in {to},لا شيء مما أمكن فحصه سيتعطّل في {to},the answer when nothing breaks
-ans.nothing,Nothing could be checked,لم يمكن فحص أي شيء,the answer when no name was checked
+ans.nothing,Nothing could be checked,تعذّر فحص أي شيء,the answer when no name was checked
 ans.guide.link,Official guide to version {n},الدليل الرسمي للإصدار {n},"link after ans.names, one for each main version that is crossed"
 ans.upto,Up to {version} you can update without changing a line that we can check.,يمكنك التحديث حتى {version} دون تغيير أي سطر أمكن فحصه.,"under the answer, only when that version is newer than yours"
 ver.from,Your version,إصدارك الحالي,above the left half; label of the choice
@@ -224,3 +224,6 @@ act.patch.andrule,and writes the version rule,ويكتب قاعدة الإصدا
 act.patch.onlyrule,writes the version rule,يكتب قاعدة الإصدار,"inside the button, when only the rule is changed"
 act.patch.rule,The version rule belongs to the update to {to}. All other changes already work with {from}.,قاعدة الإصدار جزء من التحديث إلى {to}. وبقية التعديلات تعمل مع {from} أيضًا.,"beside the button, when only the rule needs the update"
 act.patch.rulealone,The version rule belongs to the update to {to}. Change it when you update.,قاعدة الإصدار جزء من التحديث إلى {to}. غيّرها عند التحديث.,"beside the button, when only the rule is changed"
+why.never,"In our lists, from {oldest} to {newest}, {type} never has {name} directly inside it. It is a slip or an invented name, or it belongs into another block.",في قوائمنا، من {oldest} إلى {newest}، لا يوجد {name} مباشرةً داخل {type} في أي إصدار. إما أن الاسم خاطئ أو مخترع، وإما أن مكانه داخل كتلة أخرى.,answer to a message about a name that no version has
+err.message.h,This message is not about a name in the code,هذه الرسالة ليست عن اسم في الكود,message; the text begins with Error or Warning but names nothing that the lists know
+err.message.p,"This tool only knows names: arguments, blocks and resources of AWS. It cannot explain a wrong value, a missing permission or a version that does not fit. To see which names break, choose your project folder.",لا تعرف هذه الأداة إلا الأسماء: معطيات AWS وكتلها ومواردها. ولا تستطيع تفسير قيمة خاطئة أو صلاحية ناقصة أو إصدار غير مناسب. لترى الأسماء التي ستتعطّل، اختر مجلد مشروعك.,message

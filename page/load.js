@@ -20,7 +20,7 @@ const Load = (() => {
     if (p.kind === 'link') return link(typed, tell)
     if (p.kind === 'empty' || p.kind === 'name') return
     begin(tell).end(); const mine = turn, only = r => { if (mine === turn) back(r) }
-    if (p.kind === 'other') return only(say('text', { code: 'resource "aws_eip" "nat" {' })); if (typed.length > LARGEST) return only(say('unread', { list: TEXTS[lang]['paste.name'] }))
+    if (p.kind === 'strange') return only(say('message')); if (p.kind === 'other') return only(say('text', { code: 'resource "aws_eip" "nat" {' })); if (typed.length > LARGEST) return only(say('unread', { list: TEXTS[lang]['paste.name'] }))
     if (p.kind === 'message') return only(await Check.why(p.errors))
     only(await Check.run({ name: '', piece: p.text, typed, seen: 1, files: p.json ? [{ path: 'piece.tf.json', text: p.text }, { path: 'piece.tf', text: '' }] : [{ path: 'piece.tf', text: p.text }] })) // the empty one says to the engine: only a piece
   }
@@ -30,8 +30,10 @@ const Load = (() => {
   async function link(typed, tell, asked = {}) {
     const ask = (u, o) => fetch(u, { ...o, credentials: 'omit', referrerPolicy: 'no-referrer' })
     begin(tell).end(); const mine = turn, back = r => { if (mine === turn) tell({ ...r, typed }) }
-    const m = Paste.read(typed).link?.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/(?:tree|blob)\/([^?#]+?))?\/?(?:[?#].*)?$/); if (!m) return back(say('site'))
-    const own = stop = new AbortController(), address = `github.com/${m[1]}/${m[2]}${m[3] ? '/tree/' + m[3].replace(/\/$/, '') : ''}`, [, who, what, rest = ''] = m, parts = rest ? plainPath(rest).split('/') : [], ways = parts.length ? parts.slice(0, 3).map((_, i) => [parts.slice(0, i + 1).join('/'), parts.slice(i + 1).join('/')]) : [['HEAD', '']]
+    const m = Paste.read(typed).link?.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/([^?#]*?))?\/?(?:[?#].*)?$/); if (!m) return back(say('site'))
+    // A branch or folder, a pull request, one change; every other page of a project (issues, releases, ...) means the project itself.
+    const [, at, pull, sha] = (m[3] || '').match(/^(?:(?:tree|blob)\/(.+)|pull\/(\d+)(?:\/.*)?|commit\/([0-9a-f]{7,40}))$/) || []
+    const own = stop = new AbortController(), address = `github.com/${m[1]}/${m[2]}${at ? '/tree/' + at : pull ? '/pull/' + pull : sha ? '/commit/' + sha : ''}`, [, who, what] = m, parts = at ? plainPath(at).split('/') : [], ways = pull ? [[`pull/${pull}/head`, '']] : sha ? [[sha, '']] : parts.length ? parts.slice(0, 3).map((_, i) => [parts.slice(0, i + 1).join('/'), parts.slice(i + 1).join('/')]) : [['HEAD', '']]
     const get = async u => { const r = await ask(u, { signal: own.signal }); if (r.status === 403 || r.status === 429) { const s = +r.headers.get('x-ratelimit-reset'); throw s && r.headers.get('x-ratelimit-remaining') === '0' ? say('limit', { time: new Date(s * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) }) : say('wait') } if (!r.ok && r.status !== 404) throw say('wait'); return r }
     try {
       back({ view: 'busy', key: 'list', with: {}, part: 0 }); let tree, ref, folder
@@ -56,7 +58,7 @@ const Load = (() => {
         if (list.size > MAX) throw say('big', { n: list.size, max: MAX }); if (own.signal.aborted) return; const n = list.size - todo.length; back({ view: 'busy', key: 'load', with: { n, all: list.size }, part: n / list.size }) } }
       if (list.size > MAX) return back(say('big', { n: list.size, max: MAX })); if (!list.size) return back(say('none', { n: all.size }))
       while (todo.length) await Promise.all(Array.from({ length: 8 }, one))
-      const r = await Check.run({ name: what + (folder ? '/' + folder : ''), typed, link: address, seen: all.size, files: out.sort((a, b) => a.path < b.path ? -1 : 1) }, asked); back({ ...r, asked })
+      const r = await Check.run({ name: what + (folder ? '/' + folder : pull ? '/pull/' + pull : ''), typed, link: address, seen: all.size, files: out.sort((a, b) => a.path < b.path ? -1 : 1) }, asked); back({ ...r, asked })
     } catch (e) { own.abort(); if (e.view) back(e); else if (e.name === 'AbortError') { if (mine === turn) tell({ ...STATES.start, typed }) } else back(say('offline')) } finally { if (stop === own) stop = null }
   }
   return { drop, files, link, paste, part, stop: () => stop?.abort() }

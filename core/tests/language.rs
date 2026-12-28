@@ -383,3 +383,105 @@ fn names_that_are_read_only_while_calculating() {
         assert!(n == 0 && look.len() == 1 && look[0].contains("This matters only when this part is really used."), "{x} {n} {look:?}");
     }
 }
+/// Mistakes that people and AI agents often make and that once were passed over without a word. `for_each` takes a map or a set of
+/// texts and nothing else (OpenTofu, `eval_for_each.go`); `count` and `for_each` never go together (`resource.go`).
+#[test]
+fn mistakes_in_loops() {
+    let all = |x: &str| {
+        let code = format!("variable \"l\" {{ type = list(string) }}\nvariable \"m\" {{ type = map(string) }}\n{x}");
+        let j = ask(&mut session(&[("main.tf", &code), ("m/m.tf", "output \"id\" { value = 1 }")]), r#"{"do":"check","version":"1.0.0"}"#);
+        (places(&j, "breaks"), places(&j, "look"))
+    };
+    let net = |head: &str, name: &str| format!("resource \"aws_net\" \"e\" {{\n  {head}\n  name = {name}\n}}");
+    // cannot be right
+    for (x, want) in [
+        (net("count = \"two\"", "\"n\""), "4:11 not_a_number | `count` of `aws_net.e` needs a number, and `\"two\"` is none."),
+        (net("count = 1\n  for_each = var.m", "\"n\""), "5:3 count_and_each |"),
+        (
+            net("for_each = [\"a\", \"b\"]", "each.key"),
+            "4:14 each_kind | `for_each` of `aws_net.e` needs a map or a set of texts, but this is a list `[ ]`. Write `toset(...)` around it.",
+        ),
+        (net("for_each = var.l", "each.key"), "4:14 each_kind |"),
+        (net("for_each = [for x in var.l : x]", "each.key"), "4:14 each_kind |"),
+        (net("for_each = 3", "each.key"), "4:14 each_kind | `for_each` of `aws_net.e` needs a map or a set of texts, but this is a number."),
+        (net("for_each = toset([{ a = 1 }])", "each.key"), "4:14 each_kind |"),
+        ("module \"m\" {\n  source = \"./m\"\n  for_each = var.l\n}".into(), "5:14 each_kind | `for_each` of `module.m`"),
+        (net("depends_on = aws_net.x", "\"n\""), "4:16 needs_list | `depends_on` needs a list: write `[ ]` around it."),
+        (net("lifecycle { ignore_changes = tags }", "\"n\""), "4:32 needs_list |"),
+    ] {
+        let (b, look) = all(&x);
+        assert!(b.len() == 1 && b[0].contains(want) && look.is_empty(), "\n{x}\nwanted: {want}\ngot: {b:#?} {look:#?}");
+    }
+    // almost surely wrong, but a person has to look
+    for (x, want) in [
+        (net("for_each = var.m", "each.values"), "5:15 unknown_setting | This tool does not know `values` in `each`. Did you mean `value`?"),
+        (net("count = 1", "count.idx"), "5:16 unknown_setting |"),
+        (
+            net("for_each = var.m", "\"n\"") + "\noutput \"o\" { value = aws_net.e[*].name }",
+            "7:22 each_star | `aws_net.e` has `for_each`, so it has keys and is no list. Write `values(aws_net.e)[*].name`.",
+        ),
+        (net("for_each = var.m", "\"n\"") + "\noutput \"o\" { value = aws_net.e.*.name }", "7:22 each_star |"),
+        ("module \"m\" {\n  source = \"./m\"\n  for_each = var.m\n}\noutput \"o\" { value = module.m[*].id }".into(), "7:29 each_star | `module.m` has"),
+    ] {
+        let (b, look) = all(&x);
+        assert!(b.is_empty() && look.len() == 1 && look[0].contains(want), "\n{x}\nwanted: {want}\ngot: {b:#?} {look:#?}");
+    }
+    // right, or not to be known
+    for x in [
+        net("for_each = toset(var.l)", "each.key"),
+        net("for_each = toset([])", "each.key"),
+        net("for_each = { for x in var.l : x => x }", "each.key"),
+        net("for_each = length(var.l) > 0 ? var.m : {}", "each.key"),
+        net("for_each = null", "each.key"),
+        net("count = \"2\"", "count.index"),
+        net("lifecycle { ignore_changes = all }", "\"n\""),
+        net("for_each = var.m", "\"n\"") + "\noutput \"o\" { value = [try(aws_net.e[*].name, 1), aws_net.e[*], values(aws_net.e)[*].name] }",
+        net("for_each = var.m", "\"n\"") + "\nresource \"aws_net\" \"f\" {\n  for_each = aws_net.e\n  name = each.value.name\n}",
+        "resource \"aws_gate\" \"g\" {\n  dynamic \"rule\" {\n    for_each = [1]\n    content { port = rule.value }\n  }\n}".into(),
+        "import {\n  for_each = [1]\n  to = aws_net.x[each.key]\n  id = each.value\n}".into(),
+    ] {
+        assert_eq!(all(&x), (vec![], vec![]), "{x}");
+    }
+}
+/// "Did you mean" also knows names that share their words with the invented one, and it never turns a hint into an error.
+#[test]
+fn did_you_mean_by_words() {
+    use tfblink_core::near::nearest;
+    let args = [
+        "name",
+        "name_prefix",
+        "security_groups",
+        "vpc_security_group_ids",
+        "subnet_id",
+        "timeout",
+        "enable_key_rotation",
+        "assume_role_policy",
+        "retention_in_days",
+        "filter",
+        "multi_az",
+    ];
+    let types = ["aws_instance", "aws_db_instance", "aws_ec2_instance_state", "aws_s3_bucket", "aws_s3_bucket_lifecycle_configuration", "aws_lb"];
+    for (name, all, want) in [
+        ("security_group_ids", &args[..], Some("vpc_security_group_ids")),
+        ("role_name", &args, Some("name")),
+        ("timeout_seconds", &args, Some("timeout")),
+        ("subnet", &args, Some("subnet_id")),
+        ("enable_rotation", &args, Some("enable_key_rotation")),
+        ("assume_role_policy_document", &args, Some("assume_role_policy")),
+        ("retention_days", &args, Some("retention_in_days")),
+        ("filters", &args, Some("filter")),
+        ("multiaz", &args, Some("multi_az")),
+        ("block_public_access", &args, None),
+        ("aws_ec2_instance", &types, Some("aws_instance")),
+        ("aws_s3_bucket_lifecycle", &types, Some("aws_s3_bucket_lifecycle_configuration")),
+        ("aws_load_balancer", &types, Some("aws_lb")),
+    ] {
+        assert_eq!(nearest(name, all.iter().copied()), want, "{name}");
+    }
+    // Without a version in the code a new name can be newer than our lists. Words in common do not make it wrong.
+    let j = ask(&mut session(&[("main.tf", "resource \"aws_net\" \"n\" {\n  name = \"n\"\n  must_size = 1\n}")]), r#"{"do":"check"}"#);
+    assert_eq!(places(&j, "breaks"), [""; 0]);
+    assert!(places(&j, "look")[0].contains("a newer version may have it. Did you mean `size`?"), "{:?}", places(&j, "look"));
+    let j = breaks("resource \"aws_net\" \"n\" {\n  name = \"n\"\n  lifecyle { prevent_destroy = true }\n  foreach = 1\n}");
+    assert!(j[0].contains("Did you mean `lifecycle`?") && j[1].contains("Did you mean `for_each`?"), "{j:?}");
+}

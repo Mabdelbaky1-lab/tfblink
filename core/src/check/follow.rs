@@ -63,6 +63,10 @@ impl<'a> Check<'a> {
                     // The names of outputs of a repeated module are looked up only while calculating, even behind `[0]`.
                     let b = &self.m.blocks[*block].body;
                     let star = matches!(p.steps.get(1).map(|s| &s.kind), Some(StepKind::Star | StepKind::DotStar));
+                    if star && b.attr("for_each").is_some() {
+                        self.star_of_each(&format!("module.{n}"), at, &p.steps[1..]);
+                        return Ty::Any;
+                    }
                     let copies = (b.attr("count").is_some() || b.attr("for_each").is_some()).then(|| !star || surely_some(b));
                     self.with_copies(copies, |s| s.follow(t, &p.steps[1..], &format!("module.{n}"), None, false))
                 }
@@ -104,6 +108,11 @@ impl<'a> Check<'a> {
                 }
                 _ => Ty::Text,
             },
+            (root @ ("each" | "count"), Some((n, at))) => {
+                let known: &[&str] = if root == "each" { &["key", "value"] } else { &["index"] };
+                self.say_near(Level::Look, at, "unknown_setting", &[n, root], known.iter().copied());
+                Ty::Any
+            }
             ("self", _) => match &self.around.own {
                 Some(t) => {
                     let t = t.clone();
@@ -258,7 +267,10 @@ impl<'a> Check<'a> {
                 let fixed = matches!(e.kind, Kind::Number(_) | Kind::Text(_));
                 self.with_copies((!fixed).then_some(true), |s| s.follow(one, &rest[1..], &shown, from, fixed))
             }
-            Some(StepKind::Star | StepKind::DotStar) if each => Ty::Any,
+            Some(StepKind::Star | StepKind::DotStar) if each => {
+                self.star_of_each(&shown, at, rest);
+                Ty::Any
+            }
             Some(StepKind::Star | StepKind::DotStar) if count => {
                 let some = surely_some(b);
                 self.with_copies(Some(some), |s| s.follow(Ty::List(one.into()), rest, &shown, from, false))
@@ -267,6 +279,13 @@ impl<'a> Check<'a> {
         }
     }
 
+    /// `x[*].id` over something with `for_each`: the star takes the whole group as its only member, so the name is looked for among the keys.
+    /// `tofu validate` does not notice it, `plan` does. Only "look": a key could have this very name.
+    fn star_of_each(&mut self, shown: &str, at: Span, rest: &[Step]) {
+        if let (Some(Step { kind: StepKind::Name(n), .. }), 0) = (rest.get(1), self.around.trying) {
+            self.say(Level::Look, at, "each_star", &[shown, n]);
+        }
+    }
     fn with_copies<T>(&mut self, copies: Option<bool>, f: impl FnOnce(&mut Self) -> T) -> T {
         let old = core::mem::replace(&mut self.copies, copies);
         let r = f(self);

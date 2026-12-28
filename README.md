@@ -89,7 +89,7 @@ The programs are not signed by Apple or Microsoft, so both warn when you open on
 |---|---|
 | **Before and after an update** | 84 public projects whose own rule allows only version 5. tfblink read them as they are and named 134 places. Then the rule was changed to 6.75.0 and `tofu validate` was asked: the same 134 places. 95 stood in its first answer, 13 came up when its first errors were taken out, 26 when errors from before the update were taken out too |
 | **Code that is right** | 21 places in well-known public modules and 67 small pieces of odd but right code: tfblink called nothing broken that the official check accepts |
-| **300 planted mistakes** | none missed. 289 seen by both, 7 by the official check only when it was asked in a second way, 3 are only "look here" in tfblink, 1 could not be compared |
+| **300 planted mistakes** | none missed. 289 seen by both, 7 by the official check only when it was asked in a second way, 3 are only "look here" in tfblink, 1 could not be compared. In a larger set of 3,504, which was not put to the official check, 98.2 % were named |
 | **Time, the middle project** | tfblink 0.01 seconds. `tofu validate` 2.4 seconds, and before it `tofu init` with a download of 174 MB: 5.2 seconds (measured in three projects) |
 
 What this does not show:
@@ -120,7 +120,7 @@ Rust and Node, nothing else, and no foreign packages.
 ```
 rustup target add wasm32-unknown-unknown      # once, for the page
 ./build.sh                                    # dist/: the command and the page
-./check.sh                                    # all checks
+./check.sh                                    # all checks; needs Python and Chrome too
 ```
 
 How the engine works: [core/ENGINE.md](core/ENGINE.md).

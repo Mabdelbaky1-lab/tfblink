@@ -62,6 +62,7 @@ const Paste = (() => {
     if (one && /^[\w.-]+\/[\w.-]+$/.test(t) && !/^[\w-]+(\.[\w-]+)*\.(com|org|net|io|dev)\//.test(t)) return { kind: 'link', link: 'github.com/' + t }
     if (one && (/^\w+:\/\//.test(t) || /^[\w-]+(\.[\w-]+)+\/\S+$/.test(t))) return { kind: 'link', link: t }
     if (isMessage(clean(t))) { const errors = message(t); if (errors.length) return { kind: 'message', errors } }
+    if (!isCode(clean(t)) && /^\s*(Error|Warning): \S/m.test(clean(t))) return { kind: 'strange' } // a message, but not about a name in the code
     const lone = t.match(/^([a-z][\w-]*)\s*=\s*\S.*$/); if (lone) return { kind: 'message', errors: [{ kind: 'argument', file: '', line: 0, code: t, in: '', type: '', label: 'x', name: lone[1] }] } // one line without the block around it
     const text = bare(typed); if (/^\s*\{/.test(text)) try { JSON.parse(text); return { kind: 'code', json: true, text } } catch { }
     return /[={]/.test(text) ? { kind: 'code', text } : { kind: 'other' }

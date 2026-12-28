@@ -6,7 +6,7 @@
 use crate::{
     facts::{Do, Facts, How, Replacement},
     lists::*,
-    near::nearest,
+    near::{nearest, slip},
     project::*,
     syntax::*,
     version::Version,
@@ -331,7 +331,7 @@ impl<'a> Check<'a> {
             };
             return self.skip("skip_block", &[], &kind, Some(b.kind.span), count_names(&b.body).max(1));
         }
-        let (around, _) = self.repeated(&b.body);
+        let (around, _) = self.repeated(&b.body, None);
         if let Some(a) = b.body.attr("provider") {
             self.alias(&a.value);
         }
@@ -372,8 +372,7 @@ impl<'a> Check<'a> {
                     self.count_name();
                     let to = At { thing: Thing::Resource, name, shown: name.to_string(), path: String::new() };
                     self.about(Level::Breaks, at, "no_resource", &[name], &to, "", false);
-                    let near = nearest(name, self.lists.names(Thing::Resource, *v));
-                    self.never_seen(near);
+                    self.never_seen(name, self.lists.names(Thing::Resource, *v).collect());
                 }
                 Known::Unsure => self.skip("skip_type", &[&self.lists.versions()[*v].to_string()], &format!("`{name}`"), Some(at), 1),
                 _ => self.count_name(),
@@ -454,28 +453,58 @@ impl<'a> Check<'a> {
         }
     }
 
-    /// `count` and `for_each` of a block: what the names inside mean. Also reads both values.
-    fn repeated(&mut self, b: &Body) -> (Around, bool) {
+    /// `count` and `for_each` of a block: what the names inside mean. Also reads both values. `shown`: the name of the block; without it
+    /// (`import`) every kind of value is allowed.
+    fn repeated(&mut self, b: &Body, shown: Option<&str>) -> (Around, bool) {
         let mut a = Around::default();
         let mut any = false;
         if let Some(c) = b.attr("count") {
             let t = self.eval(&c.value);
-            self.kind_of(&c.value, &t, &Ty::Number, "count", "count", None);
+            self.fits_as(&c.value, &t, &Ty::Number, "count", shown.unwrap_or("import"), None);
             a.count = true;
             a.maybe = !surely_some(b);
             any = true;
         }
         if let Some(c) = b.attr("for_each") {
             let t = self.eval(&c.value);
+            if let Some(shown) = shown {
+                self.each_kind(&c.value, &t, shown);
+                if b.attr("count").is_some() {
+                    self.say(Level::Breaks, c.name.span, "count_and_each", &[shown]);
+                }
+            }
             a.each = Each::Value(member(&t));
             a.maybe = true;
             any = true;
         }
         (a, any)
     }
+    /// `for_each` takes a map, an object or a set of texts, and no list, not even an empty one (OpenTofu, `eval_for_each.go`).
+    fn each_kind(&mut self, e: &Expr, have: &Ty, shown: &str) {
+        let list = Ty::List(Ty::Any.into());
+        let have = match &e.kind {
+            Kind::For(f) if !f.object => &list,
+            _ => have.bare(),
+        };
+        let more = match have {
+            Ty::Text | Ty::Number | Ty::Bool => None,
+            Ty::Set(t) if matches!(t.bare(), Ty::Any | Ty::Text) => return,
+            Ty::List(_) | Ty::Tuple(_) if matches!(member(have).bare(), Ty::Any | Ty::Text) => Some("each_toset"),
+            Ty::List(_) | Ty::Tuple(_) | Ty::Set(_) => Some("each_to_map"),
+            _ => return,
+        };
+        if let Some(f) = self.say(Level::Breaks, e.span, "each_kind", &[shown, word(have)]) {
+            f.more.extend(more.map(|m| Say::new(m, &[])));
+        }
+    }
     fn depends_on(&mut self, b: &Body) {
         let Some(a) = b.attr("depends_on") else { return };
-        let Kind::List(l) = &a.value.kind else { return };
+        let Kind::List(l) = &a.value.kind else {
+            if !b.json {
+                self.say(Level::Breaks, a.value.span, "needs_list", &["depends_on"]);
+            }
+            return;
+        };
         for e in l {
             self.reference(e);
         }
@@ -508,7 +537,7 @@ impl<'a> Check<'a> {
 
     fn call(&mut self, b: &Block) {
         let name = b.label(0);
-        let (around, _) = self.repeated(&b.body);
+        let (around, _) = self.repeated(&b.body, Some(&format!("module.{name}")));
         let target = self.m.calls.get(name).map(|c| &c.1);
         let own = |n: &str| matches!(n, "source" | "version" | "providers" | "count" | "for_each" | "depends_on");
         let inputs = b.body.attrs.iter().filter(|a| !own(&a.name.text)).count();
@@ -554,7 +583,7 @@ impl<'a> Check<'a> {
         let local = b.label(0);
         let full = self.m.provider(local);
         let names = count_names(&b.body);
-        let (around, _) = self.repeated(&b.body);
+        let (around, _) = self.repeated(&b.body, Some(&format!("provider.{local}")));
         self.with(around, |s| {
             if full != s.lists.provider {
                 return s.unlisted(b, "skip_other_provider", &full, names);
@@ -598,7 +627,7 @@ impl<'a> Check<'a> {
             self.alias(e);
         }
         let own = self.instance(thing, name, label);
-        let (around, _) = self.repeated(&b.body);
+        let (around, _) = self.repeated(&b.body, Some(&shown));
         let full = self.owner(b);
         self.with(around, |s| {
             s.around.own = Some(own.owned(thing, name, ""));
@@ -629,8 +658,7 @@ impl<'a> Check<'a> {
                 Known::No => {
                     let at = At { thing, name, shown, path: String::new() };
                     s.about(Level::Breaks, b.labels[0].span, ["no_resource", "no_data", "no_ephemeral"][thing as usize], &[name], &at, "", false);
-                    let near = nearest(name, s.lists.names(thing, version));
-                    s.never_seen(near);
+                    s.never_seen(name, s.lists.names(thing, version).collect());
                     s.loose(&b.body);
                 }
                 Known::NameOnly | Known::Unsure => {
@@ -650,7 +678,7 @@ impl<'a> Check<'a> {
         if explicit || !similar || self.m.required.contains_key(local) {
             return;
         }
-        let near = nearest(name, self.lists.names(thing, *v)).map(|n| Say::new("did_you_mean", &[n]));
+        let near = slip(name, self.lists.names(thing, *v)).map(|n| Say::new("did_you_mean", &[n]));
         if let (Some(n), Some(f)) = (near, self.say(Level::Look, span, "unknown_type", &[name])) {
             f.more.push(n);
         }
@@ -718,7 +746,12 @@ impl<'a> Check<'a> {
     }
     /// `ignore_changes = [tags, settings[0].name]`: names of the resource itself.
     fn ignored(&mut self, e: &Expr, b: &Block, shown: &str) {
-        let Kind::List(l) = &e.kind else { return };
+        let Kind::List(l) = &e.kind else {
+            if !b.body.json && dotted(e).as_deref() != Some("all") {
+                self.say(Level::Breaks, e.span, "needs_list", &["ignore_changes"]);
+            }
+            return;
+        };
         let thing = Thing::from_word(&b.kind.text).unwrap_or(Thing::Resource);
         let Ty::Shape(shape) = self.instance(thing, b.label(0), b.label(1)) else { return };
         for x in l {
@@ -982,23 +1015,28 @@ impl<'a> Check<'a> {
             return;
         }
         self.about(Level::Breaks, span, code, &[name, &at.shown], at, name, read);
-        let near = nearest(name, s.args.iter().filter(|a| read || a.1.can_be_set()).map(|a| &*a.0).chain(s.blocks.iter().map(|b| &*b.0)));
-        self.never_seen(near);
+        let language: &[&str] = if at.path.is_empty() && !read {
+            &["count", "for_each", "depends_on", "provider", "lifecycle", "provisioner"]
+        } else {
+            &[]
+        };
+        let known = s.args.iter().filter(|a| read || a.1.can_be_set()).map(|a| &*a.0).chain(s.blocks.iter().map(|b| &*b.0));
+        self.never_seen(name, known.chain(language.iter().copied()).collect());
     }
     /// The last finding is about a name that this version does not have. When no other version has it either, it is a slip of
     /// the finger, or it is newer than our lists.
-    fn never_seen(&mut self, near: Option<&str>) {
+    fn never_seen(&mut self, name: &str, all: Vec<&str>) {
         let Some(f) = self.out.findings.last_mut().filter(|_| self.quiet == 0) else { return };
         if f.more.iter().any(|m| m.code != "when_used") {
             return;
         }
-        match (near, self.against) {
-            (Some(n), _) => f.more.insert(0, Say::new("did_you_mean", &[n])),
-            (None, Against::Version(v, true)) => {
-                f.level = Level::Look;
-                f.more.insert(0, Say::new("lists_end", &[&self.lists.versions()[*v].to_string()]));
-            }
-            _ => {}
+        // Words in common are a good hint, but no proof of a slip: `aws_x_policy` can be as new as it looks.
+        if let (None, Against::Version(v, true)) = (slip(name, all.iter().copied()), self.against) {
+            f.level = Level::Look;
+            f.more.insert(0, Say::new("lists_end", &[&self.lists.versions()[*v].to_string()]));
+        }
+        if let Some(n) = nearest(name, all.into_iter()) {
+            f.more.push(Say::new("did_you_mean", &[n]));
         }
     }
     /// What the other versions and the collected replacements say about this name.

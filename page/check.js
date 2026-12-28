@@ -37,12 +37,14 @@ const Check = (() => {
       const paths = [...new Set((about.length ? about : inside).map(x => x.path))], path = paths[0] ?? e.name, event = (about.length ? about : inside).filter(x => x.path === path).pop()
       if (e.kind === 'required') { const r = inside.filter(x => /required$/.test(x.what)).pop(); put(r ? 'required' : 'needed', { version: r?.version }); continue }
       if (paths.length > 1) { put('many', { list: paths.join(', ') }); continue }
-      if (!event && e.name) { put('same', { oldest: whole[0], newest: whole[whole.length - 1] }); continue }
       if (event?.what.startsWith('came')) { put('newer', { version: event.version }); continue }
       const before = event ? VERSIONS.filter(v => Answer.less(v, event.version) < 0)[0] : '', p = Paste.piece(group, path), known = en.versions.find(v => v.version === before)?.known, up = { do: 'upgrade', to: newest, from: before && known !== 'no' ? before : '' }
       have = null; await engine.forget(); await engine.add([{ path: 'piece.tf', text: p.text }])
       const [a, b, c] = [await engine.ask({ ...up, lang: 'en' }), await engine.ask({ ...up, lang: 'ar' }), await engine.ask({ ...up, do: 'patch', with_update: true })]; for (const x of [a, b, c]) if (x.error) return wrong(x.error)
-      const found = Answer.about({ en: a, ar: b, patch: c }, (line, name) => p.lines.has(line) && (!e.name || last(name) === e.name), line => group[p.lines.get(line)]); if (found.length) { changes.push(...found); if (e.guess) put('only') } else put('same', { oldest: whole[0], newest: whole[whole.length - 1] })
+      const found = Answer.about({ en: a, ar: b, patch: c }, (line, name) => p.lines.has(line) && (!e.name || last(name) === e.name), line => group[p.lines.get(line)])
+      const never = !event && e.name && [...a.places, ...a.wrong_before].find(x => p.lines.has(x.line) && last(x.name) === e.name && /^no_(argument|block|attribute)$/.test(x.code)) // no version has it: a slip, or invented
+      if (never) put('never', { oldest: whole[0], newest: whole[whole.length - 1], near: never.more.join(' ').match(/Did you mean `([^`]+)`/)?.[1] })
+      else if (found.length) { changes.push(...found); if (e.guess) put('only') } else put('same', { oldest: whole[0], newest: whole[whole.length - 1] })
     }
     return { view: 'why', changes: changes.map((c, i) => ({ ...c, id: 'w-' + i })), rest, life, to: newest }
   }

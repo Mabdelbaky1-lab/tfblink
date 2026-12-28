@@ -196,3 +196,13 @@ fn json_for_programs() {
         assert!(code == 2 && out.is_empty() && err.starts_with("tfblink: "), "{args:?} {out}{err}");
     }
 }
+/// Sixty folders with the same block: the sentence stands there once, and still no broken place is left out.
+#[test]
+fn the_same_break_in_many_folders() {
+    let files: Vec<(String, &str)> = (0..12).map(|i| (format!("s{i:02}/main.tf"), "resource \"aws_eip\" \"a\" {\n  vpc = true\n}\n")).collect();
+    let d = folder("many", &files.iter().map(|f| (&*f.0, f.1)).collect::<Vec<_>>());
+    let (code, out, _) = run(&d, &["upgrade", "6", "--from", "5.100.0"]);
+    assert_eq!((code, out.matches("is not an argument of").count()), (1, 1), "{out}");
+    assert!(out.contains("BREAKS  12 places: ") && files.iter().all(|f| out.contains(&format!("        {}:2:3\n", f.0))), "{out}");
+    assert_eq!(run(&d, &["upgrade", "6", "--from", "5.100.0", "--all"]).1.matches("is not an argument of").count(), 12);
+}

@@ -437,8 +437,8 @@ pub fn answer_text(room: &Room, a: &Answer, all: bool, call: &str) -> String {
     for g in &a.general {
         o.push_str(&format!("note    {}\n", general_text(g, Lang::En)));
     }
-    for level in [Level::Look, Level::Old, Level::Rule] {
-        // The same sentence at several places: once, with the places below.
+    // The same sentence at several places: once, with the places below. Of the broken ones none is left out.
+    let list = |o: &mut String, level: Level| {
         let mut groups: Vec<(String, Vec<Span>)> = Vec::new();
         for f in a.findings.iter().filter(|f| f.level == level) {
             let t = sentence(f, Lang::En);
@@ -447,18 +447,20 @@ pub fn answer_text(room: &Room, a: &Answer, all: bool, call: &str) -> String {
                 None => groups.push((t, alloc::vec![f.span])),
             }
         }
+        let most = if level == Level::Breaks { usize::MAX } else { 4 };
         for (t, l) in groups {
             if l.len() == 1 {
                 o.push_str(&format!("{}  {}\n        {t}\n", title(level), place(l[0])));
             } else {
                 o.push_str(&format!("{}  {}: {t}\n", title(level), many(l.len(), "place", "places")));
-                l.iter().take(4).for_each(|s| o.push_str(&format!("        {}\n", place(*s))));
-                if l.len() > 4 {
-                    o.push_str(&format!("        and {} more (--all shows them)\n", l.len() - 4));
+                l.iter().take(most).for_each(|s| o.push_str(&format!("        {}\n", place(*s))));
+                if l.len() > most {
+                    o.push_str(&format!("        and {} more (--all shows them)\n", l.len() - most));
                 }
             }
         }
-    }
+    };
+    [Level::Look, Level::Old, Level::Rule].into_iter().for_each(|l| list(&mut o, l));
     if !a.before.is_empty() {
         o.push_str(&format!("{} wrong before this step and after it:\n", many(a.before.len(), "place is", "places are")));
         a.before.iter().take(if all { usize::MAX } else { 5 }).for_each(|f| o.push_str(&format!("        {}  {}\n", place(f.span), sentence(f, Lang::En))));
@@ -466,9 +468,7 @@ pub fn answer_text(room: &Room, a: &Answer, all: bool, call: &str) -> String {
             o.push_str(&format!("        and {} more (--all shows them)\n", a.before.len() - 5));
         }
     }
-    for f in a.findings.iter().filter(|f| f.level == Level::Breaks) {
-        o.push_str(&format!("{}  {}\n        {}\n", title(Level::Breaks), place(f.span), sentence(f, Lang::En)));
-    }
+    list(&mut o, Level::Breaks);
     if !a.findings.is_empty() || !a.before.is_empty() || !a.general.is_empty() {
         o.push('\n');
     }
