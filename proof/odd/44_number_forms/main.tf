@@ -7,5 +7,6 @@ locals {
   e = !true
   f = -(1 + 2) * 3
   g = 1 < 2 == true
+  h = 1.6e1
 }
-resource "aws_vpc" "a" { cidr_block = "10.0.0.0/${local.a}" }
+resource "aws_vpc" "a" { cidr_block = "10.0.0.0/${local.h}" }

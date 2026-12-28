@@ -2,7 +2,7 @@ variable "acts" {
   type = list(object({ type = string, fwd = optional(list(object({ arn = string, w = optional(number) })), []) }))
 }
 resource "aws_lb_listener" "l" {
-  load_balancer_arn = "x"
+  load_balancer_arn = "arn:aws:elasticloadbalancing:eu-central-1:444455556666:loadbalancer/app/x/50dc6c495c0c9188"
   port              = "80"
   dynamic "default_action" {
     for_each = var.acts

@@ -302,3 +302,32 @@ fn the_old_star() {
     assert_eq!(breaks(&net("aws_net.c.*.parts.0.pi")).len(), 1);
     assert_eq!(breaks(&net("aws_net.c.*.parts[0].ip")).len(), 1);
 }
+/// `x["name"]` is the same as `x.name` for the objects of people, but not for blocks and modules (OpenTofu, `validate_traversal.go`, `parse_ref.go`).
+/// The official check has shown us this one in two of our own odd pieces.
+#[test]
+fn names_in_brackets() {
+    let code = |x: &str| {
+        let mut s = session(&[
+            ("main.tf", &format!("resource \"aws_gate\" \"g\" {{\n  count = 2\n  rule {{ port = 1 }}\n}}\nmodule \"m\" {{\n  source   = \"./m\"\n  for_each = {{ a = 1 }}\n}}\noutput \"o\" {{\n  value = {x}\n}}")),
+            ("m/main.tf", "output \"n\" { value = 1 }"),
+        ]);
+        places(&ask(&mut s, r#"{"do":"check","version":"1.0.0"}"#), "breaks")
+    };
+    for (x, column) in
+        [(r#"aws_gate.g[0].rule[0]["port"]"#, 30), (r#"aws_gate.g[0]["name"]"#, 22), (r#"try(aws_gate.g[0]["name"], 1)"#, 26), (r#"module.m["a"]["n"]"#, 22)]
+    {
+        let l = code(x);
+        assert!(l.len() == 1 && l[0].starts_with(&format!("main.tf:10:{column} dot_needed |")), "{x}: {l:?}");
+    }
+    // Calculated keys are read later, and there both forms work. So do the values of attributes.
+    for x in [
+        r#"aws_gate.g[length("a")]["name"]"#,
+        r#"[for r in aws_gate.g[0].rule : r["port"]]"#,
+        r#"module.m[lower("A")]["n"]"#,
+        r#"{ for k, v in module.m : k => v["n"] }"#,
+        r#"aws_gate.g[0].nested[0]["key"]"#,
+        r#"aws_gate.g[0].rule[length("a")]["port"]"#,
+    ] {
+        assert_eq!(code(x), [""; 0], "{x}");
+    }
+}

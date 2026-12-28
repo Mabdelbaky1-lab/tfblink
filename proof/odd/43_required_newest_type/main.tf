@@ -1,4 +1,4 @@
-resource "aws_s3tables_table_bucket" "a" { name = "x" }
+resource "aws_s3tables_table_bucket" "a" { name = "odd-piece" }
 data "aws_caller_identity" "x" {}
 resource "aws_s3_bucket" "b" {}
 resource "aws_s3_bucket_versioning" "v" {

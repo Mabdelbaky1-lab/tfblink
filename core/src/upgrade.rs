@@ -90,7 +90,7 @@ impl Answer {
     pub fn exit(&self, strict: bool) -> i32 {
         if self.count(Level::Breaks) + self.before.len() > 0 {
             1
-        } else if self.names == 0 && self.names_skipped > 0 || self.files == 0 {
+        } else if self.names == 0 || self.files == 0 {
             2
         } else if strict && (self.names_skipped > 0 || !self.skips.is_empty() || self.unknown_names() > 0) {
             3

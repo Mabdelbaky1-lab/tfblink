@@ -11,4 +11,7 @@ locals {
   g = "a${1}b${"c"}${local.c["a.b"]}"
   h = [for k, v in local.c : "${k}=${v}" if !startswith(k, "x")]
 }
-resource "aws_vpc" "v" { cidr_block = local.g }
+resource "aws_vpc" "v" {
+  cidr_block = "10.0.0.0/16"
+  tags       = { g = local.g }
+}

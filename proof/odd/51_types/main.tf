@@ -1,6 +1,6 @@
 variable "o" {
   type = object({
-    "a"  = string, # x
+    a    = string, # x
     b    = optional(any)
     list = optional(list(any), [])
     t    = tuple([string, number]),

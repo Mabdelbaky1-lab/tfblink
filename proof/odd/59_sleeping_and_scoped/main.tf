@@ -1,6 +1,6 @@
 locals {
   a = { for a, b in { x = 1 } : a => { for a in [b] : a => a } }
-  b = [for var in [1, 2] : var]
+  b = [for var in ["10.0.0.0/16"] : var]
   c = [for path in ["a"] : path]
   d = [for each in [{ key = 1, foo = 2 }] : each.foo]
   e = [for data in [{ x = 1 }] : data.x]
