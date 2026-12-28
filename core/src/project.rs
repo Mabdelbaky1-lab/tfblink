@@ -244,8 +244,8 @@ impl Project {
                 Some(Role::ModuleList) => module_list(&f.path, &f.text, &mut placed),
                 Some(r) => {
                     // The tool that fills in a template can also write into the folder above it.
-                    if let (Role::Template, Some((above, _))) = (r, format!("/{dir}").rsplit_once('/').filter(|_| !dir.is_empty())) {
-                        dirs.entry(above.trim_start_matches('/').to_owned()).or_default().push((i, r));
+                    if let (Role::Template, false) = (r, dir.is_empty()) {
+                        dirs.entry(dir.rsplit_once('/').map_or("", |x| x.0).to_owned()).or_default().push((i, r));
                     }
                     dirs.entry(dir).or_default().push((i, r))
                 }
