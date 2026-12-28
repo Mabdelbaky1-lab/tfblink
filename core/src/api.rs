@@ -147,7 +147,7 @@ impl Session {
         let given = |key: &str| -> Said<Option<Version>> {
             match q.text_at(key) {
                 "" => Ok(None),
-                t => match version::find(t, lists.versions()).or_else(|| Version::read(t)) {
+                t => match version::find(t, lists.versions(), &self.facts.withdrawn).or_else(|| Version::read(t)) {
                     Some(v) => Ok(Some(v)),
                     None => Err(("version", format!("{t} is not a version"))),
                 },
@@ -156,7 +156,7 @@ impl Session {
         let to = || -> Said<Version> {
             match q.text_at("to") {
                 "" => Err(("version", "to which version?".to_string())),
-                t => version::find(t, lists.versions()).ok_or_else(|| {
+                t => version::find(t, lists.versions(), &self.facts.withdrawn).ok_or_else(|| {
                     (
                         "version",
                         format!("version {t} is not in the lists ({})", version::span_text(lists.versions()[0], lists.versions()[lists.versions().len() - 1])),
@@ -185,7 +185,7 @@ impl Session {
             }));
             Ok(match form {
                 "" | "json" => answer_json(&room, a, what, strict, lang),
-                "text" => as_text(answer_text(&room, a, q.yes("all")), a.exit(strict)),
+                "text" => as_text(answer_text(&room, a, q.yes("all"), q.text_at("call")), a.exit(strict)),
                 "github" => as_text(answer_github(&room, a), a.exit(strict)),
                 "markdown" => as_text(answer_markdown(&room, a), a.exit(strict)),
                 "sarif" => as_text(answer_sarif(&room, a), a.exit(strict)),

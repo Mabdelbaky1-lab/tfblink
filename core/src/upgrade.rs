@@ -112,7 +112,7 @@ impl Room<'_> {
         self.project
             .roots()
             .into_iter()
-            .map(|module| Root { module, from: self.project.choose(module, &self.lists.provider, given, step, self.known()), to: None })
+            .map(|module| Root { module, from: self.project.choose(module, &self.lists.provider, given, step, self.known(), &self.facts.withdrawn), to: None })
             .collect()
     }
     fn against(&self, c: &Choice) -> Against {
@@ -222,6 +222,12 @@ impl Room<'_> {
         a.skips.dedup();
         reads
     }
+    /// The files with code of the person that this answer is about, in the order of their paths.
+    pub fn own_files(&self, a: &Answer) -> Vec<u32> {
+        let modules: BTreeSet<usize> = a.seen.keys().map(|k| k.0).collect();
+        // The files of the project are sorted by path.
+        modules.iter().flat_map(|m| &self.project.modules[*m].files).map(|f| *f as u32).collect::<BTreeSet<_>>().into_iter().collect()
+    }
     /// The numbers of each folder, in the order of `roots`.
     pub fn tally(&self, a: &Answer) -> Vec<Tally> {
         let mut home = BTreeMap::new();
@@ -294,7 +300,7 @@ impl Room<'_> {
     fn withdrawn(&self, a: &mut Answer) {
         for r in a.roots.clone() {
             if let Choice::Known(v, How::Lock(at)) | Choice::NoList(v, How::Lock(at)) = &r.from {
-                if let Some(new) = version::withdrawn(*v) {
+                if let Some(new) = version::instead_of(*v, &self.facts.withdrawn) {
                     a.findings.push(Finding {
                         span: *at,
                         level: Level::Look,
@@ -305,7 +311,7 @@ impl Room<'_> {
                 }
             }
         }
-        if let Some((v, new)) = a.roots.iter().find_map(|r| r.to).and_then(|v| Some((v, version::withdrawn(v)?))) {
+        if let Some((v, new)) = a.roots.iter().find_map(|r| r.to).and_then(|v| Some((v, version::instead_of(v, &self.facts.withdrawn)?))) {
             let t = |lang| words::text("withdrawn", &[v.to_string(), new.to_string()], lang);
             a.general.push(General { text: format!("{}\n{}", t(Lang::En), t(Lang::Ar)), source: String::new(), since: v });
         }

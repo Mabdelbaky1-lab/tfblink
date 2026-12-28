@@ -25,6 +25,7 @@ For people who change the code. How the numbers were found: **(M)** measured on 
 10. **Wrong before the step** is shown on its own and not counted as broken by it. The exit code is still 1. Not when the code has arrived in the new version already (chapter 5).
 11. **"Did you mean"** only when no other version knows the name. If one does, we say where it was and what replaces it.
 12. **The patch** writes, without `--with-update`, only what also works with the version of today. In both cases all of this must hold: the record says `safe`, the new name exists in the new version, it does not stand there already, the file is no JSON, and a second check of the changed text finds fewer places and none of a new kind.
+    With `--with-update` the version rule is opened too: `~> 5.80` becomes `~> 6.0`, `>= 5.0, < 6.0` becomes `>= 5.0, < 7.0`; when the folder (or one that it calls) gets a name that only the new version has, the lower end goes up: `>= 6.0, < 7.0`. Every other form is left for a person. Lines around a change keep the columns of `fmt` when they had them before (`patch/write.rs`).
 13. **"Fine" only for what was checked.** Every answer says how many of how many names. 100 % is written only for all of them.
 
 Sources: OpenTofu, MPL-2.0, read on 28 December 2026 (commit 4a6a490e): `evaluate_valid.go`, `validate_traversal.go`, `blocktoattr`, `module_merge.go`, `parser_config_dir.go`, `parse_ref.go`, `functions.go`, `node_resource_validate.go`. No code was copied. The source of Terraform was not opened.
@@ -42,6 +43,8 @@ Sources: OpenTofu, MPL-2.0, read on 28 December 2026 (commit 4a6a490e): `evaluat
 `check`, `upgrade TO`, `range`, `patch TO [--with-update] [--write]`, `history NAME`, `versions`. A folder, a `.zip`, or `-` for a piece of code from standard input.
 
 `--format text | json | github | markdown | sarif`. `github` writes notes beside the lines (GitHub shows 10 errors and 10 warnings of one step (C, from memory), so breaks come first). `markdown` is the report for a comment or for `$GITHUB_STEP_SUMMARY`.
+
+A terminal shows the end first, so the text ends with the answer: how many places break, and the commands to type next. Above it stand one line with a sign for each file, the places (broken ones last), and above these the notes and what was not checked. `patch` writes the diff to standard output and everything else beside it.
 
 | Exit code | Meaning |
 |---|---|
@@ -80,7 +83,7 @@ engine.last                               // { ms, memory } of the last answer
 | `do` | other keys |
 |---|---|
 | `check` | `version`, `strict`, `lang`, `form`, `all` |
-| `upgrade` | `to` (6, 6.20, 6.20.0, latest), `from`, `strict`, `lang`, `form`, `all` |
+| `upgrade` | `to` (6, 6.20, 6.20.0, latest), `from`, `strict`, `lang`, `form`, `all`; with `form: text` also `call`: folders and options for the commands that the text proposes |
 | `range` | `version`, `lang`, `form` (`json`, `text`) |
 | `patch` | `to`, `from`, `lang`, `with_update` |
 | `history` | `name` (`aws_eip` or `data.aws_region`), `lang`, `form` (`json`, `text`) |
@@ -109,7 +112,7 @@ engine.last                               // { ms, memory } of the last answer
 - Names from the code stand between backticks in every sentence. The page splits there and puts them into `<bdi><code dir="ltr">`.
 - `name`, `in`, `read_more`, `planned`, `patch` are missing where they have no meaning. `places` of a reason holds at most 50.
 - `range`: `start`, `highest`, `highest_is_newest`, `lowest`, `lowest_is_oldest`, `next` and `before` (`{ version, places }` or `null`), `sure`, `unsure`, `unsure_text`, `open_rules`, `wrong_now`, `not_checked`, `percent`.
-- `patch`: `to`, `changed`, `files` (`{ file, text }`), `diff`, `done`, `left`.
+- `patch`: `to`, `changed` (names), `changed_rules` (version rules), `files` (`{ file, text }`), `diff`, `done`, `left`.
 - `history`: `events` (`{ version, what, path, kind, text }`).
 - `error`: `{ "error": { "code", "text" }, "exit": 2 }`; codes `no_lists`, `no_files`, `no_type`, `version`, `question`, `form`.
 - Never write "all is fine" when the code is `fine`: that means "in what was checked". Show `checked` beside it always.
@@ -143,7 +146,7 @@ engine.last                               // { ms, memory } of the last answer
 | Sentences | `gone_since` only when the version is certain, else `gone_by`; `required_since` names both versions; `read_instead`, `take_out` |
 | Verdict | `unknown_names`: names that no list has. With `--strict` exit 3 |
 | `roots` | `counts` for each folder; `added`: folders read because others call them |
-| `counts` | `patch_now`; in each place `patch_when`: `now` or `update` |
+| `counts` | `patch` counts names only; `patch_now`: those that work today; `patch_rules`: version rules that the patch opens; in each place, also of the level `rule`, `patch_when`: `now` or `update` |
 | `patch` | `with_update`; the answer has `from`, `changed_now`, `later`, `exit`; the command adds `written`. A comment above the diff when something needs the update |
 | Markdown | the words of the page as heading, how much was checked directly below. Never "safe" or "yes" |
 | Command | faults as JSON with `--format json`; options and forms that do not belong to the command are refused |
