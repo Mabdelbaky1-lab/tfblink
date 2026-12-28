@@ -80,7 +80,7 @@ note.gone.do,There is no new name. Take this out.,لا يوجد اسم جديد.
 act.patch,Download the patch,نزّل ملف التعديلات (patch),button above the picture
 act.patch.sub,repairs {n} of {all},يصلح {n} من أصل {all},inside the button
 act.today,Only what works before the update,ما يعمل قبل التحديث أيضًا,"second button for the patch, only when some changes need the update"
-act.patch.late,{n} of the {all} changes in the patch work only together with the update to {to}. With {from} they break.,التعديلات التي لا تعمل إلا مع التحديث إلى {to}: {n} من {all}. قبل التحديث ستتعطّل مع {from}.,beside the buttons for the patch
+act.patch.late,Only together with the update to {to}: {n} of the {all} changes in the patch. With {from} they would break.,التعديلات التي لا تعمل إلا مع التحديث إلى {to}: {n} من {all}. قبل التحديث ستتعطّل مع {from}.,beside the buttons for the patch
 act.patch.early,"Everything in the patch already works with {from}, so it can go in before the update.",كل ما في الملف يعمل مع {from} أيضًا، فيمكنك تطبيقه قبل التحديث.,beside the button for the patch
 act.patch.none,No patch: every change here needs your decision.,لا ملف تعديلات: كل ما هنا يحتاج إلى قرار منك.,instead of the button
 act.report,Copy the report,انسخ التقرير,button; for a pull request
@@ -94,11 +94,11 @@ card.close,Close,إغلاق,window
 card.mine,My Terraform,كود Terraform الخاص بي,"picture, instead of the project name"
 card.from,AWS provider {from} to {to},مزوّد AWS من {from} إلى {to},picture
 card.at,AWS provider {to},مزوّد AWS ‏{to},"picture and report, when the project has the new version already"
-card.found.one,"{n} place that breaks, found before the update",موضع واحد سيتعطّل، عُرف قبل التحديث,picture
-card.found.two,,موضعان سيتعطّلان، عُرفا قبل التحديث,picture
-card.found.few,,{n} مواضع ستتعطّل، عُرفت قبل التحديث,picture
-card.found.many,,{n} موضعًا سيتعطّل، عُرفت قبل التحديث,picture
-card.found.other,"{n} places that break, found before the update",{n} موضع سيتعطّل، عُرفت قبل التحديث,picture
+card.found.one,"{n} place that breaks, found before the update",موضع واحد سيتعطّل، اكتُشف قبل التحديث,picture
+card.found.two,,موضعان سيتعطّلان، اكتُشفا قبل التحديث,picture
+card.found.few,,{n} مواضع ستتعطّل، اكتُشفت قبل التحديث,picture
+card.found.many,,{n} موضعًا سيتعطّل، اكتُشف قبل التحديث,picture
+card.found.other,"{n} places that break, found before the update",{n} موضع سيتعطّل، اكتُشف قبل التحديث,picture
 card.clean,Nothing we could check breaks,لا شيء مما فُحص سيتعطّل,picture
 card.checked,"{names} names checked, {skip} things not checked",الأسماء المفحوصة: {names}، وما لم يُفحص: {skip},"picture, always there"
 hist.h,What happened to one resource,ما الذي تغيّر في مورد معيّن؟,heading of the part
@@ -144,7 +144,7 @@ err.crash.p,"That is our mistake, not yours. Your files are still only in this b
 err.back,Back to the example,عودة إلى المثال,button beside a message
 foot.lists,"The lists of names come from {link} (MIT), made from the AWS provider (MPL-2.0). The hints come from its upgrade guides.",قوائم الأسماء من {link} (رخصة MIT)، وهي مستخرجة من مزوّد AWS (رخصة MPL-2.0)، والتنبيهات من أدلة الترقية الخاصة به.,bottom
 foot.free,"Free, under the MIT licence.",مجاني، برخصة MIT.,bottom
-foot.not,"Not made or approved by HashiCorp, OpenTofu or Amazon.",ليس من صنع HashiCorp أو OpenTofu أو Amazon، ولا بموافقة منها.,bottom
+foot.not,"Not made or approved by HashiCorp, OpenTofu or Amazon.",هذه الأداة ليست من HashiCorp أو OpenTofu أو Amazon، ولا معتمدة منها.,bottom
 foot.ai,AI tools helped in the process.,ساعدت أدوات الذكاء الاصطناعي في العمل.,bottom
 foot.log,This page counts no visitors and keeps nothing except your choice of language and light.,لا تَعُدّ هذه الصفحة زوّارها، ولا تحفظ إلا اختيارك للغة وللمظهر الفاتح أو الداكن.,bottom
 ans.names,"A list knows names, not meanings.",القائمة تعرف الأسماء لا المعاني.,"under the answer, always"
@@ -195,7 +195,7 @@ piece.p,"Green lines are changed for you, red ones need your decision. What stan
 act.repaired,Copy the code with the changes,انسخ الكود بعد التعديل,first button for a pasted piece
 act.link,Copy the link to this result,انسخ رابط هذه النتيجة,button; only for a public project and only when the page has an address
 err.text.h,No block of code in this text,لا توجد في هذا النص كتلة كود,message
-err.text.p,"Paste a whole block, from its first line, such as {code}, to the closing bracket. An error message of Terraform or a link to GitHub works too.","الصق كتلة كاملة، من سطرها الأول مثل {code}، إلى قوس الإغلاق. ويمكنك أيضًا لصق رسالة خطأ من Terraform أو رابط من GitHub.",message
+err.text.p,"Paste a whole block, from its first line, such as {code}, to the closing bracket. An error message of Terraform or a link to GitHub works too.",الصق كتلة كاملة، من سطرها الأول مثل {code}، إلى قوس الإغلاق. ويمكنك أيضًا لصق رسالة خطأ من Terraform أو رابط من GitHub.,message
 err.parts.h,A part of this page did not arrive,لم يصل جزء من هذه الصفحة,message; the engine or the lists could not be loaded
 err.parts.p,"Reload the page, or try again when the connection is back.",أعد تحميل الصفحة، أو حاول مجددًا عند عودة الاتصال.,message
 why.of,About the message you pasted,عن الرسالة التي لصقتها,above the answer to a pasted message; also the title
@@ -216,7 +216,11 @@ why.next.p,"A message shows one place, after the update. The folder shows every 
 hist.more,Show {n} more new names,اعرض بقية الأسماء الجديدة ({n}),button under the picture of one resource
 why.h,What happened to these names,ما حدث لهذه الأسماء,heading of the answer to a message about several names
 why.ask,Which resource is it?,ما المورد المقصود؟,heading when the message does not name the resource; buttons follow
-piece.late,{n} of the {all} changes work only together with the update to {to}. With {from} they break.,التعديلات التي لا تعمل إلا مع التحديث إلى {to}: {n} من {all}. قبل التحديث ستتعطّل مع {from}.,beside the button for a pasted piece
+piece.late,Only together with the update to {to}: {n} of the {all} changes. With {from} they would break.,التعديلات التي لا تعمل إلا مع التحديث إلى {to}: {n} من {all}. قبل التحديث ستتعطّل مع {from}.,beside the button for a pasted piece
 piece.early,"Every change here already works with {from}, so it can go in before the update.",كل تعديل هنا يعمل مع {from} أيضًا، فيمكنك إجراؤه قبل التحديث.,beside the button for a pasted piece
 skip.signs,Files with special signs in their names,ملفات في أسمائها رموز خاصة,"entry of ""Not checked"" for a folder dropped on a page that was opened by double click"
 skip.signs.p,"This page was opened from the disk, and there Chrome does not hand over dropped files with signs such as < > ? in their names. The button ""Choose a folder"" reads them too.",فُتحت هذه الصفحة من القرص، وفي هذه الحالة لا يسلّم Chrome الملفات المسحوبة التي في أسمائها رموز مثل < > ?. أما زر «اختر مجلدًا» فيقرؤها أيضًا.,under skip.signs; tried in Chrome
+act.patch.andrule,and writes the version rule,ويكتب قاعدة الإصدار,"inside the button, after act.patch.sub"
+act.patch.onlyrule,writes the version rule,يكتب قاعدة الإصدار,"inside the button, when only the rule is changed"
+act.patch.rule,The version rule belongs to the update to {to}. All other changes already work with {from}.,قاعدة الإصدار جزء من التحديث إلى {to}. وبقية التعديلات تعمل مع {from} أيضًا.,"beside the button, when only the rule needs the update"
+act.patch.rulealone,The version rule belongs to the update to {to}. Change it when you update.,قاعدة الإصدار جزء من التحديث إلى {to}. غيّرها عند التحديث.,"beside the button, when only the rule is changed"
