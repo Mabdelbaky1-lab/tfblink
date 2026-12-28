@@ -1,6 +1,6 @@
 { "form": 1, "provider": "hashicorp/aws", "read": "2026-12-28", "note": "Facts read on 2026-12-28 from the sources named in each record; the sentences are our own. Provider: MPL-2.0.",
   "withdrawn": [
-    {"version": "6.1.0", "take": "6.2.0", "source": "https://github.com/hashicorp/terraform-provider-aws/blob/main/CHANGELOG.md"},
+    {"version": "6.1.0", "take": "6.2.0", "source": "https://github.com/hashicorp/terraform-provider-aws/issues/43235"},
     {"version": "6.57.0", "take": "6.57.1", "source": "https://github.com/hashicorp/terraform-provider-aws/blob/main/CHANGELOG.md"}
   ],
   "replacements": [
