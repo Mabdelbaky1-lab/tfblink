@@ -505,19 +505,24 @@ impl Room<'_> {
         let word = |c: &u8| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-');
         self.project.files.iter().flat_map(|f| f.text.split(move |c| !word(c))).filter(|w| !w.is_empty()).collect()
     }
-    /// The versions at which one type changes in a way that this code can notice: a name that stands in it, or something that is needed now.
+    /// The versions at which one type changes in a way that this code can notice: a name that stands in it, or something that is needed only before
+    /// or only after.
     fn turns(&self, thing: Thing, name: &str, words: &BTreeSet<&[u8]>, points: &mut BTreeSet<usize>) {
         let mut last = None;
         for (i, now) in self.lists.changes(thing, name) {
             let mut seen = true;
             if let (Some(Known::Shape(a)), Known::Shape(b)) = (last, now) {
-                seen = false;
-                compare(self.lists, a, b, "", &mut |what, path, _| {
-                    seen |= match what {
-                        "old" | "not_old" => false,
-                        "came_required" | "required" => true,
-                        _ => path.rsplit('.').next().is_some_and(|n| words.contains(n.as_bytes())),
-                    }
+                // Both ways, because the range goes both ways: what is needed only in the older version is missing when somebody goes back.
+                seen = [(a, b), (b, a)].into_iter().any(|(a, b)| {
+                    let mut seen = false;
+                    compare(self.lists, a, b, "", &mut |what, path, _| {
+                        seen |= match what {
+                            "old" | "not_old" => false,
+                            "came_required" | "required" | "block" | "argument" => true,
+                            _ => path.rsplit('.').next().is_some_and(|n| words.contains(n.as_bytes())),
+                        }
+                    });
+                    seen
                 });
             }
             if seen {
@@ -595,9 +600,10 @@ impl Room<'_> {
                 unsure.extend(gaps(&a));
                 a.findings.retain(|f| f.level == Level::Breaks && !wrong_now.contains(&(f.span, f.what.clone())));
                 if !a.findings.is_empty() {
-                    let end = points.range(p + 1..).next().map_or(start, |n| *n - 1);
-                    r.lowest = self.known()[end + 1];
-                    r.before = Some((self.known()[end], a));
+                    // The next point ends what this one covers; the version where we started is right in any case.
+                    let good = points.range(p + 1..).next().map_or(start, |n| start.min(*n));
+                    r.lowest = self.known()[good];
+                    r.before = Some((self.known()[good - 1], a));
                     break;
                 }
             }
