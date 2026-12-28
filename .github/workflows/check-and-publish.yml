@@ -10,9 +10,9 @@ on:
     inputs:
       part: { description: "linux: everything on Linux. systems: only the program, on Windows and macOS", type: choice, options: [linux, systems], default: linux }
       lists_from: { description: "number of a run of truth whose complete lists take the place of data/lists.bin.gz, empty: as they are in Git", default: "" }
-#  push: { branches: [main] }
-#  pull_request:
-#  schedule: [{ cron: "41 4 * * 1" }]   # Mondays: browsers and GitHub change too
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "41 4 * * 1" }]   # Mondays: browsers and GitHub change too
 
 permissions: { contents: read, actions: read }
 concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: "${{ github.event_name == 'pull_request' }}" }
