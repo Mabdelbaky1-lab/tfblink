@@ -2,8 +2,9 @@
 //   FOLDER/tfblink-offline.html    one file with everything inside, for a double click
 //   FOLDER/site                    separate files for the web: the page stands there before the engine and the lists have arrived
 // Stops when a text is missing, twice, unused, or has other holes in the other language.
+import { fileURLToPath } from 'node:url'
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, rmSync, existsSync, copyFileSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { createRequire } from 'node:module'; import { gzipSync } from 'node:zlib'
-const here = new URL('..', import.meta.url).pathname, read = p => readFileSync(here + p, 'utf8'), b64 = p => readFileSync(here + p).toString('base64'), require = createRequire(import.meta.url)
+const here = fileURLToPath(new URL('..', import.meta.url)), read = p => readFileSync(here + p, 'utf8'), b64 = p => readFileSync(here + p).toString('base64'), require = createRequire(import.meta.url)
 // texts
 const parse = s => { const rows = []; let r = [''], q = false; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if (c === '"') { if (s[i + 1] === '"') { r[r.length - 1] += '"'; i++ } else q = false } else r[r.length - 1] += c } else if (c === '"') q = true; else if (c === ',') r.push(''); else if (c === '\n') { rows.push(r); r = [''] } else r[r.length - 1] += c } return rows }
 const code = ['page.js', 'load.js', 'check.js', 'answer.js'].map(f => read('page/' + f)).join('\n'), made = [/^g\./, /^row\./, /^busy\./, /^err\./, /^why\./, /^chg\./, /^setup\.(ci|agent|cli)\./, /^item\.patch\./, /^link\.line$/]

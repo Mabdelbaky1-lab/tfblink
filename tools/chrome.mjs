@@ -1,6 +1,7 @@
 // Chrome without a window, own profile below target/work, no network, stopped by its process id. 
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { spawn } from 'node:child_process'; import fs from 'node:fs'
-export const here = new URL('..', import.meta.url).pathname, work = here + 'target/work/', PAGE = 'dist/tfblink-offline.html', sleep = ms => new Promise(r => setTimeout(r, ms))
+export const here = fileURLToPath(new URL('..', import.meta.url)), work = here + 'target/work/', PAGE = 'dist/tfblink-offline.html', sleep = ms => new Promise(r => setTimeout(r, ms))
 export async function start(run) {
   fs.mkdirSync(work, { recursive: true })
   const prof = fs.mkdtempSync(work + 'chrome-'), down = prof + '/down'; fs.mkdirSync(down)
@@ -13,7 +14,7 @@ export async function start(run) {
     for (const d of ['Page', 'Runtime', 'Network', 'Log', 'DOM']) await cdp(d + '.enable'); await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: down })
     const js = async e => { const r = await cdp('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value }
     let W = 1440, H = 900
-    const open = async (query, w = 1440, hh = 900, scale = 1, motion = false, file = PAGE) => { W = w; H = hh; await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: hh, deviceScaleFactor: scale, mobile: false }); await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: motion ? 'no-preference' : 'reduce' }] }); await cdp('Page.navigate', { url: 'about:blank' }); await cdp('Page.navigate', { url: (/^http/.test(file) ? '' : 'file://' + here) + file + (query ? '?' + query : '') }); for (let i = 0; i < 100; i++) { await sleep(40); if (await js('document.readyState === "complete" && location.protocol !== "about:"').catch(() => false)) break } await js('document.fonts.ready.then(() => 1)'); await sleep(80) }
+    const open = async (query, w = 1440, hh = 900, scale = 1, motion = false, file = PAGE) => { W = w; H = hh; await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: hh, deviceScaleFactor: scale, mobile: false }); await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: motion ? 'no-preference' : 'reduce' }] }); await cdp('Page.navigate', { url: 'about:blank' }); await cdp('Page.navigate', { url: (/^http/.test(file) ? file : pathToFileURL(here + file).href) + (query ? '?' + query : '') }); for (let i = 0; i < 100; i++) { await sleep(40); if (await js('document.readyState === "complete" && location.protocol !== "about:"').catch(() => false)) break } await js('document.fonts.ready.then(() => 1)'); await sleep(80) }
     const shot = async (file, full) => { const r = await cdp('Page.captureScreenshot', { format: 'png', ...(full ? { captureBeyondViewport: true, clip: { x: 0, y: 0, width: await js('innerWidth'), height: await js('document.documentElement.scrollHeight'), scale: 1 } } : {}) }); fs.writeFileSync(file, Buffer.from(r.data, 'base64')) }
     return await run({ on: (m, f) => hear.set(m, f), js, open, shot, cdp, log, net, down })
   } finally { const gone = new Promise(r => c.on('exit', r)); c.kill('SIGKILL'); await Promise.race([gone, sleep(3000)]); fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5 }) }

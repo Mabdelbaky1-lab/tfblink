@@ -1,9 +1,10 @@
 // Is the module fit for the page?     node web/try.mjs FOLDER...        (after web/build.sh)
 // It imports nothing; it gives the same answers as the command line, byte for byte; size, times and memory.
+import { fileURLToPath } from 'node:url'
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
-const here = new URL('..', import.meta.url).pathname, read = (p) => new Uint8Array(readFileSync(p));
+const here = fileURLToPath(new URL('..', import.meta.url)), read = (p) => new Uint8Array(readFileSync(p));
 let bad = 0;
 const check = (ok, text) => { console.log(ok ? 'ok  ' : 'BAD ', text); if (!ok) bad++; };
 const wasm = read(here + 'target/web/engine.wasm'), module = new WebAssembly.Module(wasm);
